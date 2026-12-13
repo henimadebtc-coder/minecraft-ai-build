@@ -1,0 +1,581 @@
+{
+ "name": "Aman Kyoto 安缦京都 — game-scale master plan v2",
+ "notes": "Blocks, x = east, z = south. Traced from the hotel's garden map (1 map px ≈ 0.86 blocks) and resized to game-scale buildings. 'level' = terrace height above the entrance road. Buildings are axis-aligned (long side along x unless rot=90).",
+ "size": [
+  1060,
+  590
+ ],
+ "terraces": {
+  "0": "入口·鹰庵",
+  "5": "正门·接待",
+  "10": "会客厅·枫楢A",
+  "15": "鹰峰阁·Spa·枫楢B",
+  "20": "鹫峰阁·萤",
+  "28": "禅庭"
+ },
+ "buildings": [
+  {
+   "id": "taka_an",
+   "zh": "日本料理 鹰庵",
+   "en": "Taka-an restaurant",
+   "c": [
+    314,
+    352
+   ],
+   "size": [
+    50,
+    22
+   ],
+   "level": 0,
+   "floors": 1
+  },
+  {
+   "id": "gate",
+   "zh": "门",
+   "en": "Gate",
+   "c": [
+    125,
+    446
+   ],
+   "size": [
+    14,
+    5
+   ],
+   "level": 0,
+   "floors": 1
+  },
+  {
+   "id": "main_gate",
+   "zh": "正门",
+   "en": "Main gate",
+   "c": [
+    407,
+    287
+   ],
+   "size": [
+    16,
+    6
+   ],
+   "level": 5,
+   "floors": 1
+  },
+  {
+   "id": "security",
+   "zh": "警卫室",
+   "en": "Security",
+   "c": [
+    352,
+    262
+   ],
+   "size": [
+    10,
+    10
+   ],
+   "level": 5,
+   "floors": 1
+  },
+  {
+   "id": "arrival",
+   "zh": "接待亭",
+   "en": "Arrival Pavilion",
+   "c": [
+    463,
+    296
+   ],
+   "size": [
+    25,
+    17
+   ],
+   "level": 5,
+   "floors": 1,
+   "built": "arrival v1"
+  },
+  {
+   "id": "susuki",
+   "zh": "芒 1–4",
+   "en": "Susuki 1-4",
+   "c": [
+    538,
+    296
+   ],
+   "size": [
+    65,
+    18
+   ],
+   "level": 5,
+   "floors": 2,
+   "units": 2,
+   "type": "hotaru_unit"
+  },
+  {
+   "id": "living",
+   "zh": "会客厅",
+   "en": "Living Pavilion",
+   "c": [
+    463,
+    191
+   ],
+   "size": [
+    45,
+    22
+   ],
+   "level": 10,
+   "floors": 1,
+   "rot": 90
+  },
+  {
+   "id": "kaede_a",
+   "zh": "枫 2F / 楢 1F（5–10）",
+   "en": "Kaede/Nara A",
+   "c": [
+    604,
+    243
+   ],
+   "size": [
+    97,
+    18
+   ],
+   "level": 10,
+   "floors": 2,
+   "units": 3,
+   "type": "hotaru_unit",
+   "mirror": true
+  },
+  {
+   "id": "takagamine",
+   "zh": "鹰峰阁",
+   "en": "Takagamine Pavilion",
+   "c": [
+    546,
+    125
+   ],
+   "size": [
+    55,
+    22
+   ],
+   "level": 15,
+   "floors": 1
+  },
+  {
+   "id": "kaede_b",
+   "zh": "枫 2F / 楢 1F（11–18）",
+   "en": "Kaede/Nara B",
+   "c": [
+    733,
+    209
+   ],
+   "size": [
+    129,
+    18
+   ],
+   "level": 15,
+   "floors": 2,
+   "units": 4,
+   "type": "hotaru_unit",
+   "mirror": true
+  },
+  {
+   "id": "spa",
+   "zh": "安缦 Spa",
+   "en": "Aman Spa",
+   "c": [
+    768,
+    145
+   ],
+   "size": [
+    60,
+    22
+   ],
+   "level": 15,
+   "floors": 1
+  },
+  {
+   "id": "washigamine",
+   "zh": "鹫峰阁",
+   "en": "Washigamine Pavilion",
+   "c": [
+    686,
+    82
+   ],
+   "size": [
+    55,
+    22
+   ],
+   "level": 20,
+   "floors": 1
+  },
+  {
+   "id": "nagomi",
+   "zh": "和 餐台",
+   "en": "Nagomi dining deck",
+   "c": [
+    749,
+    92
+   ],
+   "size": [
+    22,
+    14
+   ],
+   "level": 20,
+   "floors": 1,
+   "open": true
+  },
+  {
+   "id": "hotaru",
+   "zh": "萤 19–24",
+   "en": "Hotaru 19-24",
+   "c": [
+    989,
+    109
+   ],
+   "size": [
+    97,
+    18
+   ],
+   "level": 20,
+   "floors": 2,
+   "units": 3,
+   "type": "hotaru_unit",
+   "built": "hotaru v4"
+  }
+ ],
+ "gardens": [
+  {
+   "id": "kerry_hill",
+   "zh": "Kerry Hill 花园",
+   "poly": [
+    [
+     507,
+     160
+    ],
+    [
+     647,
+     160
+    ],
+    [
+     647,
+     218
+    ],
+    [
+     507,
+     226
+    ]
+   ],
+   "level": 10,
+   "kind": "lawn+boulders"
+  },
+  {
+   "id": "momiji",
+   "zh": "红叶露台",
+   "poly": [
+    [
+     335,
+     152
+    ],
+    [
+     374,
+     152
+    ],
+    [
+     374,
+     178
+    ],
+    [
+     335,
+     178
+    ]
+   ],
+   "level": 10,
+   "kind": "maple terrace"
+  },
+  {
+   "id": "zen",
+   "zh": "禅庭",
+   "poly": [
+    [
+     874,
+     47
+    ],
+    [
+     916,
+     47
+    ],
+    [
+     916,
+     74
+    ],
+    [
+     874,
+     74
+    ]
+   ],
+   "level": 28,
+   "kind": "raked gravel"
+  },
+  {
+   "id": "pond1",
+   "zh": "睡莲池",
+   "poly": [
+    [
+     281,
+     66
+    ],
+    [
+     306,
+     66
+    ],
+    [
+     306,
+     81
+    ],
+    [
+     281,
+     81
+    ]
+   ],
+   "level": 10,
+   "kind": "pond"
+  },
+  {
+   "id": "buddha",
+   "zh": "石佛",
+   "poly": [
+    [
+     913,
+     184
+    ],
+    [
+     924,
+     184
+    ],
+    [
+     924,
+     195
+    ],
+    [
+     913,
+     195
+    ]
+   ],
+   "level": 20,
+   "kind": "statue"
+  },
+  {
+   "id": "plaza",
+   "zh": "车道回转",
+   "poly": [
+    [
+     365,
+     257
+    ],
+    [
+     406,
+     234
+    ],
+    [
+     431,
+     257
+    ],
+    [
+     390,
+     282
+    ]
+   ],
+   "level": 5,
+   "kind": "gravel court"
+  }
+ ],
+ "roads": [
+  {
+   "zh": "主路",
+   "w": 10,
+   "pts": [
+    [
+     12,
+     540
+    ],
+    [
+     125,
+     452
+    ],
+    [
+     257,
+     374
+    ],
+    [
+     366,
+     316
+    ],
+    [
+     407,
+     292
+    ],
+    [
+     437,
+     262
+    ]
+   ]
+  },
+  {
+   "zh": "中央步道",
+   "w": 7,
+   "pts": [
+    [
+     437,
+     262
+    ],
+    [
+     500,
+     230
+    ],
+    [
+     650,
+     229
+    ],
+    [
+     805,
+     224
+    ],
+    [
+     900,
+     172
+    ],
+    [
+     940,
+     126
+    ]
+   ]
+  },
+  {
+   "zh": "下层小径",
+   "w": 5,
+   "pts": [
+    [
+     476,
+     266
+    ],
+    [
+     660,
+     262
+    ],
+    [
+     830,
+     244
+    ],
+    [
+     905,
+     205
+    ],
+    [
+     960,
+     124
+    ]
+   ]
+  },
+  {
+   "zh": "北侧步道",
+   "w": 5,
+   "pts": [
+    [
+     437,
+     262
+    ],
+    [
+     437,
+     152
+    ],
+    [
+     546,
+     150
+    ],
+    [
+     640,
+     104
+    ],
+    [
+     770,
+     106
+    ]
+   ]
+  },
+  {
+   "zh": "山道",
+   "w": 3,
+   "pts": [
+    [
+     870,
+     90
+    ],
+    [
+     895,
+     74
+    ],
+    [
+     920,
+     48
+    ],
+    [
+     955,
+     24
+    ]
+   ]
+  },
+  {
+   "zh": "往天峰",
+   "w": 3,
+   "pts": [
+    [
+     437,
+     152
+    ],
+    [
+     350,
+     125
+    ],
+    [
+     300,
+     85
+    ],
+    [
+     250,
+     20
+    ]
+   ]
+  }
+ ],
+ "stream": {
+  "zh": "溪流",
+  "w": 9,
+  "pts": [
+   [
+    0,
+    573
+   ],
+   [
+    156,
+    515
+   ],
+   [
+    328,
+    446
+   ],
+   [
+    507,
+    376
+   ],
+   [
+    702,
+    320
+   ],
+   [
+    874,
+    265
+   ],
+   [
+    1045,
+    211
+   ]
+  ]
+ },
+ "forest_margin": 45
+}
