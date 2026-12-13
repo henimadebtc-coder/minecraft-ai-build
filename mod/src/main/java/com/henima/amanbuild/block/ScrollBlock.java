@@ -1,6 +1,5 @@
 package com.henima.amanbuild.block;
 
-import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,7 +14,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A hanging scroll that sits flat against the wall it is placed on (two blocks tall visually). */
 public class ScrollBlock extends HorizontalDirectionalBlock {
-	public static final MapCodec<ScrollBlock> CODEC = simpleCodec(ScrollBlock::new);
 	private static final Map<Direction, VoxelShape> SHAPES = Map.of(
 			Direction.NORTH, Block.box(4, 1, 0, 12, 16, 1),
 			Direction.SOUTH, Block.box(4, 1, 15, 12, 16, 16),
@@ -25,11 +23,6 @@ public class ScrollBlock extends HorizontalDirectionalBlock {
 	public ScrollBlock(Properties properties) {
 		super(properties);
 		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-	}
-
-	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-		return CODEC;
 	}
 
 	@Override

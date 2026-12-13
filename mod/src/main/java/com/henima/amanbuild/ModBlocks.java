@@ -38,7 +38,7 @@ public final class ModBlocks {
 	}
 
 	private static BlockBehaviour.Properties glazed(BlockBehaviour.Properties p) {
-		return p.noOcclusion().isViewBlocking((s, l, pos) -> false).isSuffocating((s, l, pos) -> false);
+		return p.noOcclusion();
 	}
 
 	// 竖纹黑混凝土 — solid exterior cladding
