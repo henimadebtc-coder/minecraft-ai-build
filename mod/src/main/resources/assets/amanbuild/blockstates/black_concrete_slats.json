@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "amanbuild:block/black_concrete_slats"
+    },
+    "facing=east": {
+      "model": "amanbuild:block/black_concrete_slats",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "amanbuild:block/black_concrete_slats",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "amanbuild:block/black_concrete_slats",
+      "y": 270
+    }
+  }
+}

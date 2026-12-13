@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "amanbuild",
+	"version": "${version}",
+	"name": "安缦建材 Aman Build",
+	"description": "Architectural building blocks for Japanese-minimalist builds: fluted concrete, slat glazing, hinoki panels, two-tall doors, hanging scrolls.",
+	"authors": ["henimadebtc-coder", "Claude"],
+	"license": "MIT",
+	"icon": "assets/amanbuild/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.henima.amanbuild.AmanBuild"]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": ">=26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

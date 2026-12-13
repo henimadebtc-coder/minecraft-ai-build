@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_left",
+  "textures": {
+    "bottom": "amanbuild:block/black_door_bottom",
+    "top": "amanbuild:block/black_door_top"
+  }
+}
