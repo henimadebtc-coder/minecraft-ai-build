@@ -47,8 +47,8 @@ public final class ModBlocks {
 	public static final Block BLACK_CONCRETE_SLATS = register("black_concrete_slats", SlatGlazingBlock::new, glazed(concrete()));
 	// 竖纹桧木墙板 — interior panelling
 	public static final Block FLUTED_HINOKI = register("fluted_hinoki", Block::new, hinoki());
-	// 竖格栅玻璃·桧木
-	public static final Block HINOKI_SLATS = register("hinoki_slats", SlatGlazingBlock::new, glazed(hinoki()));
+	// 竖格栅桧木墙 — solid hinoki backing with deep fins on the facing side
+	public static final Block HINOKI_SLATS = register("hinoki_slats", SlatGlazingBlock::new, hinoki());
 	// 纯黑木门 / 桧木门 — two blocks tall, behave like vanilla doors
 	public static final Block BLACK_DOOR = register("black_door", p -> new DoorBlock(BlockSetType.DARK_OAK, p), hinoki().mapColor(MapColor.COLOR_BLACK).noOcclusion());
 	public static final Block HINOKI_DOOR = register("hinoki_door", p -> new DoorBlock(BlockSetType.OAK, p), hinoki().noOcclusion());
@@ -60,6 +60,14 @@ public final class ModBlocks {
 	public static final Block TEA_SLAT_WALL = register("tea_slat_wall", SlatGlazingBlock::new, hinoki().mapColor(MapColor.COLOR_BROWN));
 	// 嵌入式灯龛·桧木 — hinoki wall block with a glowing recessed lamp on its facing side
 	public static final Block HINOKI_LAMP_NICHE = register("hinoki_lamp_niche", SlatGlazingBlock::new, hinoki().lightLevel(s -> 13));
+
+	// 米色石材墙砖 — bright stone for showers and bathrooms
+	public static final Block BEIGE_STONE_TILE = register("beige_stone_tile", Block::new,
+			BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.5f).sound(SoundType.STONE).requiresCorrectToolForDrops());
+	// 桧木格栅天花
+	public static final Block HINOKI_SLAT_CEILING = register("hinoki_slat_ceiling", Block::new, hinoki());
+	// 桧木灯槽天花 — slatted hinoki ceiling with a glowing cove strip along its facing edge
+	public static final Block COVE_LIGHT = register("cove_light", SlatGlazingBlock::new, hinoki().lightLevel(s -> 15));
 
 	// ---- 后室 Level 0 (Backrooms) ----
 	// 后室黄墙纸

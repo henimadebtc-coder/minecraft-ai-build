@@ -1,11 +1,43 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "fin": "amanbuild:block/fluted_hinoki",
-    "glass": "amanbuild:block/tinted_glass",
-    "particle": "amanbuild:block/fluted_hinoki"
+    "fin": "amanbuild:block/hinoki",
+    "back": "amanbuild:block/hinoki_shadow",
+    "particle": "amanbuild:block/hinoki"
   },
   "elements": [
+    {
+      "from": [
+        0,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#back"
+        },
+        "south": {
+          "texture": "#back"
+        },
+        "east": {
+          "texture": "#back"
+        },
+        "west": {
+          "texture": "#back"
+        },
+        "up": {
+          "texture": "#back"
+        },
+        "down": {
+          "texture": "#back"
+        }
+      }
+    },
     {
       "from": [
         1,
@@ -15,7 +47,7 @@
       "to": [
         3,
         16,
-        6
+        5
       ],
       "faces": {
         "north": {
@@ -47,7 +79,7 @@
       "to": [
         7,
         16,
-        6
+        5
       ],
       "faces": {
         "north": {
@@ -79,7 +111,7 @@
       "to": [
         11,
         16,
-        6
+        5
       ],
       "faces": {
         "north": {
@@ -111,7 +143,7 @@
       "to": [
         15,
         16,
-        6
+        5
       ],
       "faces": {
         "north": {
@@ -131,26 +163,6 @@
         },
         "down": {
           "texture": "#fin"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        8
-      ],
-      "to": [
-        16,
-        16,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#glass"
-        },
-        "south": {
-          "texture": "#glass"
         }
       }
     }

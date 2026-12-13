@@ -72,6 +72,17 @@ for (y, x) in [(5, 9), (7, 7), (9, 8), (11, 6), (6, 11)]:
     s[y, x] = (196, 92, 96)
 s[0:2], s[14:16] = (60, 44, 30), (60, 44, 30)
 W(f"{T}/scroll_plum.png", img(s + noise(1.2)))
+W(f"{T}/hinoki_shadow.png", img(np.ones((16, 16, 3)) * np.array(HINOKI) * 0.55 + noise(1.5)))
+bt = np.ones((16, 16, 3)) * (214, 204, 184) + noise(3.0)       # bright beige stone, tall tiles
+for y in range(16):
+    for x in range(16):
+        if rng.random() < 0.10: bt[y, x] *= 0.95
+bt[:, 0] = (178, 168, 150); bt[0, :8] = (178, 168, 150); bt[8, 8:] = (178, 168, 150)
+W(f"{T}/beige_stone_tile.png", img(bt))
+cv = fluted(HINOKI, [0.80, 0.95, 1.04, 1.0, 0.92, 0.74], 2.0)  # ceiling slats with a glow strip along the north edge
+cv[0:4, :] = (255, 236, 190); cv[4, :] = (240, 200, 140)
+W(f"{T}/cove_light.png", img(cv))
+W(f"{T}/cove_glow.png", img(np.ones((16, 16, 3)) * (255, 232, 180) + noise(1.0)))
 TEA = (122, 84, 52)
 W(f"{T}/tea_wood.png", img(fluted(TEA, [0.86, 1.0, 1.06, 0.98, 0.9, 0.78], 2.2)))
 W(f"{T}/tea_wood_back.png", img(np.ones((16, 16, 3)) * np.array(TEA) * 0.62 + noise(1.5)))
@@ -114,7 +125,15 @@ def slats(fin):
 W(f"{M}/fluted_black_concrete.json", column("fluted_black_concrete", "black_concrete"))
 W(f"{M}/fluted_hinoki.json", column("fluted_hinoki", "hinoki"))
 W(f"{M}/black_concrete_slats.json", slats("black_concrete"))
-W(f"{M}/hinoki_slats.json", slats("fluted_hinoki"))
+# hinoki slat wall: solid back (z 5..16) + deep fins (z 0..5), per the user's section sketch
+W(f"{M}/hinoki_slats.json", {"parent": "minecraft:block/block",
+    "textures": {"fin": tx("hinoki"), "back": tx("hinoki_shadow"), "particle": tx("hinoki")},
+    "elements": [box([0, 0, 5], [16, 16, 16], "#back")] + [box([x, 0, 0], [x + 2, 16, 5], "#fin") for x in (1, 5, 9, 13)]})
+W(f"{M}/beige_stone_tile.json", {"parent": "minecraft:block/cube_all", "textures": {"all": tx("beige_stone_tile")}})
+W(f"{M}/hinoki_slat_ceiling.json", {"parent": "minecraft:block/cube", "textures": {"down": tx("fluted_hinoki"),
+    "up": tx("hinoki"), "north": tx("hinoki"), "south": tx("hinoki"), "east": tx("hinoki"), "west": tx("hinoki"), "particle": tx("hinoki")}})
+W(f"{M}/cove_light.json", {"parent": "minecraft:block/cube", "textures": {"down": tx("cove_light"),
+    "up": tx("hinoki"), "north": tx("cove_glow"), "south": tx("hinoki"), "east": tx("hinoki"), "west": tx("hinoki"), "particle": tx("hinoki")}})
 W(f"{M}/tea_slat_wall.json", {"parent": "minecraft:block/block",
     "textures": {"fin": tx("tea_wood"), "back": tx("tea_wood_back"), "particle": tx("tea_wood")},
     "elements": [box([0, 0, 3], [16, 16, 16], "#back")] + [box([x, 0, 0], [x + 2, 16, 3], "#fin") for x in (1, 5, 9, 13)]})
@@ -156,7 +175,10 @@ BLOCKS = {
     "fluted_black_concrete": ("竖纹黑混凝土", "Fluted Black Concrete", single("fluted_black_concrete"), "block", "pickaxe"),
     "black_concrete_slats": ("竖格栅玻璃·黑混凝土", "Black Concrete Slat Glazing", facing("black_concrete_slats"), "block", "pickaxe"),
     "fluted_hinoki": ("竖纹桧木墙板", "Fluted Hinoki Panel", single("fluted_hinoki"), "block", "axe"),
-    "hinoki_slats": ("竖格栅玻璃·桧木", "Hinoki Slat Glazing", facing("hinoki_slats"), "block", "axe"),
+    "hinoki_slats": ("竖格栅桧木墙", "Hinoki Slat Wall", facing("hinoki_slats"), "block", "axe"),
+    "beige_stone_tile": ("米色石材墙砖", "Beige Stone Tile", single("beige_stone_tile"), "block", "pickaxe"),
+    "hinoki_slat_ceiling": ("桧木格栅天花", "Hinoki Slat Ceiling", single("hinoki_slat_ceiling"), "block", "axe"),
+    "cove_light": ("桧木灯槽天花", "Hinoki Cove Light", facing("cove_light"), "block", "axe"),
     "black_door": ("纯黑木门", "Black Wood Door", door_states("black_door"), "flat", "axe"),
     "hinoki_door": ("桧木门", "Hinoki Door", door_states("hinoki_door"), "flat", "axe"),
     "scroll_plum": ("梅花挂轴", "Plum Blossom Hanging Scroll", facing("scroll_plum"), "block", None),

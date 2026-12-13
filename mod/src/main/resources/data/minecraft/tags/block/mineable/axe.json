@@ -3,6 +3,8 @@
   "values": [
     "amanbuild:fluted_hinoki",
     "amanbuild:hinoki_slats",
+    "amanbuild:hinoki_slat_ceiling",
+    "amanbuild:cove_light",
     "amanbuild:black_door",
     "amanbuild:hinoki_door",
     "amanbuild:tea_slat_wall",
