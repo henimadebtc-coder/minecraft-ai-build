@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "amanbuild:block/hinoki_lamp_niche",
+    "south": "amanbuild:block/fluted_hinoki",
+    "east": "amanbuild:block/fluted_hinoki",
+    "west": "amanbuild:block/fluted_hinoki",
+    "up": "amanbuild:block/hinoki",
+    "down": "amanbuild:block/hinoki",
+    "particle": "amanbuild:block/hinoki"
+  }
+}

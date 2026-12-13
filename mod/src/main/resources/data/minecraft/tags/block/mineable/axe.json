@@ -4,6 +4,8 @@
     "amanbuild:fluted_hinoki",
     "amanbuild:hinoki_slats",
     "amanbuild:black_door",
-    "amanbuild:hinoki_door"
+    "amanbuild:hinoki_door",
+    "amanbuild:tea_slat_wall",
+    "amanbuild:hinoki_lamp_niche"
   ]
 }

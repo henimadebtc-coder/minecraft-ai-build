@@ -56,6 +56,25 @@ public final class ModBlocks {
 	public static final Block SCROLL_PLUM = register("scroll_plum", ScrollBlock::new,
 			BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.3f).sound(SoundType.WOOL).noCollision().noOcclusion());
 
+	// 茶色格栅木墙 — solid wall with shallow tea-brown slats on the facing side
+	public static final Block TEA_SLAT_WALL = register("tea_slat_wall", SlatGlazingBlock::new, hinoki().mapColor(MapColor.COLOR_BROWN));
+	// 嵌入式灯龛·桧木 — hinoki wall block with a glowing recessed lamp on its facing side
+	public static final Block HINOKI_LAMP_NICHE = register("hinoki_lamp_niche", SlatGlazingBlock::new, hinoki().lightLevel(s -> 13));
+
+	// ---- 后室 Level 0 (Backrooms) ----
+	// 后室黄墙纸
+	public static final Block BACKROOMS_WALLPAPER = register("backrooms_wallpaper", Block::new,
+			BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(1.0f).sound(SoundType.WOOL));
+	// 后室潮湿地毯
+	public static final Block BACKROOMS_CARPET = register("backrooms_carpet", Block::new,
+			BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_YELLOW).strength(0.8f).sound(SoundType.WOOL));
+	// 吸音天花板
+	public static final Block CEILING_TILE = register("ceiling_tile", Block::new,
+			BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.6f).sound(SoundType.STONE));
+	// 整块顶灯
+	public static final Block CEILING_LIGHT_PANEL = register("ceiling_light_panel", Block::new,
+			BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(0.6f).sound(SoundType.GLASS).lightLevel(s -> 15));
+
 	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties props) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, AmanBuild.id(name));
 		Block block = Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(props.setId(key)));

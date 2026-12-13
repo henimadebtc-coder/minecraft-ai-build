@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "amanbuild:fluted_black_concrete",
-    "amanbuild:black_concrete_slats"
+    "amanbuild:black_concrete_slats",
+    "amanbuild:ceiling_tile",
+    "amanbuild:ceiling_light_panel"
   ]
 }

@@ -72,6 +72,32 @@ for (y, x) in [(5, 9), (7, 7), (9, 8), (11, 6), (6, 11)]:
     s[y, x] = (196, 92, 96)
 s[0:2], s[14:16] = (60, 44, 30), (60, 44, 30)
 W(f"{T}/scroll_plum.png", img(s + noise(1.2)))
+TEA = (122, 84, 52)
+W(f"{T}/tea_wood.png", img(fluted(TEA, [0.86, 1.0, 1.06, 0.98, 0.9, 0.78], 2.2)))
+W(f"{T}/tea_wood_back.png", img(np.ones((16, 16, 3)) * np.array(TEA) * 0.62 + noise(1.5)))
+lamp = hk.copy()
+lamp[3:13, 4:12] = (250, 226, 170)                       # glowing washi panel
+lamp[3:13, 4] = lamp[3:13, 11] = (150, 112, 70); lamp[3, 4:12] = lamp[12, 4:12] = (150, 112, 70)
+lamp[6:10, 6:10] = (255, 240, 200)
+W(f"{T}/hinoki_lamp_niche.png", img(lamp))
+wp = np.ones((16, 16, 3)) * (206, 190, 112) + noise(2.5)    # Level 0 wallpaper: mono-yellow, faint stripes
+wp[:, ::4] *= 0.93
+for y in range(0, 16, 4):
+    wp[y, 2::4] *= 0.9
+W(f"{T}/backrooms_wallpaper.png", img(wp))
+cp = np.ones((16, 16, 3)) * (168, 146, 92) + noise(6.0)     # damp carpet
+cp[rng.random((16, 16)) < 0.08] *= 0.85
+W(f"{T}/backrooms_carpet.png", img(cp))
+ct = np.ones((16, 16, 3)) * (214, 208, 182) + noise(3.0)    # acoustic tile with grid
+for y in range(16):
+    for x in range(16):
+        if rng.random() < 0.12: ct[y, x] *= 0.92
+ct[0, :] = ct[:, 0] = (150, 146, 128)
+W(f"{T}/ceiling_tile.png", img(ct))
+cl = np.ones((16, 16, 3)) * (248, 248, 238) + noise(1.0)    # fluorescent panel
+cl[0, :] = cl[-1, :] = cl[:, 0] = cl[:, -1] = (170, 168, 156)
+cl[:, 4] = cl[:, 11] = (236, 236, 226)
+W(f"{T}/ceiling_light_panel.png", img(cl))
 ic = Image.open(f"{T}/fluted_black_concrete.png").resize((64, 64), Image.NEAREST)
 W(os.path.join(A, "icon.png"), ic)
 
@@ -89,6 +115,14 @@ W(f"{M}/fluted_black_concrete.json", column("fluted_black_concrete", "black_conc
 W(f"{M}/fluted_hinoki.json", column("fluted_hinoki", "hinoki"))
 W(f"{M}/black_concrete_slats.json", slats("black_concrete"))
 W(f"{M}/hinoki_slats.json", slats("fluted_hinoki"))
+W(f"{M}/tea_slat_wall.json", {"parent": "minecraft:block/block",
+    "textures": {"fin": tx("tea_wood"), "back": tx("tea_wood_back"), "particle": tx("tea_wood")},
+    "elements": [box([0, 0, 3], [16, 16, 16], "#back")] + [box([x, 0, 0], [x + 2, 16, 3], "#fin") for x in (1, 5, 9, 13)]})
+W(f"{M}/hinoki_lamp_niche.json", {"parent": "minecraft:block/cube",
+    "textures": {"north": tx("hinoki_lamp_niche"), "south": tx("fluted_hinoki"), "east": tx("fluted_hinoki"),
+                 "west": tx("fluted_hinoki"), "up": tx("hinoki"), "down": tx("hinoki"), "particle": tx("hinoki")}})
+for n in ("backrooms_wallpaper", "backrooms_carpet", "ceiling_tile", "ceiling_light_panel"):
+    W(f"{M}/{n}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": tx(n)}})
 W(f"{M}/scroll_plum.json", {"parent": "minecraft:block/block", "textures": {"s": tx("scroll_plum"), "particle": tx("scroll_plum")},
                             "elements": [box([4, 1, 0], [12, 31, 0.6], "#s")]})
 DOOR_PARTS = ["bottom_left", "bottom_left_open", "bottom_right", "bottom_right_open", "top_left", "top_left_open", "top_right", "top_right_open"]
@@ -126,6 +160,12 @@ BLOCKS = {
     "black_door": ("纯黑木门", "Black Wood Door", door_states("black_door"), "flat", "axe"),
     "hinoki_door": ("桧木门", "Hinoki Door", door_states("hinoki_door"), "flat", "axe"),
     "scroll_plum": ("梅花挂轴", "Plum Blossom Hanging Scroll", facing("scroll_plum"), "block", None),
+    "tea_slat_wall": ("茶色格栅木墙", "Tea-Brown Slat Wall", facing("tea_slat_wall"), "block", "axe"),
+    "hinoki_lamp_niche": ("嵌入式灯龛·桧木", "Hinoki Recessed Lamp", facing("hinoki_lamp_niche"), "block", "axe"),
+    "backrooms_wallpaper": ("后室黄墙纸", "Backrooms Wallpaper", single("backrooms_wallpaper"), "block", None),
+    "backrooms_carpet": ("后室潮湿地毯", "Backrooms Damp Carpet", single("backrooms_carpet"), "block", None),
+    "ceiling_tile": ("吸音天花板", "Acoustic Ceiling Tile", single("ceiling_tile"), "block", "pickaxe"),
+    "ceiling_light_panel": ("整块顶灯", "Ceiling Light Panel", single("ceiling_light_panel"), "block", "pickaxe"),
 }
 zh, en = {"itemGroup.amanbuild.main": "安缦建材"}, {"itemGroup.amanbuild.main": "Aman Build"}
 tools = {"pickaxe": [], "axe": []}
