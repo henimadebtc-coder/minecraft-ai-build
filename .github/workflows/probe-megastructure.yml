@@ -1,4 +1,5 @@
 # One-off helper: dumps 26.3 class signatures and vanilla data JSON to the "probe-out" branch,
+# (retries cover Maven Central 429s)
 # so the megastructure mod can be written against the exact API.
 name: probe-megastructure
 on:
@@ -21,7 +22,7 @@ jobs:
           java-version: '25'
           distribution: 'microsoft'
       - run: chmod +x ./gradlew
-      - run: ./gradlew compileJava --stacktrace
+      - run: for i in 1 2 3 4; do ./gradlew compileJava --stacktrace && break; echo retry; sleep 40; done; ./gradlew compileJava
       - name: Dump
         run: |
           set -x
