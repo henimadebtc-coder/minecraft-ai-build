@@ -58,12 +58,12 @@ jobs:
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
-          MSG: ${{ github.event.head_commit.message }}
         run: |
-          FIRST=$(printf '%s' "$MSG" | head -1)
-          V=$(grep '^version=' megastructure/gradle.properties | cut -d= -f2)
-          TAG="megastructure-v$V"
+          FIRST=$(git log -1 --pretty=%s "$GITHUB_SHA")
           JAR=$(ls /tmp/dist/megastructure-*.jar | head -1)
+          V=$(basename "$JAR" .jar | sed 's/^megastructure-//')
+          TAG="megastructure-v$V"
+          gh release delete "megastructure-v" --cleanup-tag -y >/dev/null 2>&1 || true
           cat > /tmp/notes.md <<NOTES
           **巨构 Megastructure $V** · Minecraft 26.3 · Fabric
 
