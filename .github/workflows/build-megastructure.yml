@@ -52,3 +52,32 @@ jobs:
           git checkout --orphan dist-tmp && git rm -rq --cached . && git clean -fdq -e megastructure/build
           cp /tmp/dist/*.jar . && git add *.jar && (cp /tmp/server.log . && git add -f server.log || true)
           git commit -qm "Build ${GITHUB_SHA::7} (${GITHUB_REF_NAME})" && git push -fq origin HEAD:dist-megastructure
+      - name: Publish a GitHub Release for this version
+        if: github.ref_name == 'main' || github.ref_name == 'megastructure'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          FIRST=$(printf '%s' "$MSG" | head -1)
+          V=$(grep '^version=' megastructure/gradle.properties | cut -d= -f2)
+          TAG="megastructure-v$V"
+          JAR=$(ls /tmp/dist/megastructure-*.jar | head -1)
+          cat > /tmp/notes.md <<NOTES
+          **巨构 Megastructure $V** · Minecraft 26.3 · Fabric
+
+          下载下面 Assets 里的 \`$(basename "$JAR")\`，放进 26.3 Fabric 的 \`mods\` 文件夹。需要同时安装 Fabric API。
+
+          - 独立维度：游戏里输入 \`/megastructure enter\`，\`/megastructure home\` 返回
+          - 主世界生成：新建世界 → 世界类型选「巨构星球」
+          - \`/megastructure near\` 列出附近巨构，\`/megastructure goto\` 前往最近一座
+
+          本次构建：${GITHUB_SHA::7} — $FIRST
+          NOTES
+          sed -i 's/^          //' /tmp/notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$JAR" --clobber
+            gh release edit "$TAG" --notes-file /tmp/notes.md
+          else
+            gh release create "$TAG" "$JAR" --target "$GITHUB_SHA" --title "巨构 Megastructure $V（MC 26.3 Fabric）" --notes-file /tmp/notes.md
+          fi
