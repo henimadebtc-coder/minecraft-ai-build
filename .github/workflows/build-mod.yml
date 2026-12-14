@@ -44,3 +44,28 @@ jobs:
           git checkout --orphan dist-tmp && git rm -rq --cached . && git clean -fdq -e mod/build
           cp /tmp/dist/*.jar . && git add *.jar
           git commit -qm "Build ${GITHUB_SHA::7}" && git push -fq origin HEAD:dist
+      - name: Publish a GitHub Release for this version
+        if: github.ref == 'refs/heads/main'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          FIRST=$(printf '%s' "$MSG" | head -1)
+          V=$(grep '^version=' mod/gradle.properties | cut -d= -f2)
+          TAG="amanbuild-v$V"
+          JAR=$(ls /tmp/dist/amanbuild-*.jar | head -1)
+          cat > /tmp/notes.md <<NOTES
+          **安缦建材 Aman Build $V** · Minecraft 26.3 · Fabric
+
+          下载下面 Assets 里的 \`$(basename "$JAR")\`，放进 26.3 Fabric 的 \`mods\` 文件夹。需要同时安装 Fabric API。
+          方块都在创造模式物品栏的「安缦建材」标签页里。
+
+          本次构建：${GITHUB_SHA::7} — $FIRST
+          NOTES
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$JAR" --clobber
+            gh release edit "$TAG" --notes-file /tmp/notes.md
+          else
+            gh release create "$TAG" "$JAR" --target "$GITHUB_SHA" --title "安缦建材 Aman Build $V（MC 26.3 Fabric）" --notes-file /tmp/notes.md
+          fi
