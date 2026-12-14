@@ -50,7 +50,7 @@ public class Eye {
 			int r = s.eval(x, y, z);
 			if (r == 0) continue;
 			if (s.erodeOnly) { code = 0; continue; }
-			code = r == Shape.CARVE ? 0 : s.pal * 16 + r;
+			code = r == Shape.CARVE ? 0 : r >= 16 ? r : s.pal * 16 + r;
 		}
 		return code;
 	}
@@ -99,8 +99,9 @@ public class Eye {
 							double lam = nl == 0 ? 0.6 : Math.max(0, (nx * sun[0] + ny * sun[1] + nz * sun[2]) / nl);
 							double lit = 0.45 + 0.65 * lam;
 							if ((c & 15) == Shape.LIGHT && c > 16) lit = 1.3;
+							if (c < 16 && c == Planet.T_GRASS) base = Preview.shade(0x9DB86A, 0.92);
 							int cc = Preview.shade(base, lit);
-							double fog = 1 - Math.exp(-t / 1700.0);
+							double fog = 1 - Math.exp(-t / 1400.0);
 							col = Preview.mix(cc, sky(d), Math.min(0.92, fog));
 							break;
 						}

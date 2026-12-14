@@ -6,13 +6,17 @@ import javax.imageio.ImageIO;
 
 /** Offline isometric preview of the planet generator: java Preview <seed> <centreX> <centreZ> <size> <out.png> */
 public class Preview {
-	static final int[][] PAL = { // body, rib, trim, light, dark, glass, metal per palette 1..6
-		{}, {0xB9B9B4, 0xA4A49F, 0xCFCFCA, 0xF2E6B0, 0x55585A, 0x9FB4BF, 0x777A7C}, // pale concrete
-		{0xD8C49A, 0xC3AD80, 0xE6D6B0, 0xFFD27A, 0x7A5E3E, 0xE0A060, 0x8A7050}, // sandstone
-		{0x4C4F55, 0x3C3F45, 0x62666C, 0x9FE0A0, 0x222428, 0x50565C, 0x303236}, // deepslate
-		{0xE8E6E0, 0xD8D6CF, 0xF5F4EF, 0xF7E0F0, 0x9A9A96, 0xDDE6EA, 0xB0B0AA}, // calcite
-		{0x6E7268, 0x5E6258, 0x84887E, 0xFFE08A, 0x3A3E34, 0x7A8A6A, 0x50544A}, // tuff
-		{0x8E8A84, 0x7A766F, 0xA6A29B, 0x9AD8FF, 0x403C38, 0x8AA0B0, 0x605C58}, // weathered grey
+	// body, rib, trim, light, dark, glass, metal, weathered, floor, panel, panel2, pave — per palette 1..8
+	static final int[][] PAL = {
+		{},
+		{0xB9B9B4, 0xA4A49F, 0xCFCFCA, 0xF2E6B0, 0x55585A, 0x9FB4BF, 0x8A6A4A, 0x8E8E88, 0x8C8E8C, 0xA8A8A2, 0x8E8E8A, 0xA4A49F}, // pale concrete
+		{0xD8C49A, 0xC3AD80, 0xE6D6B0, 0xFFD27A, 0x7A5E3E, 0xE0A060, 0x8A7050, 0xC8B488, 0xC3AD80, 0xCCB78C, 0xBCA67A, 0xD8C49A}, // sandstone
+		{0x4C4F55, 0x3C3F45, 0x62666C, 0x9FE0A0, 0x222428, 0x50565C, 0x303236, 0x45474C, 0x4C4F55, 0x44474D, 0x3A3C40, 0x2C2C30}, // deepslate
+		{0xE8E6E0, 0xD8D6CF, 0xF5F4EF, 0xF7E0F0, 0x9A9A96, 0xDDE6EA, 0xC8C8C8, 0xD0CEC8, 0xEDEDE8, 0xF2F2F2, 0xC9C9C4, 0xEDEDE8}, // calcite
+		{0x6E7268, 0x5E6258, 0x84887E, 0xFFE08A, 0x3A3E34, 0x7A8A6A, 0x50544A, 0x5A6A50, 0x6E7268, 0x666A60, 0x5E6258, 0x6E7268}, // tuff
+		{0x8E8A84, 0x7A766F, 0xA6A29B, 0x9AD8FF, 0x403C38, 0x8AA0B0, 0x605C58, 0x6A7060, 0x9C9C98, 0x86827C, 0x7A7670, 0x9C9C98}, // weathered grey
+		{0x4A4D50, 0x151618, 0x2A2A2E, 0xDDEEF2, 0x151618, 0x22262A, 0xC8C8C8, 0x3A3A3E, 0x888A88, 0x8C8C8C, 0x707070, 0x4A4D50}, // dark city
+		{0xB9B9B4, 0xEDEDED, 0xD8D8D8, 0xF7E0F0, 0x55585A, 0xA0C8E0, 0xD8D8D8, 0x8E8E88, 0x8C8E8C, 0xEDEDED, 0xA4A49F, 0xA4A49F}, // silver shell
 	};
 	static int color(int code) {
 		switch (code) {
@@ -24,7 +28,8 @@ public class Preview {
 			case Planet.T_GRAVEL: return 0x8A8480;
 		}
 		int p = code >> 4, r = code & 15;
-		if (p >= 1 && p < PAL.length && r >= 1 && r <= 7) return PAL[p][r - 1];
+		if (r >= 12) return 0x9A7A4A; // ladder
+		if (p >= 1 && p < PAL.length && r >= 1 && r <= 11) return PAL[p][r == 8 ? 8 : r - 1 + (r > 8 ? 1 : 0)];
 		return 0xFF00FF;
 	}
 	static int shade(int c, double f) {
@@ -79,7 +84,7 @@ public class Preview {
 						int r = s.eval(x, y, z);
 						if (r == 0) continue;
 						if (s.erodeOnly) { code = 0; continue; }
-						code = r == Shape.CARVE ? -1 : s.pal * 16 + r;
+						code = r == Shape.CARVE ? -1 : r >= 16 ? r : s.pal * 16 + r;
 					}
 					if (code <= 0) continue;
 					int c = color(code);

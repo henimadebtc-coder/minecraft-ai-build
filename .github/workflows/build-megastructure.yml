@@ -71,7 +71,8 @@ jobs:
 
           - 独立维度：游戏里输入 \`/megastructure enter\`，\`/megastructure home\` 返回
           - 主世界生成：新建世界 → 世界类型选「巨构星球」
-          - \`/megastructure near\` 列出附近巨构，\`/megastructure goto\` 前往最近一座
+          - \`/megastructure colossus\` 传送到最近一座主巨构（巨坝/弧壳/悬城/城域）正前方
+          - \`/megastructure near\` 列出附近的主巨构和散落巨构，\`/megastructure goto\` 前往最近一座散落巨构
 
           本次构建：${GITHUB_SHA::7} — $FIRST
           NOTES

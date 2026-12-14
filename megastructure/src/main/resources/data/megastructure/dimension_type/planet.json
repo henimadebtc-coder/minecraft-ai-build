@@ -41,8 +41,10 @@
     "minecraft:visual/ambient_light_color": "#0a0a0a",
     "minecraft:visual/cloud_color": "#e6f2f2f0",
     "minecraft:visual/cloud_height": 720.33,
-    "minecraft:visual/fog_color": "#d9ddd2",
-    "minecraft:visual/sky_color": "#9cc0cc"
+    "minecraft:visual/fog_color": "#c9d3d6",
+    "minecraft:visual/sky_color": "#9cc0cc",
+    "minecraft:visual/fog_start_distance": 24.0,
+    "minecraft:visual/fog_end_distance": 900.0
   },
   "coordinate_scale": 1.0,
   "default_clock": "minecraft:overworld",

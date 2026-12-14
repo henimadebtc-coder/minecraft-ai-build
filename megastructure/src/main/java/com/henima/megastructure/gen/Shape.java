@@ -7,7 +7,16 @@ package com.henima.megastructure.gen;
  */
 public abstract class Shape {
 	public static final int NONE = 0, BODY = 1, RIB = 2, TRIM = 3, LIGHT = 4, DARK = 5, GLASS = 6, METAL = 7;
+	public static final int FLOOR = 8, PANEL = 9, PANEL2 = 10, PAVE = 11;
+	/** Ladders facing north / east / south / west (the ladder's back rests on the block behind it). */
+	public static final int LADDER_N = 12, LADDER_E = 13, LADDER_S = 14, LADDER_W = 15;
 	public static final int CARVE = -1;
+	/** An empty column span. */
+	public static final long EMPTY = pack(1, 0);
+
+	public static long pack(int lo, int hi) { return ((long) lo << 32) | (hi & 0xffffffffL); }
+	public static int lo(long span) { return (int) (span >> 32); }
+	public static int hi(long span) { return (int) span; }
 
 	/** 2D rigid transform: rotate by angle, then translate. */
 	public static final class Xf {
@@ -18,9 +27,19 @@ public abstract class Shape {
 			this.a = a;
 			this.ox = ox;
 			this.oz = oz;
-			this.c = Math.cos(a);
-			this.s = Math.sin(a);
+			double q = a / (Math.PI / 2);
+			if (Math.abs(q - Math.rint(q)) < 1e-9) { // exact quarter turns keep huge flat faces block-aligned
+				int k = Math.floorMod((int) Math.rint(q), 4);
+				this.c = k == 0 ? 1 : k == 2 ? -1 : 0;
+				this.s = k == 1 ? 1 : k == 3 ? -1 : 0;
+			} else {
+				this.c = Math.cos(a);
+				this.s = Math.sin(a);
+			}
 		}
+
+		public double lu(double x, double z) { double dx = x - ox, dz = z - oz; return c * dx + s * dz; }
+		public double lv(double x, double z) { double dx = x - ox, dz = z - oz; return -s * dx + c * dz; }
 
 		public double wx(double u, double v) { return ox + c * u - s * v; }
 		public double wz(double u, double v) { return oz + s * u + c * v; }
@@ -69,10 +88,25 @@ public abstract class Shape {
 		double u = xf.c * dx + xf.s * dz;
 		double v = -xf.s * dx + xf.c * dz;
 		if (u < uMin || u > uMax || v < vMin || v > vMax) return NONE;
-		int r = local(u, v, y);
+		int r = localW(u, v, y, x, z);
 		if (r == NONE) return NONE;
 		return carve ? CARVE : r;
 	}
+
+	/**
+	 * Vertical range [lo, hi] this shape can occupy in the world column (x, z), packed with {@link #pack}.
+	 * Large field shapes override {@link #colSpan} so the chunk filler skips empty sky.
+	 */
+	public final long span(int x, int z) {
+		double u = xf.lu(x + 0.5, z + 0.5), v = xf.lv(x + 0.5, z + 0.5);
+		if (u < uMin || u > uMax || v < vMin || v > vMax) return EMPTY;
+		return colSpan(u, v);
+	}
+
+	protected long colSpan(double u, double v) { return pack(yMin, yMax); }
+
+	/** Local evaluation that also knows the world block (for world-aligned details such as ladders). */
+	protected int localW(double u, double v, int y, int x, int z) { return local(u, v, y); }
 
 	protected abstract int local(double u, double v, int y);
 

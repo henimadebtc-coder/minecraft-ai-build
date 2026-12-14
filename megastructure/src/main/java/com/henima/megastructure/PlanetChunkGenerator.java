@@ -125,5 +125,8 @@ public class PlanetChunkGenerator extends ChunkGenerator {
 		int cx = Math.floorDiv(pos.getX(), Planet.CELL), cz = Math.floorDiv(pos.getZ(), Planet.CELL);
 		String d = p.describe(cx, cz);
 		info.add("巨构 site " + cx + "," + cz + ": " + (d == null ? "(open steppe)" : d));
+		var c = p.nearestColossus(pos.getX(), pos.getZ());
+		if (c != null) info.add("主巨构 " + c.kind + " — " + c.purpose + String.format(" @ %d, %d (%.0f m)",
+				(int) c.xf.ox, (int) c.xf.oz, Math.hypot(c.xf.ox - pos.getX(), c.xf.oz - pos.getZ())));
 	}
 }

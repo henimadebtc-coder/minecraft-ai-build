@@ -34,6 +34,7 @@ public final class MegaCommands {
 				.then(Commands.literal("home").executes(c -> home(c.getSource())))
 				.then(Commands.literal("near").executes(c -> near(c.getSource(), false)))
 				.then(Commands.literal("goto").executes(c -> near(c.getSource(), true)))
+				.then(Commands.literal("colossus").executes(c -> gotoColossus(c.getSource())))
 				.then(Commands.literal("selftest").executes(c -> selftest(c.getSource()))));
 	}
 
@@ -91,6 +92,21 @@ public final class MegaCommands {
 				found.add(new double[] {c[0], c[1], Math.hypot(c[0] - at.x, c[1] - at.z)});
 				names.add(p.describe(ccx + dx, ccz + dz));
 			}
+		// the colossi of the surrounding regions
+		int sx = Math.floorDiv((int) at.x, Planet.SUPER), sz = Math.floorDiv((int) at.z, Planet.SUPER);
+		List<com.henima.megastructure.gen.Colossi.Colossus> big = new ArrayList<>();
+		for (int dx = -1; dx <= 1; dx++)
+			for (int dz = -1; dz <= 1; dz++)
+				for (var c : p.colossi(sx + dx, sz + dz)) big.add(c);
+		big.sort((a, b) -> Double.compare(Math.hypot(a.xf.ox - at.x, a.xf.oz - at.z), Math.hypot(b.xf.ox - at.x, b.xf.oz - at.z)));
+		if (!go) {
+			for (int i = 0; i < Math.min(3, big.size()); i++) {
+				var c = big.get(i);
+				String line = String.format("§6主巨构§r %s — %s  @ %d, %d  (%.0f 格)", c.kind, c.purpose, (int) c.xf.ox, (int) c.xf.oz,
+						Math.hypot(c.xf.ox - at.x, c.xf.oz - at.z));
+				src.sendSuccess(() -> Component.literal(line), false);
+			}
+		}
 		Integer[] idx = new Integer[found.size()];
 		for (int i = 0; i < idx.length; i++) idx[i] = i;
 		java.util.Arrays.sort(idx, (a, b) -> Double.compare(found.get(a)[2], found.get(b)[2]));
@@ -113,6 +129,32 @@ public final class MegaCommands {
 			src.sendSuccess(() -> Component.literal(line), false);
 		}
 		return idx.length;
+	}
+
+	/** Teleports to a viewpoint in front of the nearest colossus. */
+	private static int gotoColossus(CommandSourceStack src) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerLevel level = planetLevel(src);
+		Planet p = planetOf(level);
+		if (p == null) {
+			src.sendFailure(Component.literal("巨构星球未加载"));
+			return 0;
+		}
+		Vec3 at = src.getLevel() == level ? src.getPosition() : Vec3.ZERO;
+		var c = p.nearestColossus(at.x, at.z);
+		if (c == null) {
+			src.sendFailure(Component.literal("附近没有主巨构"));
+			return 0;
+		}
+		// stand on the plain in front of it (local -v side), far enough to take it in
+		double v = c.front - 450;
+		double x = c.xf.wx(0, v), z = c.xf.wz(0, v);
+		ServerPlayer player = src.getPlayerOrException();
+		int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz) + 1;
+		float yaw = (float) Math.toDegrees(Math.atan2(-(c.xf.ox - x), c.xf.oz - z));
+		player.teleport(new TeleportTransition(level, new Vec3(bx + 0.5, y, bz + 0.5), Vec3.ZERO, yaw, -10f, TeleportTransition.DO_NOTHING));
+		src.sendSuccess(() -> Component.literal("§6" + c.kind + "§r — " + c.purpose), false);
+		return 1;
 	}
 
 	/** Generates the columns at a few site centres and reports what is actually there. */
@@ -139,6 +181,15 @@ public final class MegaCommands {
 				src.sendSuccess(() -> Component.literal(line), false);
 				if (top > p.surface(x, z) + 5) ok++;
 			}
+		var big = p.nearestColossus(0, 0);
+		if (big != null) {
+			int x = (int) big.xf.ox, z = (int) big.xf.oz;
+			level.getChunk(x >> 4, z >> 4);
+			int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+			String line = String.format("selftest colossus %s @ %d,%d: surface-y=%d top=%s", big.kind, x, z, top,
+					level.getBlockState(new net.minecraft.core.BlockPos(x, top - 1, z)).getBlock().getDescriptionId());
+			src.sendSuccess(() -> Component.literal(line), false);
+		}
 		final int fok = ok;
 		src.sendSuccess(() -> Component.literal("selftest: " + fok + " site columns rise above the terrain; dimension height " + level.getMinY() + ".." + level.getMaxY()), false);
 		return ok;
