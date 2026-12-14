@@ -34,6 +34,8 @@ public abstract class Shape {
 	public Xf xf = Xf.ID;
 	public int pal;
 	public boolean carve;
+	/** Only removes blocks already placed by structures (ruin erosion), never terrain. */
+	public boolean erodeOnly;
 	// local bounds
 	public double uMin, uMax, vMin, vMax;
 	public int yMin, yMax;
@@ -235,6 +237,29 @@ public abstract class Shape {
 			if (d > r) return NONE;
 			if (d > r - 1.2) return (floorMod(t * Math.sqrt(len2), 10) == 0) ? TRIM : role;
 			return role;
+		}
+	}
+
+	/** Ruin erosion: carves ragged holes where 3D noise exceeds a threshold that rises with height. */
+	public static final class Erosion extends Shape {
+		final long seed;
+		final double amount, scale;
+		final int ground;
+
+		public Erosion(long seed, double amount, double scale, int ground, double uMin, double uMax, double vMin, double vMax, int yMax) {
+			this.seed = seed; this.amount = amount; this.scale = scale; this.ground = ground;
+			carve = true;
+			erodeOnly = true;
+			bounds(uMin, uMax, vMin, vMax, ground + 6, yMax);
+		}
+
+		@Override
+		protected int local(double u, double v, int y) {
+			double n = Noise.value3(seed, u / scale, y / scale, v / scale) * 0.65
+					+ Noise.value3(seed + 9, u / (scale * 0.3), y / (scale * 0.3), v / (scale * 0.3)) * 0.35;
+			// more damage high up and at the very edges of the shape's reach
+			double t = 1 - amount;
+			return n > t ? BODY : NONE;
 		}
 	}
 

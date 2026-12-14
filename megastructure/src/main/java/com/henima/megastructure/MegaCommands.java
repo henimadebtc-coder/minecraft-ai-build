@@ -33,7 +33,8 @@ public final class MegaCommands {
 				.then(Commands.literal("enter").executes(c -> enter(c.getSource())))
 				.then(Commands.literal("home").executes(c -> home(c.getSource())))
 				.then(Commands.literal("near").executes(c -> near(c.getSource(), false)))
-				.then(Commands.literal("goto").executes(c -> near(c.getSource(), true))));
+				.then(Commands.literal("goto").executes(c -> near(c.getSource(), true)))
+				.then(Commands.literal("selftest").executes(c -> selftest(c.getSource()))));
 	}
 
 	/** The level whose generator is a planet: the player's own level if it is one, else the 巨构 dimension. */
@@ -112,6 +113,35 @@ public final class MegaCommands {
 			src.sendSuccess(() -> Component.literal(line), false);
 		}
 		return idx.length;
+	}
+
+	/** Generates the columns at a few site centres and reports what is actually there. */
+	private static int selftest(CommandSourceStack src) {
+		ServerLevel level = planetLevel(src);
+		Planet p = planetOf(level);
+		if (p == null) {
+			src.sendFailure(Component.literal("selftest: no planet level"));
+			return 0;
+		}
+		int ok = 0;
+		for (int cx = -2; cx <= 2; cx++)
+			for (int cz = -2; cz <= 2; cz++) {
+				double[] c = p.centre(cx, cz);
+				if (c == null) continue;
+				int x = (int) c[0], z = (int) c[1];
+				level.getChunk(x >> 4, z >> 4); // forces full generation
+				int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+				int solid = 0;
+				for (int y = level.getMinY(); y < level.getMaxY(); y++)
+					if (!level.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).isAir()) solid++;
+				String block = level.getBlockState(new net.minecraft.core.BlockPos(x, top - 1, z)).getBlock().getDescriptionId();
+				String line = String.format("selftest %s @ %d,%d: surface-y=%d top=%s solid=%d (terrain %d)", p.describe(cx, cz), x, z, top, block, solid, p.surface(x, z));
+				src.sendSuccess(() -> Component.literal(line), false);
+				if (top > p.surface(x, z) + 5) ok++;
+			}
+		final int fok = ok;
+		src.sendSuccess(() -> Component.literal("selftest: " + fok + " site columns rise above the terrain; dimension height " + level.getMinY() + ".." + level.getMaxY()), false);
+		return ok;
 	}
 
 	private MegaCommands() {}

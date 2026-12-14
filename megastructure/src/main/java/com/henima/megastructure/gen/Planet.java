@@ -91,8 +91,17 @@ public final class Planet {
 			Grammar.R r = new Grammar.R(Noise.hash(seed ^ 0xC0DE, cx, cz));
 			int ground = surface((int) c[0], (int) c[1]);
 			Grammar.Part p = Grammar.compose(r, ground, PALETTES);
-			p.move(new Xf(r.d(0, Math.PI * 2), c[0], c[1]));
+			Xf place = new Xf(r.d(0, Math.PI * 2), c[0], c[1]);
+			p.move(place);
 			out.addAll(p.shapes);
+			if (r.p(0.45)) { // a ruined one: erosion over the whole footprint
+				double reach = Math.min(MAX_REACH, p.reach + 60);
+				int top = 0;
+				for (Shape s : p.shapes) top = Math.max(top, s.yMax);
+				Shape.Erosion e = new Shape.Erosion(Noise.hash(seed, cx, cz, 77), r.d(0.12, 0.3), r.d(14, 40), ground, -reach, reach, -reach, reach, top + 2);
+				e.xf = place;
+				out.add(e);
+			}
 			// links to the east and south neighbours
 			for (int k = 0; k < 2; k++) {
 				int nx = cx + (k == 0 ? 1 : 0), nz = cz + (k == 1 ? 1 : 0);
@@ -172,8 +181,13 @@ public final class Planet {
 				for (int y = y0; y <= y1; y++) {
 					int code = 0;
 					for (int i = 0; i < n; i++) {
+						if (col[i].erodeOnly && code < 16) continue;
 						int r = col[i].eval(x, y, z);
 						if (r == Shape.NONE) continue;
+						if (col[i].erodeOnly) {
+							code = T_AIR;
+							continue;
+						}
 						code = r == Shape.CARVE ? (y <= SEA && y > h ? T_WATER : T_AIR) : col[i].pal * 16 + r;
 					}
 					if (code != 0) sink.set(lx, y, lz, code);

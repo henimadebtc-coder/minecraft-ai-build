@@ -46,8 +46,10 @@ public class Eye {
 		List<Shape> l = tile(x, z);
 		if (l != null) for (Shape s : l) {
 			if (x < s.wx0 || x > s.wx1 || z < s.wz0 || z > s.wz1) continue;
+			if (s.erodeOnly && code < 16) continue;
 			int r = s.eval(x, y, z);
 			if (r == 0) continue;
+			if (s.erodeOnly) { code = 0; continue; }
 			code = r == Shape.CARVE ? 0 : s.pal * 16 + r;
 		}
 		return code;

@@ -59,6 +59,20 @@ public final class Noise {
 		return sum / norm;
 	}
 
+	/** 3D value noise in [0,1). */
+	public static double value3(long seed, double x, double y, double z) {
+		int ix = (int) Math.floor(x), iy = (int) Math.floor(y), iz = (int) Math.floor(z);
+		double fx = fade(x - ix), fy = fade(y - iy), fz = fade(z - iz);
+		double c000 = unit(hash(seed, ix, iy, iz)), c100 = unit(hash(seed, ix + 1, iy, iz));
+		double c010 = unit(hash(seed, ix, iy + 1, iz)), c110 = unit(hash(seed, ix + 1, iy + 1, iz));
+		double c001 = unit(hash(seed, ix, iy, iz + 1)), c101 = unit(hash(seed, ix + 1, iy, iz + 1));
+		double c011 = unit(hash(seed, ix, iy + 1, iz + 1)), c111 = unit(hash(seed, ix + 1, iy + 1, iz + 1));
+		double x00 = c000 + (c100 - c000) * fx, x10 = c010 + (c110 - c010) * fx;
+		double x01 = c001 + (c101 - c001) * fx, x11 = c011 + (c111 - c011) * fx;
+		double y0 = x00 + (x10 - x00) * fy, y1 = x01 + (x11 - x01) * fy;
+		return y0 + (y1 - y0) * fz;
+	}
+
 	/** Cheap per-block hash in [0,1) for weathering speckle. */
 	public static double speckle(long seed, int x, int y, int z) {
 		return unit(hash(seed, x, y, z));

@@ -75,8 +75,10 @@ public class Preview {
 					if (y <= top) code = y == top ? (h < Planet.SEA ? Planet.T_WATER : (h <= Planet.SEA + 1 ? Planet.T_SAND : Planet.T_GRASS)) : Planet.T_DIRT;
 					for (Shape s : sh) {
 						if (x < s.wx0 || x > s.wx1 || z < s.wz0 || z > s.wz1) continue;
+						if (s.erodeOnly && code < 16) continue;
 						int r = s.eval(x, y, z);
 						if (r == 0) continue;
+						if (s.erodeOnly) { code = 0; continue; }
 						code = r == Shape.CARVE ? -1 : s.pal * 16 + r;
 					}
 					if (code <= 0) continue;
