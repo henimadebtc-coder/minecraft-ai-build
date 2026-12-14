@@ -186,9 +186,7 @@
       "minecraft:patch_grass_plain",
       "minecraft:patch_firefly_bush_near_water"
     ],
-    [
-      "minecraft:freeze_top_layer"
-    ]
+    []
   ],
   "has_precipitation": true,
   "temperature": 0.7
