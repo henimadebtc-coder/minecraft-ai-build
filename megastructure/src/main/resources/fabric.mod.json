@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "megastructure",
+	"version": "${version}",
+	"name": "巨构 Megastructure",
+	"description": "An alien grassland planet with a 4000-block-tall sky, littered with procedurally composed megastructures left by a vanished civilisation.",
+	"authors": ["henimadebtc-coder", "Claude"],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.henima.megastructure.Megastructure"]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": ">=26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
