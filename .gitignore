@@ -1,3 +1,5 @@
 mod/build/
 mod/.gradle/
 *.class
+megastructure/build/
+megastructure/.gradle/

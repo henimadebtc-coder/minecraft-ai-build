@@ -1,0 +1,118 @@
+package com.henima.megastructure;
+
+import com.henima.megastructure.gen.Planet;
+import com.mojang.brigadier.CommandDispatcher;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * /megastructure enter | home | near | goto — travel to and around the 巨构 planet.
+ * (The world-type "巨构星球" replaces the overworld instead; these commands still work there.)
+ */
+public final class MegaCommands {
+	public static final ResourceKey<Level> PLANET = ResourceKey.create(Registries.DIMENSION, Megastructure.id("planet"));
+
+	public static void init() {
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> register(dispatcher));
+	}
+
+	private static void register(CommandDispatcher<CommandSourceStack> d) {
+		d.register(Commands.literal("megastructure")
+				.then(Commands.literal("enter").executes(c -> enter(c.getSource())))
+				.then(Commands.literal("home").executes(c -> home(c.getSource())))
+				.then(Commands.literal("near").executes(c -> near(c.getSource(), false)))
+				.then(Commands.literal("goto").executes(c -> near(c.getSource(), true))));
+	}
+
+	/** The level whose generator is a planet: the player's own level if it is one, else the 巨构 dimension. */
+	private static ServerLevel planetLevel(CommandSourceStack src) {
+		ServerLevel here = src.getLevel();
+		if (here.getChunkSource().getGenerator() instanceof PlanetChunkGenerator) return here;
+		return src.getServer().getLevel(PLANET);
+	}
+
+	private static Planet planetOf(ServerLevel level) {
+		if (level != null && level.getChunkSource().getGenerator() instanceof PlanetChunkGenerator g) return g.planet(level.getSeed());
+		return null;
+	}
+
+	private static void tp(ServerPlayer player, ServerLevel level, double x, double z) {
+		int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz) + 1;
+		player.teleport(new TeleportTransition(level, new Vec3(bx + 0.5, y, bz + 0.5), Vec3.ZERO, player.getYRot(), 0f, TeleportTransition.DO_NOTHING));
+	}
+
+	private static int enter(CommandSourceStack src) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerPlayer player = src.getPlayerOrException();
+		ServerLevel level = src.getServer().getLevel(PLANET);
+		if (level == null) {
+			src.sendFailure(Component.literal("巨构星球维度没有加载（数据包缺失？）"));
+			return 0;
+		}
+		tp(player, level, 8, 8);
+		src.sendSuccess(() -> Component.literal("欢迎来到巨构星球。/megastructure near 查看附近的巨构，/megastructure home 返回。"), false);
+		return 1;
+	}
+
+	private static int home(CommandSourceStack src) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerPlayer player = src.getPlayerOrException();
+		player.teleport(TeleportTransition.createDefault(player, TeleportTransition.DO_NOTHING));
+		return 1;
+	}
+
+	private static int near(CommandSourceStack src, boolean go) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		ServerLevel level = planetLevel(src);
+		Planet p = planetOf(level);
+		if (p == null) {
+			src.sendFailure(Component.literal("巨构星球未加载"));
+			return 0;
+		}
+		Vec3 at = src.getLevel() == level ? src.getPosition() : Vec3.ZERO;
+		int ccx = Math.floorDiv((int) at.x, Planet.CELL), ccz = Math.floorDiv((int) at.z, Planet.CELL);
+		List<double[]> found = new ArrayList<>();
+		List<String> names = new ArrayList<>();
+		for (int dx = -3; dx <= 3; dx++)
+			for (int dz = -3; dz <= 3; dz++) {
+				double[] c = p.centre(ccx + dx, ccz + dz);
+				if (c == null) continue;
+				found.add(new double[] {c[0], c[1], Math.hypot(c[0] - at.x, c[1] - at.z)});
+				names.add(p.describe(ccx + dx, ccz + dz));
+			}
+		Integer[] idx = new Integer[found.size()];
+		for (int i = 0; i < idx.length; i++) idx[i] = i;
+		java.util.Arrays.sort(idx, (a, b) -> Double.compare(found.get(a)[2], found.get(b)[2]));
+		if (idx.length == 0) {
+			src.sendFailure(Component.literal("附近没有巨构"));
+			return 0;
+		}
+		if (go) {
+			double[] c = found.get(idx[0]);
+			// stand off from the centre so you arrive with a view of it
+			double ang = Math.atan2(at.z - c[1], at.x - c[0]);
+			double sx = c[0] + Math.cos(ang) * 380, sz = c[1] + Math.sin(ang) * 380;
+			tp(src.getPlayerOrException(), level, sx, sz);
+			src.sendSuccess(() -> Component.literal("前往巨构: " + names.get(idx[0])), false);
+			return 1;
+		}
+		for (int i = 0; i < Math.min(6, idx.length); i++) {
+			double[] c = found.get(idx[i]);
+			String line = String.format("%s  @ %d, %d  (%.0f 格)", names.get(idx[i]), (int) c[0], (int) c[1], c[2]);
+			src.sendSuccess(() -> Component.literal(line), false);
+		}
+		return idx.length;
+	}
+
+	private MegaCommands() {}
+}

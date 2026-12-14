@@ -1,0 +1,47 @@
+# Builds the 巨构 (megastructure) mod jar on every push that touches megastructure/.
+# The jar is attached to the run and also pushed to the "dist-megastructure" branch.
+name: build-megastructure
+on:
+  push:
+    paths: ["megastructure/**", ".github/workflows/build-megastructure.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: megastructure
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: Pick newest Fabric API build for this Minecraft version
+        run: |
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          V=$(curl -s https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml \
+              | grep -o "<version>[^<]*+${MC}</version>" | sed 's/<[^>]*>//g' | sort -V | tail -1)
+          echo "Fabric API for $MC: $V"
+          echo "FABRIC_API=$V" >> $GITHUB_ENV
+      - run: chmod +x ./gradlew
+      - name: Build (retries cover Maven Central 429s)
+        run: |
+          for i in 1 2 3; do ./gradlew build --stacktrace -Pfabric_api_version="$FABRIC_API" && exit 0; echo "retry $i"; sleep 40; done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: megastructure-jar
+          path: megastructure/build/libs/
+      - name: Publish jar to the dist-megastructure branch
+        working-directory: .
+        run: |
+          mkdir -p /tmp/dist && cp megastructure/build/libs/*.jar /tmp/dist/ && rm -f /tmp/dist/*-sources.jar
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git checkout --orphan dist-tmp && git rm -rq --cached . && git clean -fdq -e megastructure/build
+          cp /tmp/dist/*.jar . && git add *.jar
+          git commit -qm "Build ${GITHUB_SHA::7} (${GITHUB_REF_NAME})" && git push -fq origin HEAD:dist-megastructure
