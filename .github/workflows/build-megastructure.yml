@@ -28,10 +28,11 @@ jobs:
               | grep -o "<version>[^<]*+${MC}</version>" | sed 's/<[^>]*>//g' | sort -V | tail -1)
           echo "Fabric API for $MC: $V"
           echo "FABRIC_API=$V" >> $GITHUB_ENV
+      - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew
       - name: Build (retries cover Maven Central 429s)
         run: |
-          for i in 1 2 3; do ./gradlew build --stacktrace -Pfabric_api_version="$FABRIC_API" && exit 0; echo "retry $i"; sleep 40; done
+          for i in 1 2 3; do ./gradlew build --stacktrace -Pfabric_api_version="$FABRIC_API" $R && exit 0; echo "retry $i"; R=--refresh-dependencies; sleep 60; done
           exit 1
       - name: Smoke test - boot a dedicated server on the 巨构星球 world type
         run: |
