@@ -93,11 +93,11 @@ public final class MegaCommands {
 				names.add(p.describe(ccx + dx, ccz + dz));
 			}
 		// the colossi of the surrounding regions
-		int sx = Math.floorDiv((int) at.x, Planet.SUPER), sz = Math.floorDiv((int) at.z, Planet.SUPER);
+		int rx = Math.floorDiv((int) at.x, Planet.SUPER), rz = Math.floorDiv((int) at.z, Planet.SUPER);
 		List<com.henima.megastructure.gen.Colossi.Colossus> big = new ArrayList<>();
 		for (int dx = -1; dx <= 1; dx++)
 			for (int dz = -1; dz <= 1; dz++)
-				for (var c : p.colossi(sx + dx, sz + dz)) big.add(c);
+				for (var c : p.colossi(rx + dx, rz + dz)) big.add(c);
 		big.sort((a, b) -> Double.compare(Math.hypot(a.xf.ox - at.x, a.xf.oz - at.z), Math.hypot(b.xf.ox - at.x, b.xf.oz - at.z)));
 		if (!go) {
 			for (int i = 0; i < Math.min(3, big.size()); i++) {
