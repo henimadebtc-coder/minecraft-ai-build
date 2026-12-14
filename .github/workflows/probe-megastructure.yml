@@ -25,16 +25,16 @@ jobs:
       - run: for i in 1 2 3 4; do ./gradlew compileJava --stacktrace && break; echo retry; sleep 40; done; ./gradlew compileJava
       - name: Dump
         run: |
-          set -x
+          set +e
           OUT=/tmp/probe; mkdir -p $OUT
           find ~/.gradle/caches -name '*.jar' | grep -i minecraft | grep -v sources > $OUT/jars.txt || true
           for j in $(cat $OUT/jars.txt); do
-            if unzip -l "$j" | grep -q 'net/minecraft/world/level/chunk/ChunkGenerator.class'; then MC=$j; fi
+            case "$j" in *common-deobf*) MC=$j;; esac
             if unzip -l "$j" | grep -q 'data/minecraft/dimension_type/overworld.json'; then DATA=$j; fi
           done
           echo "MC=$MC DATA=$DATA" > $OUT/found.txt
           CLASSES="net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator net.minecraft.world.level.chunk.ChunkGenerator net.minecraft.world.level.chunk.ChunkAccess net.minecraft.world.level.chunk.ProtoChunk net.minecraft.world.level.chunk.LevelChunkSection net.minecraft.server.level.WorldGenRegion net.minecraft.world.level.levelgen.feature.Feature net.minecraft.world.level.levelgen.feature.FeaturePlaceContext net.minecraft.world.level.levelgen.Heightmap net.minecraft.world.level.levelgen.Heightmap\$Types net.minecraft.core.registries.BuiltInRegistries net.minecraft.core.registries.Registries net.minecraft.world.level.biome.BiomeSource net.minecraft.world.level.levelgen.NoiseGeneratorSettings net.minecraft.world.level.dimension.DimensionType net.minecraft.world.level.levelgen.RandomState net.minecraft.world.level.StructureManager net.minecraft.world.level.levelgen.blending.Blender net.minecraft.world.level.ChunkPos net.minecraft.core.BlockPos\$MutableBlockPos net.minecraft.world.level.levelgen.WorldgenRandom net.minecraft.util.RandomSource net.minecraft.world.level.levelgen.synth.SimplexNoise net.minecraft.world.level.levelgen.LegacyRandomSource net.minecraft.world.level.WorldGenLevel net.minecraft.world.level.LevelHeightAccessor net.minecraft.server.level.ServerLevel net.minecraft.world.entity.Entity net.minecraft.world.level.portal.TeleportTransition net.minecraft.world.level.Level net.minecraft.world.level.block.Blocks"
-          for c in $CLASSES; do echo "=== $c"; javap -protected -cp "$MC" "$c" 2>&1; done > $OUT/javap.txt
+          for c in $CLASSES; do echo "=== $c"; javap -protected -cp "$MC" "$c" 2>&1; done > $OUT/javap.txt 2>&1 || true
           mkdir -p $OUT/data
           cd $OUT/data
           unzip -o -q "$DATA" 'data/minecraft/dimension_type/*' 'data/minecraft/worldgen/biome/plains.json' 'data/minecraft/worldgen/biome/savanna.json' 'data/minecraft/worldgen/biome/meadow.json' 'data/minecraft/worldgen/noise_settings/*' 'data/minecraft/worldgen/world_preset/*' 'data/minecraft/worldgen/multi_noise_biome_source_parameter_list/*' 'data/minecraft/dimension/*' || true
