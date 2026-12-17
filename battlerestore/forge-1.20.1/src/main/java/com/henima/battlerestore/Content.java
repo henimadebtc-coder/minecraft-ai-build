@@ -22,7 +22,7 @@ final class Content {
 	private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
 	private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
-	private static final RegistryObject<Block> CORE = BLOCKS.register("restore_core", () -> new RestoreCoreBlock(RestoreCoreBlock.properties()));
+	private static final RegistryObject<Block> CORE = BLOCKS.register("restore_core", () -> new RestoreCoreBlock(RestoreCoreBlock.coreProperties()));
 	private static final RegistryObject<Item> CORE_ITEM = ITEMS.register("restore_core", () -> new BlockItem(CORE.get(), new Item.Properties()));
 	private static final RegistryObject<Item> MARKER = ITEMS.register("zone_marker", () -> new MarkerItem(new Item.Properties().stacksTo(1)));
 

@@ -30,7 +30,7 @@ public class RestoreCoreBlock extends Block {
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 	private static final VoxelShape SHAPE = Shapes.or(Block.box(1, 0, 1, 15, 4, 15), Block.box(3, 4, 3, 13, 11, 13), Block.box(5, 11, 5, 11, 16, 11));
 
-	static BlockBehaviour.Properties properties() {
+	static BlockBehaviour.Properties coreProperties() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 3600000f).sound(SoundType.NETHERITE_BLOCK)
 				.lightLevel(s -> 8).noOcclusion().pushReaction(PushReaction.BLOCK);
 	}

@@ -323,8 +323,11 @@ public final class Zone {
 							if (found == null) found = new long[64];
 							found[index >> 6] |= 1L << index;
 							total++;
-							if (!combat && (before == null || (before[index >> 6] & 1L << index) == 0))
-								combat = Differences.isCombat(a, b, level, pos.set(baseX + x, baseY + y, baseZ + z));
+							if (!combat && (before == null || (before[index >> 6] & 1L << index) == 0)
+									&& Differences.isCombat(a, b, chunk, pos.set(baseX + x, baseY + y, baseZ + z))) {
+								combat = true;
+								if (alwaysTrace) lastCombat = pos.toShortString() + " " + a + " -> " + b;
+							}
 						}
 			}
 			if (found != null && s.known == null) s.known = new long[snap.sections.length][];
@@ -430,8 +433,9 @@ public final class Zone {
 		if (waveTotal == 0) waveTotal = damage();
 	}
 
-	/** Lets the automated test see the slow, player-facing pace without a player. */
-	static boolean alwaysWatched;
+	/** For the automated test: the slow, player-facing pace without a player; and what last restarted a timer. */
+	static boolean alwaysWatched, alwaysTrace;
+	String lastCombat = "";
 
 	private boolean isWatched(ServerLevel level, ChunkState s) {
 		if (alwaysWatched) return true;

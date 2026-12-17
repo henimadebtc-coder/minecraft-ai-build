@@ -2,6 +2,7 @@ package com.henima.battlerestore;
 
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
@@ -51,8 +52,20 @@ final class Differences {
 				|| s.getCollisionShape(level, pos).isEmpty();
 	}
 
+	/** Whether a newly found difference means people are fighting here, so that rebuilding has to wait. */
 	static boolean isCombat(BlockState was, BlockState is, BlockGetter level, BlockPos pos) {
-		return !isSoft(was, level, pos) || !isSoft(is, level, pos);
+		return (!isSoft(was, level, pos) || !isSoft(is, level, pos)) && !isBurning(is, level, pos);
+	}
+
+	/** Fires can smoulder for many minutes after a battle; what they eat must not keep the rebuilding from starting. */
+	private static boolean isBurning(BlockState is, BlockGetter level, BlockPos pos) {
+		if (isFire(is)) return true;
+		for (Direction d : Direction.values()) if (isFire(level.getBlockState(pos.relative(d)))) return true;
+		return false;
+	}
+
+	private static boolean isFire(BlockState s) {
+		return s.getBlock() instanceof BaseFireBlock || s.getBlock() == Blocks.LAVA;
 	}
 
 	static int phase(BlockState was, BlockState is, BlockGetter level, BlockPos pos) {

@@ -27,7 +27,6 @@ import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
@@ -54,8 +53,19 @@ final class SelfTest implements Consumer<MinecraftServer> {
 
 	/** First free block above the flat world's grass. */
 	private static final int G = -60;
-	private static final BlockPos CORE = new BlockPos(30, G, 30);
-	private static final BlockPos CHEST = new BlockPos(4, G, 4), SIGN = new BlockPos(5, G + 2, 1), INTRUDER_CHEST = new BlockPos(-6, G, -6);
+	/** The town stands far from the world spawn, whose chunks never unload in 1.20.1. A multiple of 16. */
+	private static final int O = 1600;
+	private static final BlockPos CORE = pos(30, G, 30);
+	private static final BlockPos CHEST = pos(4, G, 4), SIGN = pos(5, G + 2, 1), INTRUDER_CHEST = pos(-6, G, -6);
+
+	private static BlockPos pos(int x, int y, int z) {
+		return new BlockPos(x + O, y, z + O);
+	}
+
+	/** "x y z" for commands. */
+	private static String at(double x, double y, double z) {
+		return (x == Math.rint(x) ? String.valueOf((long) x + O) : String.valueOf(x + O)) + " " + (long) y + " " + (z == Math.rint(z) ? String.valueOf((long) z + O) : String.valueOf(z + O));
+	}
 
 	SelfTest(String phase) {
 		this.phase = phase;
@@ -67,6 +77,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			server = s;
 			level = s.overworld();
 			at = 0;
+			Zone.alwaysTrace = true;
 			if (phase.equals("1")) first();
 			else second();
 			log("phase " + phase + ", " + steps.size() + " steps");
@@ -79,7 +90,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		try {
 			if (step.done.getAsBoolean()) next();
 			else if (++waited > step.timeout) {
-				fail(step.name, "timed out after " + step.timeout + " ticks; damage " + (zone == null ? "-" : zone.damage()) + ", differs " + differences().size() + " " + sample());
+				fail(step.name, "timed out after " + step.timeout + " ticks; damage " + (zone == null ? "-" : zone.damage()) + ", next in " + (zone == null ? "-" : zone.secondsToRestore(ZoneManager.get().clock()) + " s, last combat " + zone.lastCombat) + ", differs " + differences().size() + " " + sample());
 				next();
 			}
 		} catch (Throwable t) {
@@ -117,7 +128,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 
 	private void first() {
 		pause(40);
-		run("load", () -> command("forceload add -48 -48 63 63"));
+		run("load", () -> command("forceload add " + (O - 48) + " " + (O - 48) + " " + (O + 63) + " " + (O + 63)));
 		pause(60);
 		run("build", this::buildTown);
 		pause(100);
@@ -128,13 +139,14 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			zone = ZoneManager.get().byCore(level, CORE);
 			zone.delaySeconds = 10;
 			zone.speed = 600;
-			check("overlap is refused", ZoneManager.get().create(null, level, new Bounds(0, -64, 0, 5, 100, 5), CORE.above()) != null, "");
+			check("overlap is refused", ZoneManager.get().create(null, level, new Bounds(O, -64, O, O + 5, 100, O + 5), CORE.above()) != null, "");
 		});
 		step("remember", 1200, () -> zone.status == Zone.Status.READY);
 		run("truth", () -> {
 			recordTruth();
 			check("nothing is damaged at first", differences().isEmpty(), sample());
 			check("core shows that it is armed", level.getBlockState(CORE).getValue(RestoreCoreBlock.MODE) == 1, "");
+			check("the sign has text", String.valueOf(truthData.get(SIGN)).contains("zone"), "" + truthData.get(SIGN));
 			log("remembered " + zone.blockCount + " blocks, " + truthData.size() + " block entities, " + truthEntities.size() + " decorations, " + zone.snapshot.bytes() / 1024 + " KB");
 		});
 
@@ -158,6 +170,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		step("rebuild", 2400, this::whole);
 		run("compare", () -> {
 			log("rebuilt after " + (server.getTickCount() - mark) / 20 + " s");
+			check("fires do not hold up the rebuilding", server.getTickCount() - mark < 900, "");
 			times("rebuilding");
 			compare("after TNT, fire, digging and building");
 			check("items of the intruder's chest were dropped, not lost", !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(INTRUDER_CHEST).inflate(3), e -> e.getItem().is(Compat.item("gold_ingot"))).isEmpty(), "");
@@ -167,22 +180,22 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		run("manual", () -> {
 			Zone.alwaysWatched = true;
 			zone.automatic = false;
-			command("fill 0 " + G + " 0 12 " + (G + 5) + " 0 air");
-			command("summon minecraft:villager 3.5 " + G + " 0.5 {NoAI:1b,NoGravity:1b}");
+			command("fill " + at(0, G, 0) + " " + at(12, (G + 5), 0) + " air");
+			command("summon minecraft:villager " + at(3.5, G, 0.5) + " {NoAI:1b,NoGravity:1b}");
 		});
 		pause(400);
 		run("still broken", () -> {
 			check("automatic off means nothing happens", differences().size() >= 60, "" + differences().size());
-			command("setblock 31 " + G + " 30 redstone_block");
+			command("setblock " + at(31, G, 30) + " redstone_block");
 		});
 		step("pulse", 400, () -> waited > 60 && !zone.isRestoring());
 		run("villager", () -> {
 			List<BlockPos> left = differences();
 			check("only the blocks inside the villager are missing", left.size() >= 1 && left.size() <= 3, left.size() + " " + sample());
-			var v = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(0, G, 0, 12, G + 3, 2), e -> !(e instanceof ArmorStand));
+			var v = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(O, G, O, O + 12, G + 3, O + 2), e -> !(e instanceof ArmorStand));
 			check("the villager is unharmed", v.size() == 1 && v.get(0).getHealth() >= v.get(0).getMaxHealth(), "" + v);
 			v.forEach(Entity::discard);
-			command("setblock 31 " + G + " 30 air");
+			command("setblock " + at(31, G, 30) + " air");
 			zone.automatic = true;
 			zone.delaySeconds = 5;
 		});
@@ -192,7 +205,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		// 3. the pace a player sees
 		run("pace", () -> {
 			zone.speed = 60;
-			command("fill 0 " + G + " 0 12 " + (G + 6) + " 12 air");
+			command("fill " + at(0, G, 0) + " " + at(12, (G + 6), 12) + " air");
 		});
 		step("pace starts", 400, () -> zone.isRestoring());
 		run("pace mark", () -> {
@@ -225,7 +238,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		// 5. remembering ruins by mistake, and undoing that
 		run("ruin", () -> {
 			zone.automatic = false;
-			command("fill 0 " + (G + 1) + " 0 12 " + (G + 8) + " 12 air");
+			command("fill " + at(0, (G + 1), 0) + " " + at(12, (G + 8), 12) + " air");
 		});
 		pause(60);
 		run("remember ruins", () -> zone.startCapture());
@@ -245,13 +258,13 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			Zone.alwaysWatched = false;
 			zone.automatic = true;
 			zone.delaySeconds = 20;
-			command("fill 0 " + G + " 0 12 " + (G + 8) + " 12 air");
+			command("fill " + at(0, G, 0) + " " + at(12, (G + 8), 12) + " air");
 			command("forceload remove all");
 		});
-		step("chunks unload", 1200, () -> level.getChunkSource().getChunkNow(0, 0) == null);
+		step("chunks unload", 1200, () -> level.getChunkSource().getChunkNow(O / 16, O / 16) == null);
 		run("far away", () -> check("damage is remembered while unloaded", zone.damage() > 300, "" + zone.damage()));
 		step("repair in absence", 2400, () -> zone.damage() == 0 && !zone.isRestoring());
-		run("come back", () -> command("forceload add -48 -48 63 63"));
+		run("come back", () -> command("forceload add " + (O - 48) + " " + (O - 48) + " " + (O + 63) + " " + (O + 63)));
 		pause(100);
 		run("compare", () -> compare("after everybody had left"));
 
@@ -274,7 +287,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			check("zone survived the restart", zone != null && zone.status == Zone.Status.READY, "");
 			check("so did its damage", zone.damage() > 400, "" + zone.damage());
 			check("and its settings", zone.delaySeconds == 30 && zone.speed == 600, "");
-			command("forceload add -48 -48 63 63");
+			command("forceload add " + (O - 48) + " " + (O - 48) + " " + (O + 63) + " " + (O + 63));
 		});
 		step("rebuild", 3000, this::whole);
 		pause(60);
@@ -314,7 +327,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 	}
 
 	private void set(int x, int y, int z, String state) {
-		set(new BlockPos(x, G + y, z), state);
+		set(pos(x, G + y, z), state);
 	}
 
 	private void command(String c) {
@@ -339,7 +352,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		for (int x = -11; x <= -7; x++) for (int z = 13; z <= 17; z++) for (int y = 4; y <= 6; y++)
 			if (x != -9 || z != 15 || y > 4) set(x, y, z, "oak_leaves[persistent=true,distance=" + Math.min(7, Math.max(1, Math.abs(x + 9) + Math.abs(z - 15) + Math.max(0, y - 4))) + "]");
 		for (int x = 14; x < 26; x++) set(x, 0, 14, "rail[shape=east_west]");
-		ArmorStand stand = new ArmorStand(level, 8.5, G, 14.5);
+		ArmorStand stand = new ArmorStand(level, O + 8.5, G, O + 14.5);
 		level.addFreshEntity(stand);
 	}
 
@@ -368,19 +381,19 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		set(x0 + 2, 0, z0 + 5, "redstone_wire");
 		set(x0 + 2, 0, z0 + 6, "redstone_lamp");
 		set(x0 + 7, 0, z0 + 9, "flower_pot");
-		Container chest = (Container) level.getBlockEntity(new BlockPos(x0 + 4, G, z0 + 4));
+		Container chest = (Container) level.getBlockEntity(pos(x0 + 4, G, z0 + 4));
 		chest.setItem(3, new ItemStack(Compat.item("diamond"), 17));
-		((Container) level.getBlockEntity(new BlockPos(x0 + 2, G, z0 + 9))).setItem(0, new ItemStack(Compat.item("arrow"), 64));
-		SignBlockEntity sign = (SignBlockEntity) level.getBlockEntity(new BlockPos(x0 + 5, G + 2, z0 + 1));
-		sign.updateText(t -> t.setMessage(1, Component.literal("战区 " + x0 + "/" + z0)), true);
-		ItemFrame frame = new ItemFrame(level, new BlockPos(x0 + 8, G + 2, z0 + 1), Direction.SOUTH);
+		((Container) level.getBlockEntity(pos(x0 + 2, G, z0 + 9))).setItem(0, new ItemStack(Compat.item("arrow"), 64));
+		// plain strings are valid in both versions: JSON text in 1.20.1, literal text in 26.3
+		command("data merge block " + at(x0 + 5, G + 2, z0 + 1) + " {front_text:{messages:['\"\"','{\"text\":\"zone " + x0 + "\"}','\"\"','\"\"']}}");
+		ItemFrame frame = new ItemFrame(level, pos(x0 + 8, G + 2, z0 + 1), Direction.SOUTH);
 		frame.setItem(new ItemStack(Compat.item("clock")));
 		level.addFreshEntity(frame);
 	}
 
 	private void attack() {
 		for (int i = 0; i < 60; i++) {
-			PrimedTnt tnt = new PrimedTnt(level, -10 + random.nextInt(36), G + random.nextInt(9), random.nextInt(28), null);
+			PrimedTnt tnt = new PrimedTnt(level, O - 10 + random.nextInt(36), G + random.nextInt(9), O + random.nextInt(28), null);
 			tnt.setFuse(1 + random.nextInt(50));
 			level.addFreshEntity(tnt);
 		}
@@ -388,15 +401,15 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		for (int i = 0; i < 12; i++) set(random.nextInt(12), 7, random.nextInt(12), "fire");
 		set(6, 14, 6, "lava");
 		// pickaxe and shovel: with normal block updates, so doors, torches and sand react
-		level.destroyBlock(new BlockPos(6, G, 0), true);
-		level.destroyBlock(new BlockPos(0, G + 3, 5), true);
-		for (int x = 18; x < 24; x++) level.destroyBlock(new BlockPos(x, G - 1, 20), true);
+		level.destroyBlock(pos(6, G, 0), true);
+		level.destroyBlock(pos(0, G + 3, 5), true);
+		for (int x = 18; x < 24; x++) level.destroyBlock(pos(x, G - 1, 20), true);
 		// the enemy digs in
-		for (int x = -6; x < 0; x++) for (int y = 0; y < 3; y++) level.setBlock(new BlockPos(x, G + y, 22), Blocks.COBBLESTONE.defaultBlockState(), 3);
+		for (int x = -6; x < 0; x++) for (int y = 0; y < 3; y++) level.setBlock(pos(x, G + y, 22), Blocks.COBBLESTONE.defaultBlockState(), 3);
 		level.setBlock(INTRUDER_CHEST, Blocks.CHEST.defaultBlockState(), 3);
 		((Container) level.getBlockEntity(INTRUDER_CHEST)).setItem(0, new ItemStack(Compat.item("gold_ingot"), 5));
 		// a mod that writes into chunk sections directly, without any block event
-		LevelChunk chunk = level.getChunk(1, 1);
+		LevelChunk chunk = level.getChunk(O / 16 + 1, O / 16 + 1);
 		for (int x = 0; x < 10; x++) for (int z = 0; z < 12; z++)
 			chunk.getSection(chunk.getSectionIndexFromSectionY(G + 6 >> 4)).setBlockState(x, G + 6 & 15, z, Blocks.AIR.defaultBlockState());
 		// decorations

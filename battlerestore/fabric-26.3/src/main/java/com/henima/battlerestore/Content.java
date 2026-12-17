@@ -21,7 +21,7 @@ final class Content {
 	private static final ResourceKey<Item> CORE_ITEM_KEY = ResourceKey.create(Registries.ITEM, id("restore_core"));
 	private static final ResourceKey<Item> MARKER_KEY = ResourceKey.create(Registries.ITEM, id("zone_marker"));
 
-	private static final Block CORE = Registry.register(BuiltInRegistries.BLOCK, CORE_KEY, new RestoreCoreBlock(RestoreCoreBlock.properties().setId(CORE_KEY)));
+	private static final Block CORE = Registry.register(BuiltInRegistries.BLOCK, CORE_KEY, new RestoreCoreBlock(RestoreCoreBlock.coreProperties().setId(CORE_KEY)));
 	private static final Item CORE_ITEM = Registry.register(BuiltInRegistries.ITEM, CORE_ITEM_KEY, new BlockItem(CORE, new Item.Properties().setId(CORE_ITEM_KEY).useBlockDescriptionPrefix()));
 	private static final Item MARKER = Registry.register(BuiltInRegistries.ITEM, MARKER_KEY, new MarkerItem(new Item.Properties().setId(MARKER_KEY).stacksTo(1)));
 
