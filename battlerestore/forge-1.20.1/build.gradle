@@ -1,0 +1,45 @@
+plugins {
+	id 'java'
+	id 'net.neoforged.moddev.legacyforge' version "${mdg_version}"
+}
+
+base { archivesName = 'battlerestore-forge-1.20.1' }
+
+repositories {
+	maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' } // Maven Central mirror
+	mavenCentral()
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// Logic shared with the 26.3 Fabric version lives in ../common
+sourceSets.main {
+	java.srcDir '../common/src/main/java'
+	resources.srcDir '../common/src/main/resources'
+}
+
+legacyForge {
+	version = project.forge_version
+	runs {
+		server {
+			server()
+			gameDirectory = file('run')
+			programArgument '--nogui'
+		}
+		client {
+			client()
+			gameDirectory = file('run-client')
+		}
+	}
+	mods {
+		battlerestore { sourceSet sourceSets.main }
+	}
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("META-INF/mods.toml") { expand "version": version }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.encoding = 'UTF-8' }

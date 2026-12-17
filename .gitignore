@@ -1,3 +1,6 @@
 mod/build/
 mod/.gradle/
 *.class
+battlerestore/*/build/
+battlerestore/*/.gradle/
+battlerestore/*/run*/
