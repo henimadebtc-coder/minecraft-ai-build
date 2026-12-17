@@ -259,6 +259,7 @@ LANG = {
     "battlerestore.menu.manual": ("自动复原已关闭，等你点「立即复原」", "Automatic rebuilding is off; use \"Rebuild now\""),
     "battlerestore.menu.wait": ("停火 %s 后开始复原", "Rebuilding starts after %s of quiet"),
     "battlerestore.menu.readonly": ("只有 %s 和管理员能操作", "Only %s and operators can change this"),
+    "battlerestore.menu.rename": ("改名：/br rename %s 新名字", "Rename: /br rename %s <name>"),
     "battlerestore.menu.delay": ("停火多久后开始复原", "Quiet time before rebuilding"),
     "battlerestore.menu.delay.1": ("附近再有破坏，就重新计时", "New damage nearby restarts the timer"),
     "battlerestore.menu.speed": ("复原速度", "Rebuilding speed"),

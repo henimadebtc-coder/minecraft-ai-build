@@ -130,6 +130,7 @@ public class PlayThrough implements FabricClientGameTest {
 
 		// borders while holding the marker, and the creative tab's items in hand
 		run("tp @p -70.5 %d 10.5 -90 10".formatted(g + 4));
+		c.getInput().pressKey(o -> o.keyHotbarSlots[1]);
 		c.waitTicks(40);
 		c.takeScreenshot("16_border");
 		c.getInput().pressKey(o -> o.keyInventory);
@@ -169,6 +170,7 @@ public class PlayThrough implements FabricClientGameTest {
 	}
 
 	private void view() {
+		c.getInput().pressKey(o -> o.keyHotbarSlots[4]);
 		run("tp @p -34.5 %d -6.5 -42 24".formatted(g + 22));
 		run("setblock -35 %d -7 barrier".formatted(g + 21));
 		c.waitTicks(40);

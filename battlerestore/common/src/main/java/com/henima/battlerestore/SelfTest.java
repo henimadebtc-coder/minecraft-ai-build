@@ -78,8 +78,13 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			level = s.overworld();
 			at = 0;
 			Zone.alwaysTrace = true;
-			if (phase.equals("1")) first();
-			else second();
+			switch (phase) {
+				case "1" -> first();
+				case "2" -> second();
+				case "weapons" -> weapons();
+				case "player" -> player();
+				default -> throw new IllegalArgumentException(phase);
+			}
 			log("phase " + phase + ", " + steps.size() + " steps");
 		}
 		if (at >= steps.size()) return;
@@ -182,6 +187,9 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			zone.automatic = false;
 			command("fill " + at(0, G, 0) + " " + at(12, (G + 5), 0) + " air");
 			command("summon minecraft:villager " + at(3.5, G, 0.5) + " {NoAI:1b,NoGravity:1b}");
+			// another one on a platform he built himself
+			command("setblock " + at(-5, G + 9, -5) + " cobblestone");
+			command("summon minecraft:villager " + at(-4.5, G + 10, -4.5) + " {NoAI:1b,NoGravity:1b}");
 		});
 		pause(400);
 		run("still broken", () -> {
@@ -191,7 +199,9 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		step("pulse", 400, () -> waited > 60 && !zone.isRestoring());
 		run("villager", () -> {
 			List<BlockPos> left = differences();
+			check("nobody loses the block under his feet", left.remove(pos(-5, G + 9, -5)), "");
 			check("only the blocks inside the villager are missing", left.size() >= 1 && left.size() <= 3, left.size() + " " + sample());
+			for (Entity e : level.getEntities((Entity) null, new AABB(pos(-5, G + 10, -5)).inflate(1), Compat::isInTheWay)) e.discard();
 			var v = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(O, G, O, O + 12, G + 3, O + 2), e -> !(e instanceof ArmorStand));
 			check("the villager is unharmed", v.size() == 1 && v.get(0).getHealth() >= v.get(0).getMaxHealth(), "" + v);
 			v.forEach(Entity::discard);
@@ -316,6 +326,128 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			ZoneManager.get().delete(big[0]);
 			check("deleting works", ZoneManager.get().zones().size() == 1, "");
 		});
+	}
+
+	/** Everything that flies or explodes in the installed weapon mods is dropped on the town; so are their own blocks. */
+	private void weapons() {
+		pause(40);
+		run("load", () -> command("forceload add " + (O - 48) + " " + (O - 48) + " " + (O + 63) + " " + (O + 63)));
+		pause(60);
+		List<String> placed = new ArrayList<>();
+		run("build", () -> {
+			buildTown();
+			// a shelf with every block of the other mods, in the open
+			int n = 0;
+			for (net.minecraft.world.level.block.Block b : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+				String id = Compat.stateToString(b.defaultBlockState());
+				String mod = id.substring(0, id.indexOf(':'));
+				if (mod.equals("minecraft") || mod.equals("battlerestore") || b.defaultBlockState().getCollisionShape(level, CORE).isEmpty()) continue;
+				set(-14 + n % 20 * 2, 0, 32 + n / 20 * 2, id);
+				placed.add(id);
+				n++;
+			}
+			log("placed " + n + " blocks of other mods: " + placed);
+		});
+		pause(60);
+		run("create", () -> {
+			set(CORE, "battlerestore:restore_core");
+			Component error = ZoneManager.get().create(null, level, Bounds.chunks(CORE, 5, 16, Compat.minY(level), Compat.maxY(level)), CORE);
+			check("zone is created", error == null, String.valueOf(error));
+			zone = ZoneManager.get().byCore(level, CORE);
+			zone.delaySeconds = 10;
+			zone.speed = 600;
+		});
+		step("remember", 1200, () -> zone.status == Zone.Status.READY);
+		run("truth", this::recordTruth);
+		List<String> types = new ArrayList<>();
+		for (var t : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+			String id = String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t));
+			if (id.matches(".*(shell|rocket|missile|grenade|bomb|projectile|c_?4|claymore|mine|bullet|rpg|agm|tnt).*") && !id.startsWith("minecraft:")) types.add(id);
+		}
+		run("ammunition", () -> log(types.size() + " kinds: " + types));
+		int[] last = new int[1];
+		for (String type : types) {
+			run("fire " + type, () -> {
+				last[0] = differences().size();
+				for (int i = 0; i < 4; i++) command("summon " + type + " " + at(3.5 + random.nextInt(20), G + 16, 3.5 + random.nextInt(22)) + " {Motion:[0.0,-1.5,0.0]}");
+			});
+			pause(60);
+			run("hit", () -> log(type + " destroyed " + (differences().size() - last[0])));
+		}
+		run("shelf", () -> command("fill " + at(-14, G, 32) + " " + at(26, G + 3, 46) + " air"));
+		pause(50);
+		run("count", () -> {
+			log("destroyed " + differences().size() + " blocks, zone noticed " + zone.damage());
+			check("the weapons did something", differences().size() > 100 + placed.size(), "" + differences().size());
+			for (Entity e : level.getEntities((Entity) null, new AABB(CORE).inflate(80), x -> !Compat.isDecoration(x))) e.discard();
+			mark = server.getTickCount();
+		});
+		step("rebuild", 3000, this::whole);
+		run("compare", () -> {
+			log("rebuilt after " + (server.getTickCount() - mark) / 20 + " s");
+			compare("after the weapon mods");
+		});
+	}
+
+	/** Runs together with a real client: lines starting with [act] are carried out by play.sh with the real mouse. */
+	private void player() {
+		step("somebody joins", 20000, () -> !level.players().isEmpty());
+		pause(200);
+		run("stage", () -> {
+			command("gamerule sendCommandFeedback false");
+			command("time set 5000");
+			command("gamemode creative @a");
+			buildTown();
+			command("give @a battlerestore:restore_core");
+			command("give @a battlerestore:zone_marker");
+			command("tp @a " + at(30.5, G, -5.5) + " 45 33");
+		});
+		pause(100);
+		act("click 3");
+		BlockPos[] core = new BlockPos[1];
+		run("core placed", () -> {
+			for (BlockPos p : BlockPos.betweenClosed(pos(24, G, -8), pos(32, G, 0))) if (level.getBlockState(p).getBlock() == Content.core()) core[0] = p.immutable();
+			check("the player placed the core", core[0] != null, "");
+		});
+		act("shot 01_core");
+		act("click 3");
+		act("slot 12");
+		act("shot 02_choose");
+		act("click 1");
+		step("remember", 600, () -> ZoneManager.get().zone(1) != null && (zone = ZoneManager.get().zone(1)).status == Zone.Status.READY);
+		act("slot 4");
+		act("shot 03_ready");
+		act("slot 10");
+		for (int i = 0; i < 3; i++) act("click 3");
+		act("shot 04_delay");
+		run("delay", () -> check("right-click shortens the delay", zone.delaySeconds == 30, "" + zone.delaySeconds));
+		act("slot 13");
+		act("shot 05_now");
+		act("key Escape");
+		run("view", () -> command("tp @a " + at(-18.5, G + 16, -16.5) + " -45 25"));
+		run("platform", () -> {
+			for (var p : level.players()) {
+				p.getAbilities().flying = true;
+				p.onUpdateAbilities();
+			}
+		});
+		act("key 3");
+		act("shot 06_before");
+		run("attack", this::attack);
+		pause(120);
+		act("shot 07_after");
+		step("rebuilding", 2400, () -> zone.isRestoring() && zone.restoreProgress() > 0.35);
+		act("shot 08_rebuilding");
+		step("whole", 4000, this::whole);
+		act("shot 09_done");
+		act("key e");
+		act("shot 10_inventory");
+		act("done");
+	}
+
+	private void act(String what) {
+		run("act", () -> log("[act] " + what));
+		pause(50);
 	}
 
 	// ------------------------------------------------------------------ building and wrecking

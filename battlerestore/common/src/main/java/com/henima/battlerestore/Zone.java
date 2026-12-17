@@ -506,7 +506,7 @@ public final class Zone {
 		}
 		if (s.diffs > 0) {
 			// Something is in the way (a player standing there, water still flowing): try again, less and less often.
-			s.retryAt = now + Math.min(6000, 60L << s.retries);
+			s.retryAt = now + Math.min(1200, 60L << s.retries);
 			s.retries = Math.min(s.retries + 1, 7);
 		}
 	}
@@ -551,6 +551,10 @@ public final class Zone {
 		if (!Differences.isDamage(was, is)) return false;
 		VoxelShape shape = was.getCollisionShape(level, pos);
 		if (!shape.isEmpty() && !level.getEntities((net.minecraft.world.entity.Entity) null, shape.bounds().move(pos).deflate(1e-3), Compat::isInTheWay).isEmpty()) return false;
+
+		// Nobody loses the ground under their feet: what they stand on is cleared once they have left.
+		if (shape.isEmpty() && !is.getCollisionShape(level, pos).isEmpty()
+				&& !level.getEntities((net.minecraft.world.entity.Entity) null, new AABB(pos.getX(), pos.getY() + 1, pos.getZ(), pos.getX() + 1, pos.getY() + 1.6, pos.getZ() + 1), Compat::isInTheWay).isEmpty()) return false;
 
 		Compat.place(level, chunk, pos, was);
 		if (chunk.getBlockState(pos).getBlock() != was.getBlock()) return false;

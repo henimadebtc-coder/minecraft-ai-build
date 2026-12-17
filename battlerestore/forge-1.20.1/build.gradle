@@ -29,6 +29,7 @@ legacyForge {
 		client {
 			client()
 			gameDirectory = file('run-client')
+			programArguments.addAll('--username', 'Player', '--width', '1280', '--height', '720', '--quickPlayMultiplayer', 'localhost:25565')
 		}
 	}
 	mods {
@@ -51,3 +52,12 @@ jar { exclude '**/SelfTest*.class' }
 if (project.hasProperty('selftest')) {
 	legacyForge.runs.named('server') { systemProperty 'battlerestore.selftest', project.property('selftest').toString() }
 }
+
+// The same mod including the automated test, for a real (not development) Forge server
+def selftestJar = tasks.register('selftestJar', Jar) {
+	from sourceSets.main.output
+	archiveClassifier = 'selftest'
+	destinationDirectory = layout.buildDirectory.dir('selftest')
+	manifest.from(tasks.named('jar').get().manifest)
+}
+obfuscation.reobfuscate(selftestJar, sourceSets.main)

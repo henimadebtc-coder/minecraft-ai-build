@@ -49,6 +49,7 @@
 	"battlerestore.menu.manual": "Automatic rebuilding is off; use \"Rebuild now\"",
 	"battlerestore.menu.wait": "Rebuilding starts after %s of quiet",
 	"battlerestore.menu.readonly": "Only %s and operators can change this",
+	"battlerestore.menu.rename": "Rename: /br rename %s <name>",
 	"battlerestore.menu.delay": "Quiet time before rebuilding",
 	"battlerestore.menu.delay.1": "New damage nearby restarts the timer",
 	"battlerestore.menu.speed": "Rebuilding speed",

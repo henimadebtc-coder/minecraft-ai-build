@@ -166,6 +166,10 @@ public final class ZoneManager {
 		return selections.computeIfAbsent(p.getUUID(), u -> new Selection());
 	}
 
+	void clearSelection(ServerPlayer p) {
+		selections.remove(p.getUUID());
+	}
+
 	boolean mayEdit(Zone z, ServerPlayer p) {
 		return z.everyoneMayEdit || p.getUUID().equals(z.owner) || Compat.isOperator(p);
 	}

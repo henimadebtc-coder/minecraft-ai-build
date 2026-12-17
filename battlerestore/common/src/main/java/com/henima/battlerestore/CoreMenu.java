@@ -105,6 +105,7 @@ final class CoreMenu {
 	private void create(Bounds box) {
 		Component error = ZoneManager.get().create(player, level, box, core);
 		if (error != null) Compat.overlay(player, error.copy().withStyle(ChatFormatting.RED));
+		else ZoneManager.get().clearSelection(player);
 	}
 
 	// ------------------------------------------------------------------ running a zone
@@ -155,7 +156,7 @@ final class CoreMenu {
 				}
 			}
 		}
-		if (!edit) l.add(line("battlerestore.menu.readonly", z.ownerName));
+		l.add(edit ? styled(ChatFormatting.DARK_GRAY, "battlerestore.menu.rename", z.id) : line("battlerestore.menu.readonly", z.ownerName));
 		return l;
 	}
 
