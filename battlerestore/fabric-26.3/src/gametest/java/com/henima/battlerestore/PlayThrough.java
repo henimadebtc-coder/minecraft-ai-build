@@ -34,6 +34,7 @@ public class PlayThrough implements FabricClientGameTest {
 
 	private void play() {
 		g = c.computeOnClient(mc -> mc.player.getBlockY());
+		run("gamerule send_command_feedback false");
 		run("time set 5000");
 		run("tp @p 0.5 %d 0.5 0 0".formatted(g));
 		town();
@@ -43,7 +44,7 @@ public class PlayThrough implements FabricClientGameTest {
 
 		// place the core
 		BlockPos core = new BlockPos(0, g, 3);
-		c.getInput().lookAt(core.below());
+		c.getInput().lookAt(0f, 28.4f); // the ground three blocks ahead
 		c.waitTicks(3);
 		use();
 		c.waitFor(mc -> mc.level.getBlockState(core).getBlock() == Content.core(), 100);
