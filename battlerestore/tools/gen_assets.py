@@ -227,6 +227,7 @@ LANG = {
     "battlerestore.error.too_big": ("%s×%s 格太大了，最多大约 720×720 格", "%s×%s blocks is too big; the limit is about 720×720"),
     "battlerestore.error.overlap": ("和已有的战区「%s」重叠了", "Overlaps the zone \"%s\""),
     "battlerestore.msg.remembered": ("战区「%s」已记住，共 %s 个方块。可以开打了", "Zone \"%s\" remembered: %s blocks. Have fun"),
+    "battlerestore.msg.enter": ("进入战区「%s」：停火 %s 后，这里的改动都会复原", "Entering zone \"%s\": %s after the last shot, everything changed here is undone"),
     "battlerestore.msg.start": ("战区「%s」开始复原，共 %s 处损坏", "Zone \"%s\" is being rebuilt: %s blocks"),
     "battlerestore.msg.done": ("战区「%s」已经完全复原", "Zone \"%s\" is whole again"),
     "battlerestore.menu.title": ("战场复原核心", "Restore Core"),

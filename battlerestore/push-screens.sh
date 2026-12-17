@@ -1,6 +1,8 @@
 #!/bin/bash
 # Publishes the screenshots of a play-through as <name>/*.jpg on a throw-away branch, so they can be looked at.
 set -e
+# Only when asked for in the commit message
+git log -1 --pretty=%B | grep -q '\[screens\]' || { echo "no [screens] in the commit message"; exit 0; }
 NAME=$1
 T=$(mktemp -d)
 mkdir -p "$T/$NAME"

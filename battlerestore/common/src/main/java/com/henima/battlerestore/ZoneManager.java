@@ -51,6 +51,9 @@ public final class ZoneManager {
 	});
 	private final Map<Integer, Zone> zones = new TreeMap<>();
 	private final Map<UUID, Selection> selections = new HashMap<>();
+	/** Which zone each player was in a second ago (0 = none), and when they were last told about one. */
+	private final Map<UUID, Integer> inside = new HashMap<>();
+	private final Map<UUID, Long> greeted = new HashMap<>();
 	private int nextId = 1;
 	/** Counts server ticks, also across restarts: the time base of every delay. */
 	private long clock;
@@ -123,8 +126,21 @@ public final class ZoneManager {
 			z.tick(this, level, clock);
 			save |= z.metaDirty;
 		}
+		if (clock % 20 == 0) greet();
 		if (clock % 10 == 0) for (ServerPlayer p : server.getPlayerList().getPlayers()) Outline.draw(this, p, clock);
 		if (clock % 200 == 0 && save || clock % 6000 == 0 && !zones.isEmpty()) saveMeta();
+	}
+
+	/** Tells players who walk into a zone that nothing they change here will last. */
+	private void greet() {
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			Zone z = zones.isEmpty() ? null : at(Compat.levelOf(p), p.blockPosition());
+			Integer before = inside.put(p.getUUID(), z == null ? 0 : z.id);
+			if (z == null || before != null && before == z.id || !z.automatic || z.status != Zone.Status.READY) continue;
+			if (clock - greeted.getOrDefault(p.getUUID(), -10000L) < 1200) continue;
+			greeted.put(p.getUUID(), clock);
+			Compat.overlay(p, Component.translatable("battlerestore.msg.enter", z.name, CoreMenu.timeText(z.delaySeconds)));
+		}
 	}
 
 	// ------------------------------------------------------------------ looking up

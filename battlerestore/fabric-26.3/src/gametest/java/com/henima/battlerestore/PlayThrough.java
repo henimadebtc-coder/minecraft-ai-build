@@ -124,7 +124,7 @@ public class PlayThrough implements FabricClientGameTest {
 		c.takeScreenshot("13_rebuilding_a");
 		server(() -> zone().damage() < total[0] * 0.4, 4800);
 		c.takeScreenshot("14_rebuilding_b");
-		server(() -> zone().damage() == 0, 4800);
+		server(() -> zone().damage() <= 1, 4800); // the block we stand on stays until we leave
 		c.waitTicks(5);
 		c.takeScreenshot("15_done");
 

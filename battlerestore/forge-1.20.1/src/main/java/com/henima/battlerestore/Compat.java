@@ -1,6 +1,7 @@
 package com.henima.battlerestore;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -44,6 +45,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraftforge.common.util.BlockSnapshot;
 
 /** Everything the shared code needs that differs between Minecraft versions. This is the 1.20.1 Forge side. */
 final class Compat {
@@ -100,6 +102,7 @@ final class Compat {
 		// While Forge is "capturing", a chunk changes blocks without running their placement logic, so sand does
 		// not start to fall and water does not start to spread before the wall next to it is back.
 		boolean before = level.captureBlockSnapshots;
+		int captured = level.capturedBlockSnapshots.size();
 		level.captureBlockSnapshots = true;
 		BlockState old;
 		try {
@@ -107,7 +110,13 @@ final class Compat {
 		} finally {
 			level.captureBlockSnapshots = before;
 		}
+		// Removing redstone can change blocks around it; those changes were captured too and still have to be announced.
+		List<BlockSnapshot> others = level.capturedBlockSnapshots.subList(captured, level.capturedBlockSnapshots.size());
+		List<BlockSnapshot> sideEffects = List.copyOf(others);
+		others.clear();
 		if (old != null) level.markAndNotifyBlock(pos, chunk, old, state, QUIET, 0);
+		for (BlockSnapshot s : sideEffects)
+			level.markAndNotifyBlock(s.getPos(), level.getChunkAt(s.getPos()), s.getReplacedBlock(), level.getBlockState(s.getPos()), QUIET, 0);
 	}
 
 	static CompoundTag saveBlockEntity(ServerLevel level, BlockEntity be) {

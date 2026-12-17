@@ -17,6 +17,7 @@
 	"battlerestore.error.too_big": "%s×%s blocks is too big; the limit is about 720×720",
 	"battlerestore.error.overlap": "Overlaps the zone \"%s\"",
 	"battlerestore.msg.remembered": "Zone \"%s\" remembered: %s blocks. Have fun",
+	"battlerestore.msg.enter": "Entering zone \"%s\": %s after the last shot, everything changed here is undone",
 	"battlerestore.msg.start": "Zone \"%s\" is being rebuilt: %s blocks",
 	"battlerestore.msg.done": "Zone \"%s\" is whole again",
 	"battlerestore.menu.title": "Restore Core",

@@ -1,8 +1,9 @@
 #!/bin/bash
 # Installs a real Forge server with real weapon mods from Modrinth and runs the self test on it.
 set -eu
-JAR=$(ls "$PWD"/build/selftest/*selftest*.jar | head -1)
-REAL=$(ls "$PWD"/build/libs/battlerestore-forge-*.jar | grep -v sources | head -1)
+JAR=$(ls "$PWD"/build/libs/battlerestore-forge-*-selftest.jar)
+REAL=$(ls "$PWD"/build/libs/battlerestore-forge-*.jar | grep -vE "sources|selftest")
+[ -f "$JAR" ] && [ -f "$REAL" ] || { find "$PWD/build" -name '*.jar'; exit 1; }
 W=${RUNNER_TEMP:-/tmp}/weapons; rm -rf "$W"; mkdir -p "$W/mods"; cd "$W"
 FORGE=$(curl -fsS https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json | python3 -c "import json,sys;print(json.load(sys.stdin)['promos']['1.20.1-recommended'])")
 echo "Forge 1.20.1-$FORGE"
@@ -51,4 +52,13 @@ rm -rf world
 start release "$REAL" "" "sleep 75; echo br; echo 'setblock 0 -60 0 battlerestore:restore_core'; echo 'execute if block 0 -60 0 battlerestore:restore_core run say core is there'; sleep 3; echo stop"
 grep -E "Done \(|还没有战区|No zones|battlerestore\.cmd|core is there" release.log | cut -c1-200
 grep -q "core is there" release.log || { ok=1; tail -40 release.log | cut -c1-300; }
+# and on NeoForge for 1.20.1, which is a separate server
+N=$(mktemp -d); cp eula.txt server.properties "$N/"; mkdir "$N/mods"; cd "$N"
+V=$(curl -fsS https://maven.neoforged.net/releases/net/neoforged/forge/maven-metadata.xml | grep -o '<version>1.20.1-[^<]*' | sed 's/<version>//' | sort -V | tail -1)
+echo "NeoForge $V"
+curl -fsSLo installer.jar "https://maven.neoforged.net/releases/net/neoforged/forge/$V/forge-$V-installer.jar"
+"$JAVA_HOME_17_X64/bin/java" -jar installer.jar --installServer > install.log 2>&1 || { tail -20 install.log; exit 1; }
+start neoforge "$REAL" "" "sleep 60; echo br; echo 'setblock 0 -60 0 battlerestore:restore_core'; echo 'execute if block 0 -60 0 battlerestore:restore_core run say core is there'; sleep 3; echo stop"
+grep -E "Done \(|core is there" neoforge.log | cut -c1-200
+grep -q "core is there" neoforge.log || { ok=1; tail -40 neoforge.log | cut -c1-300; }
 exit $ok
