@@ -1,0 +1,13 @@
+{
+	"variants": {
+		"mode=0": {
+			"model": "battlerestore:block/restore_core_0"
+		},
+		"mode=1": {
+			"model": "battlerestore:block/restore_core_1"
+		},
+		"mode=2": {
+			"model": "battlerestore:block/restore_core_2"
+		}
+	}
+}

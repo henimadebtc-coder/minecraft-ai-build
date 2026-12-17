@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"R",
+		"I",
+		"S"
+	],
+	"key": {
+		"R": "minecraft:redstone",
+		"I": "minecraft:iron_ingot",
+		"S": "minecraft:stick"
+	},
+	"result": {
+		"id": "battlerestore:zone_marker"
+	}
+}

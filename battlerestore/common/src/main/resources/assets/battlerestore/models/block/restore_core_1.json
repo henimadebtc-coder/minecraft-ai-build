@@ -1,0 +1,7 @@
+{
+	"parent": "battlerestore:block/restore_core",
+	"textures": {
+		"side": "battlerestore:block/restore_core_side_1",
+		"lens": "battlerestore:block/restore_core_lens_1"
+	}
+}

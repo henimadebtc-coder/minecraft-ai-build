@@ -1,0 +1,524 @@
+package com.henima.battlerestore;
+
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Builds a small town on a flat world, wrecks it in every way we can think of, and checks that it comes
+ * back block for block. Run by CI in development servers; left out of the released jar.
+ */
+final class SelfTest implements Consumer<MinecraftServer> {
+	private record Step(String name, int timeout, BooleanSupplier done) {
+	}
+
+	private final String phase;
+	private final List<Step> steps = new ArrayList<>();
+	private final RandomSource random = RandomSource.create(42);
+	private MinecraftServer server;
+	private ServerLevel level;
+	private Zone zone;
+	private int at = -1, waited, failures, checks;
+	private long mark, slowest, totalNanos, measured;
+	private final Map<BlockPos, BlockState> truth = new HashMap<>();
+	private final Map<BlockPos, CompoundTag> truthData = new HashMap<>();
+	private final List<UUID> truthEntities = new ArrayList<>();
+
+	/** First free block above the flat world's grass. */
+	private static final int G = -60;
+	private static final BlockPos CORE = new BlockPos(30, G, 30);
+	private static final BlockPos CHEST = new BlockPos(4, G, 4), SIGN = new BlockPos(5, G + 2, 1), INTRUDER_CHEST = new BlockPos(-6, G, -6);
+
+	SelfTest(String phase) {
+		this.phase = phase;
+	}
+
+	@Override
+	public void accept(MinecraftServer s) {
+		if (at < 0) {
+			server = s;
+			level = s.overworld();
+			at = 0;
+			if (phase.equals("1")) first();
+			else second();
+			log("phase " + phase + ", " + steps.size() + " steps");
+		}
+		if (at >= steps.size()) return;
+		slowest = Math.max(slowest, ZoneManager.lastTickNanos);
+		totalNanos += ZoneManager.lastTickNanos;
+		measured++;
+		Step step = steps.get(at);
+		try {
+			if (step.done.getAsBoolean()) next();
+			else if (++waited > step.timeout) {
+				fail(step.name, "timed out after " + step.timeout + " ticks; damage " + (zone == null ? "-" : zone.damage()) + ", differs " + differences().size() + " " + sample());
+				next();
+			}
+		} catch (Throwable t) {
+			ZoneManager.LOG.error("[selftest] exception in step {}", step.name, t);
+			fail(step.name, t.toString());
+			next();
+		}
+	}
+
+	private void next() {
+		at++;
+		waited = 0;
+		if (at == steps.size()) {
+			log("RESULT phase " + phase + ": " + checks + " checks, " + failures + " failures");
+			server.halt(false);
+		}
+	}
+
+	private void step(String name, int timeout, BooleanSupplier done) {
+		steps.add(new Step(name, timeout, done));
+	}
+
+	private void run(String name, Runnable r) {
+		step(name, 0, () -> {
+			r.run();
+			return true;
+		});
+	}
+
+	private void pause(int ticks) {
+		step("pause", ticks + 1, () -> waited >= ticks);
+	}
+
+	// ------------------------------------------------------------------ the scenario
+
+	private void first() {
+		pause(40);
+		run("load", () -> command("forceload add -48 -48 63 63"));
+		pause(60);
+		run("build", this::buildTown);
+		pause(100);
+		run("create", () -> {
+			set(CORE, "battlerestore:restore_core");
+			Component error = ZoneManager.get().create(null, level, Bounds.chunks(CORE, 5, 16, Compat.minY(level), Compat.maxY(level)), CORE);
+			check("zone is created", error == null, String.valueOf(error));
+			zone = ZoneManager.get().byCore(level, CORE);
+			zone.delaySeconds = 10;
+			zone.speed = 600;
+			check("overlap is refused", ZoneManager.get().create(null, level, new Bounds(0, -64, 0, 5, 100, 5), CORE.above()) != null, "");
+		});
+		step("remember", 1200, () -> zone.status == Zone.Status.READY);
+		run("truth", () -> {
+			recordTruth();
+			check("nothing is damaged at first", differences().isEmpty(), sample());
+			check("core shows that it is armed", level.getBlockState(CORE).getValue(RestoreCoreBlock.MODE) == 1, "");
+			log("remembered " + zone.blockCount + " blocks, " + truthData.size() + " block entities, " + truthEntities.size() + " decorations, " + zone.snapshot.bytes() / 1024 + " KB");
+		});
+
+		// 1. everything at once, then the timer
+		run("attack", this::attack);
+		pause(90);
+		int[] seen = new int[2];
+		run("count", () -> {
+			seen[0] = differences().size();
+			seen[1] = zone.damage();
+			log("destroyed " + seen[0] + " blocks");
+			check("the attack did something", seen[0] > 400, "" + seen[0]);
+			mark = level.getServer().getTickCount();
+		});
+		pause(45);
+		run("patience", () -> {
+			check("all damage is noticed", Math.abs(zone.damage() - differences().size()) <= missingEntities(), zone.damage() + " vs " + differences().size());
+			check("nothing is rebuilt during the delay", differences().size() >= seen[0], differences().size() + " < " + seen[0]);
+			resetTimes();
+		});
+		step("rebuild", 2400, this::whole);
+		run("compare", () -> {
+			log("rebuilt after " + (server.getTickCount() - mark) / 20 + " s");
+			times("rebuilding");
+			compare("after TNT, fire, digging and building");
+			check("items of the intruder's chest were dropped, not lost", !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(INTRUDER_CHEST).inflate(3), e -> e.getItem().is(Compat.item("gold_ingot"))).isEmpty(), "");
+		});
+
+		// 2. automatic off; somebody stands where a wall belongs; redstone pulse
+		run("manual", () -> {
+			Zone.alwaysWatched = true;
+			zone.automatic = false;
+			command("fill 0 " + G + " 0 12 " + (G + 5) + " 0 air");
+			command("summon minecraft:villager 3.5 " + G + " 0.5 {NoAI:1b,NoGravity:1b}");
+		});
+		pause(400);
+		run("still broken", () -> {
+			check("automatic off means nothing happens", differences().size() >= 60, "" + differences().size());
+			command("setblock 31 " + G + " 30 redstone_block");
+		});
+		step("pulse", 400, () -> waited > 60 && !zone.isRestoring());
+		run("villager", () -> {
+			List<BlockPos> left = differences();
+			check("only the blocks inside the villager are missing", left.size() >= 1 && left.size() <= 3, left.size() + " " + sample());
+			var v = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(0, G, 0, 12, G + 3, 2), e -> !(e instanceof ArmorStand));
+			check("the villager is unharmed", v.size() == 1 && v.get(0).getHealth() >= v.get(0).getMaxHealth(), "" + v);
+			v.forEach(Entity::discard);
+			command("setblock 31 " + G + " 30 air");
+			zone.automatic = true;
+			zone.delaySeconds = 5;
+		});
+		step("gap closes", 2400, this::whole);
+		run("compare", () -> compare("after the villager left"));
+
+		// 3. the pace a player sees
+		run("pace", () -> {
+			zone.speed = 60;
+			command("fill 0 " + G + " 0 12 " + (G + 6) + " 12 air");
+		});
+		step("pace starts", 400, () -> zone.isRestoring());
+		run("pace mark", () -> {
+			mark = server.getTickCount();
+			seen[0] = zone.damage();
+		});
+		step("pace ends", 4000, this::whole);
+		run("pace result", () -> {
+			double perSecond = seen[0] * 20.0 / (server.getTickCount() - mark);
+			check("about 60 blocks per second", perSecond > 40 && perSecond < 66, String.format("%.1f for %d blocks", perSecond, seen[0]));
+			compare("after clearing a whole house");
+			zone.speed = 600;
+		});
+
+		// 4. container contents switched off
+		run("contents off", () -> {
+			zone.restoreContents = false;
+			level.setBlock(CHEST, Blocks.AIR.defaultBlockState(), 3);
+		});
+		step("chest", 600, () -> waited > 60 && whole());
+		run("chest is empty", () -> {
+			check("chest is back", level.getBlockState(CHEST).is(Blocks.CHEST), "");
+			check("and empty", level.getBlockEntity(CHEST) instanceof Container c && c.isEmpty(), "");
+			zone.restoreContents = true;
+			level.setBlock(CHEST, Blocks.AIR.defaultBlockState(), 3);
+		});
+		step("chest", 600, () -> waited > 60 && whole());
+		run("chest is full", () -> compare("contents are back"));
+
+		// 5. remembering ruins by mistake, and undoing that
+		run("ruin", () -> {
+			zone.automatic = false;
+			command("fill 0 " + (G + 1) + " 0 12 " + (G + 8) + " 12 air");
+		});
+		pause(60);
+		run("remember ruins", () -> zone.startCapture());
+		step("remember ruins", 1200, () -> zone.status == Zone.Status.READY);
+		pause(60);
+		run("undo", () -> {
+			check("ruins count as the original now", zone.damage() == 0, "" + zone.damage());
+			check("a previous memory is kept", ZoneManager.get().hasPrevious(zone), "");
+			check("undo works", ZoneManager.get().undoRemember(zone), "");
+			zone.restoreNow();
+		});
+		step("undo", 1200, () -> waited > 60 && whole());
+		run("compare", () -> compare("after undoing a wrong update"));
+
+		// 6. everybody leaves before the repair starts
+		run("leave", () -> {
+			Zone.alwaysWatched = false;
+			zone.automatic = true;
+			zone.delaySeconds = 20;
+			command("fill 0 " + G + " 0 12 " + (G + 8) + " 12 air");
+			command("forceload remove all");
+		});
+		step("chunks unload", 1200, () -> level.getChunkSource().getChunkNow(0, 0) == null);
+		run("far away", () -> check("damage is remembered while unloaded", zone.damage() > 300, "" + zone.damage()));
+		step("repair in absence", 2400, () -> zone.damage() == 0 && !zone.isRestoring());
+		run("come back", () -> command("forceload add -48 -48 63 63"));
+		pause(100);
+		run("compare", () -> compare("after everybody had left"));
+
+		// 7. the server stops with the town in ruins
+		run("last attack", () -> {
+			zone.delaySeconds = 30;
+			attack();
+		});
+		pause(90);
+		run("stop", () -> {
+			check("there is damage to carry over", zone.damage() > 400, "" + zone.damage());
+			saveTruth();
+		});
+	}
+
+	private void second() {
+		run("load", () -> {
+			loadTruth();
+			zone = ZoneManager.get().zone(1);
+			check("zone survived the restart", zone != null && zone.status == Zone.Status.READY, "");
+			check("so did its damage", zone.damage() > 400, "" + zone.damage());
+			check("and its settings", zone.delaySeconds == 30 && zone.speed == 600, "");
+			command("forceload add -48 -48 63 63");
+		});
+		step("rebuild", 3000, this::whole);
+		pause(60);
+		run("compare", () -> compare("after a restart"));
+
+		// a big city: 33×33 chunks
+		BlockPos far = new BlockPos(5000, G, 5000);
+		Zone[] big = new Zone[1];
+		run("big", () -> {
+			Component error = ZoneManager.get().create(null, level, Bounds.chunks(far, 33, 16, Compat.minY(level), Compat.maxY(level)), far);
+			check("a 528×528 zone is accepted", error == null, String.valueOf(error));
+			big[0] = ZoneManager.get().byCore(level, far);
+			check("a 1000×1000 one is not", ZoneManager.get().create(null, level, new Bounds(-9000, 0, 0, -8001, 100, 999), far.above()) != null, "");
+			resetTimes();
+			mark = server.getTickCount();
+		});
+		step("big", 12000, () -> big[0].status == Zone.Status.READY);
+		run("big result", () -> {
+			log("remembered 528×528 in " + (server.getTickCount() - mark) / 20 + " s, " + big[0].snapshot.bytes() / 1024 + " KB");
+			times("remembering");
+			resetTimes();
+		});
+		pause(200);
+		run("idle", () -> {
+			times("idle with two zones");
+			ZoneManager.get().delete(big[0]);
+			check("deleting works", ZoneManager.get().zones().size() == 1, "");
+		});
+	}
+
+	// ------------------------------------------------------------------ building and wrecking
+
+	private void set(BlockPos p, String state) {
+		BlockState s = Compat.parseState(server, state.indexOf(':') < 0 ? "minecraft:" + state : state);
+		if (s == null) throw new IllegalStateException("no block " + state);
+		level.setBlock(p, s, 2 | 16);
+	}
+
+	private void set(int x, int y, int z, String state) {
+		set(new BlockPos(x, G + y, z), state);
+	}
+
+	private void command(String c) {
+		server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), c);
+	}
+
+	private void buildTown() {
+		for (int hx = 0; hx < 2; hx++) for (int hz = 0; hz < 2; hz++) house(hx * 18 - 4 * hx, hz * 16);
+		// things that like to misbehave
+		for (int y = 0; y < 5; y++) set(-4, y, 2, "sand");
+		set(-4, 3, 6, "sand"); // floating
+		set(-4, 5, 8, "red_concrete_powder");
+		for (int x = -12; x <= -7; x++) for (int z = 0; z <= 5; z++) {
+			boolean rim = x == -12 || x == -7 || z == 0 || z == 5;
+			set(x, 0, z, "smooth_stone");
+			for (int y = 1; y <= 2; y++) set(x, y, z, rim ? "glass" : "water");
+		}
+		set(-10, 0, 10, "grass_block");
+		set(-10, 1, 10, "sunflower[half=lower]");
+		set(-10, 2, 10, "sunflower[half=upper]");
+		for (int y = 0; y < 5; y++) set(-9, y, 15, "oak_log");
+		for (int x = -11; x <= -7; x++) for (int z = 13; z <= 17; z++) for (int y = 4; y <= 6; y++)
+			if (x != -9 || z != 15 || y > 4) set(x, y, z, "oak_leaves[persistent=true,distance=" + Math.min(7, Math.max(1, Math.abs(x + 9) + Math.abs(z - 15) + Math.max(0, y - 4))) + "]");
+		for (int x = 14; x < 26; x++) set(x, 0, 14, "rail[shape=east_west]");
+		ArmorStand stand = new ArmorStand(level, 8.5, G, 14.5);
+		level.addFreshEntity(stand);
+	}
+
+	private void house(int x0, int z0) {
+		for (int x = 0; x <= 12; x++) for (int z = 0; z <= 12; z++) {
+			boolean wall = x == 0 || x == 12 || z == 0 || z == 12;
+			set(x0 + x, -1, z0 + z, "polished_andesite");
+			if (wall) for (int y = 0; y < 6; y++) set(x0 + x, y, z0 + z, y >= 2 && y <= 3 && (x + z) % 3 == 0 && x % 12 + z % 12 > 0 ? "glass" : "bricks");
+			set(x0 + x, 6, z0 + z, "oak_planks");
+			if (x > 0 && x < 12 && z > 0 && z < 12 && (x + z) % 2 == 0) set(x0 + x, 0, z0 + z, "white_carpet");
+		}
+		for (int x = 0; x <= 12; x++) for (int k = 0; k < 6; k++) {
+			set(x0 + x, 7 + k, z0 + k, "oak_stairs[facing=south,half=bottom,shape=straight]");
+			set(x0 + x, 7 + k, z0 + 12 - k, "oak_stairs[facing=north,half=bottom,shape=straight]");
+		}
+		set(x0 + 6, 0, z0, "oak_door[half=lower,facing=south,hinge=left]");
+		set(x0 + 6, 1, z0, "oak_door[half=upper,facing=south,hinge=left]");
+		set(x0 + 9, 0, z0 + 4, "red_bed[part=foot,facing=south]");
+		set(x0 + 9, 0, z0 + 5, "red_bed[part=head,facing=south]");
+		set(x0 + 4, 0, z0 + 4, "chest[facing=north]");
+		set(x0 + 2, 0, z0 + 9, "barrel[facing=up]");
+		set(x0 + 5, 2, z0 + 1, "oak_wall_sign[facing=south]");
+		set(x0 + 3, 3, z0 + 1, "wall_torch[facing=south]");
+		set(x0 + 6, 5, z0 + 6, "lantern[hanging=true]");
+		for (int y = 0; y < 6; y++) set(x0 + 11, y, z0 + 8, "ladder[facing=west]");
+		set(x0 + 2, 0, z0 + 5, "redstone_wire");
+		set(x0 + 2, 0, z0 + 6, "redstone_lamp");
+		set(x0 + 7, 0, z0 + 9, "flower_pot");
+		Container chest = (Container) level.getBlockEntity(new BlockPos(x0 + 4, G, z0 + 4));
+		chest.setItem(3, new ItemStack(Compat.item("diamond"), 17));
+		((Container) level.getBlockEntity(new BlockPos(x0 + 2, G, z0 + 9))).setItem(0, new ItemStack(Compat.item("arrow"), 64));
+		SignBlockEntity sign = (SignBlockEntity) level.getBlockEntity(new BlockPos(x0 + 5, G + 2, z0 + 1));
+		sign.updateText(t -> t.setMessage(1, Component.literal("战区 " + x0 + "/" + z0)), true);
+		ItemFrame frame = new ItemFrame(level, new BlockPos(x0 + 8, G + 2, z0 + 1), Direction.SOUTH);
+		frame.setItem(new ItemStack(Compat.item("clock")));
+		level.addFreshEntity(frame);
+	}
+
+	private void attack() {
+		for (int i = 0; i < 60; i++) {
+			PrimedTnt tnt = new PrimedTnt(level, -10 + random.nextInt(36), G + random.nextInt(9), random.nextInt(28), null);
+			tnt.setFuse(1 + random.nextInt(50));
+			level.addFreshEntity(tnt);
+		}
+		// fire and lava
+		for (int i = 0; i < 12; i++) set(random.nextInt(12), 7, random.nextInt(12), "fire");
+		set(6, 14, 6, "lava");
+		// pickaxe and shovel: with normal block updates, so doors, torches and sand react
+		level.destroyBlock(new BlockPos(6, G, 0), true);
+		level.destroyBlock(new BlockPos(0, G + 3, 5), true);
+		for (int x = 18; x < 24; x++) level.destroyBlock(new BlockPos(x, G - 1, 20), true);
+		// the enemy digs in
+		for (int x = -6; x < 0; x++) for (int y = 0; y < 3; y++) level.setBlock(new BlockPos(x, G + y, 22), Blocks.COBBLESTONE.defaultBlockState(), 3);
+		level.setBlock(INTRUDER_CHEST, Blocks.CHEST.defaultBlockState(), 3);
+		((Container) level.getBlockEntity(INTRUDER_CHEST)).setItem(0, new ItemStack(Compat.item("gold_ingot"), 5));
+		// a mod that writes into chunk sections directly, without any block event
+		LevelChunk chunk = level.getChunk(1, 1);
+		for (int x = 0; x < 10; x++) for (int z = 0; z < 12; z++)
+			chunk.getSection(chunk.getSectionIndexFromSectionY(G + 6 >> 4)).setBlockState(x, G + 6 & 15, z, Blocks.AIR.defaultBlockState());
+		// decorations
+		for (Entity e : decorations()) if (random.nextInt(3) > 0) e.discard();
+	}
+
+	// ------------------------------------------------------------------ checking
+
+	private boolean whole() {
+		return zone.damage() == 0 && !zone.isRestoring() && waited > 45;
+	}
+
+	private List<Entity> decorations() {
+		Bounds b = zone.bounds;
+		return level.getEntities((Entity) null, new AABB(b.minX(), b.minY(), b.minZ(), b.maxX() + 1, b.maxY(), b.maxZ() + 1), Compat::isDecoration);
+	}
+
+	private void recordTruth() {
+		Bounds b = zone.bounds;
+		for (int x = b.minX(); x <= b.maxX(); x++) for (int z = b.minZ(); z <= b.maxZ(); z++) for (int y = b.minY(); y < G + 30; y++) {
+			BlockPos p = new BlockPos(x, y, z);
+			truth.put(p, level.getBlockState(p));
+			BlockEntity be = level.getBlockEntity(p);
+			if (be != null) truthData.put(p, Compat.saveBlockEntity(level, be));
+		}
+		for (Entity e : decorations()) truthEntities.add(e.getUUID());
+	}
+
+	private List<BlockPos> differences() {
+		List<BlockPos> l = new ArrayList<>();
+		for (Map.Entry<BlockPos, BlockState> e : truth.entrySet())
+			if (Differences.isDamage(e.getValue(), level.getBlockState(e.getKey()))) l.add(e.getKey());
+		return l;
+	}
+
+	private int missingEntities() {
+		int n = 0;
+		for (UUID u : truthEntities) if (Compat.entity(level, u) == null) n++;
+		return n;
+	}
+
+	private String sample() {
+		StringBuilder sb = new StringBuilder();
+		List<BlockPos> l = differences();
+		for (int i = 0; i < Math.min(6, l.size()); i++) sb.append(l.get(i).toShortString()).append(": ").append(truth.get(l.get(i))).append(" -> ").append(level.getBlockState(l.get(i))).append("; ");
+		return sb.toString();
+	}
+
+	private void compare(String when) {
+		List<BlockPos> l = differences();
+		check("every block is back " + when, l.isEmpty(), l.size() + " differ: " + sample());
+		int bad = 0;
+		String first = "";
+		for (Map.Entry<BlockPos, CompoundTag> e : truthData.entrySet()) {
+			BlockEntity be = level.getBlockEntity(e.getKey());
+			CompoundTag now = be == null ? null : Compat.saveBlockEntity(level, be);
+			if (e.getValue().equals(now)) continue;
+			if (bad++ == 0) first = e.getKey().toShortString() + " " + e.getValue() + " -> " + now;
+		}
+		check("chests, signs and pots kept their data " + when, bad == 0, bad + " differ: " + first);
+		check("frames and armour stands are back " + when, missingEntities() == 0 && decorations().size() == truthEntities.size(), missingEntities() + " missing, " + decorations().size() + " present");
+		boolean clocks = true;
+		for (Entity e : decorations()) if (e instanceof ItemFrame f && f.getItem().isEmpty()) clocks = false;
+		check("frames still hold their item " + when, clocks, "");
+	}
+
+	private void saveTruth() {
+		try (DataOutputStream out = new DataOutputStream(Files.newOutputStream(Path.of("selftest-truth.bin")))) {
+			out.writeInt(truth.size());
+			for (Map.Entry<BlockPos, BlockState> e : truth.entrySet()) {
+				out.writeLong(e.getKey().asLong());
+				out.writeUTF(Compat.stateToString(e.getValue()));
+			}
+			out.writeInt(truthData.size());
+			for (Map.Entry<BlockPos, CompoundTag> e : truthData.entrySet()) {
+				out.writeLong(e.getKey().asLong());
+				net.minecraft.nbt.NbtIo.write(e.getValue(), out);
+			}
+			out.writeInt(truthEntities.size());
+			for (UUID u : truthEntities) out.writeUTF(u.toString());
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	private void loadTruth() {
+		Map<String, BlockState> cache = new HashMap<>();
+		try (DataInputStream in = new DataInputStream(new java.io.BufferedInputStream(Files.newInputStream(Path.of("selftest-truth.bin"))))) {
+			for (int n = in.readInt(); n > 0; n--) {
+				BlockPos p = BlockPos.of(in.readLong());
+				truth.put(p, cache.computeIfAbsent(in.readUTF(), t -> Compat.parseState(server, t)));
+			}
+			for (int n = in.readInt(); n > 0; n--) {
+				BlockPos p = BlockPos.of(in.readLong());
+				truthData.put(p, net.minecraft.nbt.NbtIo.read(in));
+			}
+			for (int n = in.readInt(); n > 0; n--) truthEntities.add(UUID.fromString(in.readUTF()));
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	private void resetTimes() {
+		slowest = totalNanos = measured = 0;
+	}
+
+	private void times(String what) {
+		log(String.format("time per tick while %s: %.2f ms on average, %.2f ms at worst", what, totalNanos / 1e6 / Math.max(1, measured), slowest / 1e6));
+	}
+
+	private void check(String what, boolean ok, String detail) {
+		checks++;
+		if (ok) log("PASS " + what);
+		else fail(what, detail);
+	}
+
+	private void fail(String what, String detail) {
+		failures++;
+		log("FAIL " + what + ": " + detail);
+	}
+
+	private static void log(String text) {
+		ZoneManager.LOG.info("[selftest] {}", text);
+	}
+}

@@ -1,0 +1,105 @@
+package com.henima.battlerestore;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+
+/** /br — the same things as the core's menu, for use from afar or from the server console. */
+public final class BrCommands {
+	private interface Action {
+		Component run(Zone z, CommandContext<CommandSourceStack> c) throws CommandSyntaxException;
+	}
+
+	private BrCommands() {
+	}
+
+	public static void register(CommandDispatcher<CommandSourceStack> d) {
+		for (String name : new String[] {"br", "battlerestore"}) {
+			LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(name).executes(BrCommands::list);
+			root.then(Commands.literal("list").executes(BrCommands::list));
+			root.then(Commands.literal("menu").then(zoneArg().executes(c -> act(c, (z, x) -> {
+				Compat.openMenu(x.getSource().getPlayerOrException(), new CoreMenu(x.getSource().getPlayerOrException(), ZoneManager.get().level(z), z.core, z));
+				return null;
+			}))));
+			root.then(Commands.literal("now").then(zoneArg().executes(c -> act(c, (z, x) -> {
+				z.restoreNow();
+				return Component.translatable("battlerestore.cmd.now", z.name);
+			}))));
+			root.then(Commands.literal("auto").then(zoneArg().executes(c -> act(c, (z, x) -> {
+				z.automatic = !z.automatic;
+				z.metaDirty = true;
+				return Component.translatable(z.automatic ? "battlerestore.cmd.auto_on" : "battlerestore.cmd.auto_off", z.name);
+			}))));
+			root.then(Commands.literal("rename").then(zoneArg().then(Commands.argument("name", StringArgumentType.greedyString()).executes(c -> act(c, (z, x) -> {
+				String n = StringArgumentType.getString(x, "name").strip();
+				z.name = n.length() > 32 ? n.substring(0, 32) : n;
+				z.metaDirty = true;
+				return Component.translatable("battlerestore.cmd.renamed", z.id, z.name);
+			})))));
+			root.then(Commands.literal("delay").then(zoneArg().then(Commands.argument("seconds", IntegerArgumentType.integer(5, 86400)).executes(c -> act(c, (z, x) -> {
+				z.delaySeconds = IntegerArgumentType.getInteger(x, "seconds");
+				z.metaDirty = true;
+				return Component.translatable("battlerestore.cmd.delay", z.name, CoreMenu.timeText(z.delaySeconds));
+			})))));
+			root.then(Commands.literal("speed").then(zoneArg().then(Commands.argument("blocks", IntegerArgumentType.integer(1, 10000)).executes(c -> act(c, (z, x) -> {
+				z.speed = IntegerArgumentType.getInteger(x, "blocks");
+				z.metaDirty = true;
+				return Component.translatable("battlerestore.cmd.speed", z.name, z.speed);
+			})))));
+			d.register(root);
+		}
+	}
+
+	private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, Integer> zoneArg() {
+		return Commands.argument("zone", IntegerArgumentType.integer(1)).suggests((c, b) -> {
+			if (ZoneManager.get() != null) for (Zone z : ZoneManager.get().zones()) b.suggest(z.id, Component.literal(z.name));
+			return b.buildFuture();
+		});
+	}
+
+	private static int act(CommandContext<CommandSourceStack> c, Action action) throws CommandSyntaxException {
+		CommandSourceStack src = c.getSource();
+		ZoneManager m = ZoneManager.get();
+		Zone z = m == null ? null : m.zone(IntegerArgumentType.getInteger(c, "zone"));
+		if (z == null) {
+			src.sendFailure(Component.translatable("battlerestore.cmd.no_zone"));
+			return 0;
+		}
+		ServerPlayer p = src.getPlayer();
+		if (p != null && !m.mayEdit(z, p)) {
+			src.sendFailure(Component.translatable("battlerestore.menu.readonly", z.ownerName));
+			return 0;
+		}
+		Component done = action.run(z, c);
+		if (done != null) src.sendSuccess(() -> done, true);
+		return 1;
+	}
+
+	private static int list(CommandContext<CommandSourceStack> c) {
+		CommandSourceStack src = c.getSource();
+		ZoneManager m = ZoneManager.get();
+		if (m == null || m.zones().isEmpty()) {
+			src.sendSuccess(() -> Component.translatable("battlerestore.cmd.none"), false);
+			return 0;
+		}
+		for (Zone z : m.zones()) {
+			BlockPos p = z.core;
+			MutableComponent line = Component.literal("[" + z.id + "] ").withStyle(ChatFormatting.AQUA)
+					.append(Component.literal(z.name + " ").withStyle(ChatFormatting.WHITE))
+					.append(Component.translatable("battlerestore.cmd.line", z.bounds.sizeX(), z.bounds.sizeZ(), p.getX(), p.getY(), p.getZ(), z.damage()).withStyle(ChatFormatting.GRAY))
+					.append(" ").append(Compat.runCommand(Component.translatable("battlerestore.cmd.open").withStyle(ChatFormatting.GREEN), "/br menu " + z.id));
+			src.sendSuccess(() -> line, false);
+		}
+		return m.zones().size();
+	}
+}

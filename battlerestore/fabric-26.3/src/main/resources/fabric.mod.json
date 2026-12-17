@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "battlerestore",
+	"version": "${version}",
+	"name": "战场复原 Battle Restore",
+	"description": "圈起一片城区，记住它的样子；打坏之后慢慢长回来。Mark an area, remember it, and let it slowly grow back after a battle.",
+	"authors": ["henimadebtc-coder", "Claude"],
+	"license": "MIT",
+	"icon": "assets/battlerestore/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.henima.battlerestore.BattleRestore"]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": ">=26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

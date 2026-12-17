@@ -1,0 +1,6 @@
+{
+	"parent": "item/handheld",
+	"textures": {
+		"layer0": "battlerestore:item/zone_marker"
+	}
+}

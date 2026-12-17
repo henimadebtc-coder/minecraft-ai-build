@@ -35,3 +35,11 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_25
 	targetCompatibility = JavaVersion.VERSION_25
 }
+
+// The automated test is compiled for development servers only
+jar { exclude '**/SelfTest*.class' }
+
+// ./gradlew runServer -Pselftest=1
+if (project.hasProperty('selftest')) {
+	loom.runs.named('server') { vmArg "-Dbattlerestore.selftest=${project.property('selftest')}" }
+}

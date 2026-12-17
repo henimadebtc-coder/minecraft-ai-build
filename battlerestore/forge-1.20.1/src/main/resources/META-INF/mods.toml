@@ -1,7 +1,28 @@
 modLoader="javafml"
 loaderVersion="[47,)"
 license="MIT"
+issueTrackerURL="https://github.com/henimadebtc-coder/minecraft-ai-build"
+
 [[mods]]
 modId="battlerestore"
 version="${version}"
-displayName="Battle Restore"
+displayName="战场复原 Battle Restore"
+authors="henimadebtc-coder, Claude"
+description='''
+圈起一片城区，记住它的样子；打坏之后慢慢长回来。
+Mark an area, remember it, and let it slowly grow back after a battle.
+'''
+
+[[dependencies.battlerestore]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.battlerestore]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"

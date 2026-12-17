@@ -43,3 +43,11 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach { it.options.encoding = 'UTF-8' }
+
+// The automated test is compiled for development servers only
+jar { exclude '**/SelfTest*.class' }
+
+// ./gradlew runServer -Pselftest=1
+if (project.hasProperty('selftest')) {
+	legacyForge.runs.named('server') { systemProperty 'battlerestore.selftest', project.property('selftest').toString() }
+}
