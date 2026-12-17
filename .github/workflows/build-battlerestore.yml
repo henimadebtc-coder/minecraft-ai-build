@@ -63,7 +63,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { java-version: "25", distribution: microsoft }
       - uses: gradle/actions/setup-gradle@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers >/dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers imagemagick >/dev/null
       - name: Play
         run: |
           chmod +x ./gradlew
@@ -72,8 +72,7 @@ jobs:
           grep -vE "^Download|Configuration cache" /tmp/client.log | tail -70 | cut -c1-400
           find . -name '*.png' -path '*screenshots*' | sort
           exit $R
-      - uses: actions/upload-artifact@v4
+      - name: Put the screenshots on the branch battlerestore-screens-fabric
         if: always()
-        with:
-          name: screenshots-fabric
-          path: battlerestore/fabric-26.3/**/screenshots/*.png
+        run: ../push-screens.sh fabric
+        env: { GH_TOKEN: "${{ github.token }}" }
