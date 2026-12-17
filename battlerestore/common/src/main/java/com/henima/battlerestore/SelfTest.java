@@ -206,11 +206,13 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			check("the villager is unharmed", v.size() == 1 && v.get(0).getHealth() >= v.get(0).getMaxHealth(), "" + v);
 			v.forEach(Entity::discard);
 			command("setblock " + at(31, G, 30) + " air");
+		});
+		step("gap closes", 2400, this::whole);
+		run("compare", () -> {
+			compare("after the villager left, although automatic is off");
 			zone.automatic = true;
 			zone.delaySeconds = 5;
 		});
-		step("gap closes", 2400, this::whole);
-		run("compare", () -> compare("after the villager left"));
 
 		// 3. the pace a player sees
 		run("pace", () -> {
@@ -227,8 +229,20 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			double perSecond = seen[0] * 20.0 / (server.getTickCount() - mark);
 			check("about 60 blocks per second", perSecond > 40 && perSecond < 66, String.format("%.1f for %d blocks", perSecond, seen[0]));
 			compare("after clearing a whole house");
+			command("fill " + at(0, G, 0) + " " + at(12, G + 6, 12) + " air");
+		});
+		step("rebuilding again", 400, () -> zone.isRestoring());
+		pause(40);
+		run("switch off", () -> zone.automatic = false);
+		pause(50);
+		run("switched off", () -> seen[0] = differences().size());
+		pause(100);
+		run("stopped", () -> {
+			check("switching automatic off stops a rebuild under way", seen[0] > 100 && differences().size() == seen[0] && !zone.isRestoring(), seen[0] + " -> " + differences().size());
+			zone.automatic = true;
 			zone.speed = 600;
 		});
+		step("and on again", 1200, this::whole);
 
 		// 4. container contents switched off
 		run("contents off", () -> {
@@ -347,6 +361,16 @@ final class SelfTest implements Consumer<MinecraftServer> {
 				n++;
 			}
 			log("placed " + n + " blocks of other mods: " + placed);
+			// TaCZ keeps the model of a workbench in its data; an item sets it, a bare block does not
+			int tables = 0;
+			for (int i = 0; i < n; i++) {
+				BlockEntity be = level.getBlockEntity(pos(-14 + i % 20 * 2, G, 32 + i / 20 * 2));
+				if (be == null) continue;
+				CompoundTag tag = Compat.saveBlockEntity(level, be);
+				if (placed.get(i).startsWith("tacz:") && placed.get(i).contains("workbench")) tag.putString("BlockId", "tacz:test_model_" + tables++);
+				Compat.loadBlockEntity(level, be, tag, true);
+			}
+			log(tables + " workbenches got a model");
 		});
 		pause(60);
 		run("create", () -> {

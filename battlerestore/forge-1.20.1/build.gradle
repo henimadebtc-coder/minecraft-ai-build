@@ -57,7 +57,6 @@ if (project.hasProperty('selftest')) {
 def selftestJar = tasks.register('selftestJar', Jar) {
 	from sourceSets.main.output
 	archiveClassifier = 'selftest'
-	destinationDirectory = layout.buildDirectory.dir('selftest')
 	manifest.from(tasks.named('jar').get().manifest)
 }
 obfuscation.reobfuscate(selftestJar, sourceSets.main)

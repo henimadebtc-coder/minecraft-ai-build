@@ -99,6 +99,8 @@ public final class Zone {
 		int retries;
 		/** Was damaged when the server last stopped, and has not been looked at since. */
 		boolean carried;
+		/** Part of a requested rebuild that something was in the way of: finish it even if rebuilding is not automatic. */
+		boolean owed;
 		int[] job;
 		int jobNext;
 		boolean watched = true;
@@ -243,6 +245,7 @@ public final class Zone {
 		s.known = null;
 		s.diffs = 0;
 		s.carried = false;
+		s.owed = false;
 		s.retries = 0;
 		s.retryAt = 0;
 		s.job = null;
@@ -258,6 +261,10 @@ public final class Zone {
 		if (status != Status.READY) return;
 		tickScan(level, now);
 		if (audit != null) tickAudit(level, now);
+		if (!automatic && audit == null) jobs.removeIf(s -> {
+			if (!s.owed) s.job = null;
+			return !s.owed;
+		});
 		if (now % 10 == 0) startJobs(level, now);
 		if (!jobs.isEmpty()) tickJobs(level, now);
 		if (now % 20 == 0) announce(manager, level);
@@ -344,6 +351,7 @@ public final class Zone {
 			if (s.diffs > 0 || s.carried) metaDirty = true;
 			s.diffs = 0;
 			s.carried = false;
+			s.owed = false;
 			return;
 		}
 		boolean firstSign = s.diffs == 0;
@@ -356,6 +364,7 @@ public final class Zone {
 		if (fresh > 0 || firstSign) {
 			s.lastActivity = now;
 			if (fresh >= BURST || firstSign) s.lastBurst = now;
+			if (audit == null) s.owed = false;
 			s.retries = 0;
 			s.retryAt = 0;
 			if (s.job != null && audit == null && now < readyAt(s)) {
@@ -398,7 +407,7 @@ public final class Zone {
 		for (ChunkState s : order) {
 			if (s.job != null && now % 100 == 0 && !s.watched) Compat.keepLoaded(level, s.cx, s.cz);
 			if (s.diffs == 0 || s.job != null || s.retryAt > now) continue;
-			if (audit == null && (!automatic || now < readyAt(s))) continue;
+			if (audit == null && !s.owed && (!automatic || now < readyAt(s))) continue;
 			if (level.getChunkSource().getChunkNow(s.cx, s.cz) == null) {
 				// Damaged, but everybody has left: fetch it and finish the repair anyway, a few chunks at a time.
 				if (now % 100 == 0 && loading++ < 6) Compat.keepLoaded(level, s.cx, s.cz);
@@ -412,7 +421,7 @@ public final class Zone {
 		LevelChunk chunk = level.getChunkSource().getChunkNow(s.cx, s.cz);
 		if (chunk == null) return;
 		scan(level, chunk, s, now);
-		if (s.diffs == 0 || audit == null && now < readyAt(s)) return;
+		if (s.diffs == 0 || audit == null && !s.owed && now < readyAt(s)) return;
 		ChunkSnapshot snap = snapshot.chunks.get(key(s.cx, s.cz));
 		int[] list = new int[s.diffs];
 		int n = 0;
@@ -506,6 +515,7 @@ public final class Zone {
 		}
 		if (s.diffs > 0) {
 			// Something is in the way (a player standing there, water still flowing): try again, less and less often.
+			if (audit != null) s.owed = true;
 			s.retryAt = now + Math.min(1200, 60L << s.retries);
 			s.retries = Math.min(s.retries + 1, 7);
 		}
