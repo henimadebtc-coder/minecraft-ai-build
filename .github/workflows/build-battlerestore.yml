@@ -112,3 +112,44 @@ jobs:
       - run: find build -name '*.jar' -size -3M | xargs ls -la
       - name: Weapons
         run: ./test-weapons.sh timeless-and-classics-zero superb-warfare
+
+  release:
+    needs: [build, play-fabric, play-forge, weapons]
+    if: github.ref_name == 'battlerestore' || github.ref_name == 'main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "battlerestore-*", path: dist, merge-multiple: true }
+      - name: Publish a GitHub Release for this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -f dist/*-sources.jar dist/*-selftest.jar; ls -la dist
+          V=$(grep '^version=' battlerestore/fabric-26.3/gradle.properties | cut -d= -f2)
+          [ "$V" = "$(grep '^version=' battlerestore/forge-1.20.1/gradle.properties | cut -d= -f2)" ]
+          F=dist/battlerestore-fabric-26.3-$V.jar; G=dist/battlerestore-forge-1.20.1-$V.jar
+          [ -f "$F" ] && [ -f "$G" ]
+          TAG="battlerestore-v$V"
+          cat > /tmp/notes.md <<NOTES
+          圈起一片城区，它会记住里面每一个方块；打坏之后，停火一段时间就慢慢长回原样。
+
+          在下面 Assets 里下载和你们服务器对应的那一个，放进 \`mods\` 文件夹。**服务器和每个玩家都要装。**
+
+          - Minecraft 26.3 Fabric：\`$(basename $F)\`（需要 Fabric API）
+          - Minecraft 1.20.1 Forge / NeoForge：\`$(basename $G)\`
+
+          用法：放一个「战场复原核心」，右键它，选圈多大，开打。停火 5 分钟后自动复原。
+          [完整说明](https://github.com/${GITHUB_REPOSITORY}/blob/battlerestore/battlerestore/README.md)（先看「一定要知道的几件事」）
+
+          ![效果](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/battlerestore/battlerestore/docs/preview.jpg)
+
+          本次构建：${GITHUB_SHA::7}
+          NOTES
+          sed -i 's/^          //' /tmp/notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$F" "$G" --clobber
+            gh release edit "$TAG" --notes-file /tmp/notes.md
+          else
+            gh release create "$TAG" "$F" "$G" --target "$GITHUB_SHA" --title "战场复原 Battle Restore $V（MC 26.3 Fabric + 1.20.1 Forge）" --notes-file /tmp/notes.md
+          fi

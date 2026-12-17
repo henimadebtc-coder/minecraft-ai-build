@@ -354,7 +354,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			Component error = ZoneManager.get().create(null, level, Bounds.chunks(CORE, 5, 16, Compat.minY(level), Compat.maxY(level)), CORE);
 			check("zone is created", error == null, String.valueOf(error));
 			zone = ZoneManager.get().byCore(level, CORE);
-			zone.delaySeconds = 10;
+			zone.delaySeconds = 600;
 			zone.speed = 600;
 		});
 		step("remember", 1200, () -> zone.status == Zone.Status.READY);
@@ -381,6 +381,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			check("the weapons did something", differences().size() > 100 + placed.size(), "" + differences().size());
 			for (Entity e : level.getEntities((Entity) null, new AABB(CORE).inflate(80), x -> !Compat.isDecoration(x))) e.discard();
 			mark = server.getTickCount();
+			zone.delaySeconds = 10;
 		});
 		step("rebuild", 3000, this::whole);
 		run("compare", () -> {
@@ -598,14 +599,22 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		for (Map.Entry<BlockPos, CompoundTag> e : truthData.entrySet()) {
 			BlockEntity be = level.getBlockEntity(e.getKey());
 			CompoundTag now = be == null ? null : Compat.saveBlockEntity(level, be);
-			if (e.getValue().equals(now)) continue;
-			if (bad++ == 0) first = e.getKey().toShortString() + " " + e.getValue() + " -> " + now;
+			if (now != null && withoutTimers(e.getValue()).equals(withoutTimers(now))) continue;
+			bad++;
+			first += e.getKey().toShortString() + " " + level.getBlockState(e.getKey()) + " " + e.getValue() + " -> " + now + "; ";
 		}
 		check("chests, signs and pots kept their data " + when, bad == 0, bad + " differ: " + first);
 		check("frames and armour stands are back " + when, missingEntities() == 0 && decorations().size() == truthEntities.size(), missingEntities() + " missing, " + decorations().size() + " present");
 		boolean clocks = true;
 		for (Entity e : decorations()) if (e instanceof ItemFrame f && f.getItem().isEmpty()) clocks = false;
 		check("frames still hold their item " + when, clocks, "");
+	}
+
+	/** Hoppers and the like count down all the time. */
+	private static CompoundTag withoutTimers(CompoundTag tag) {
+		CompoundTag t = tag.copy();
+		t.remove("TransferCooldown");
+		return t;
 	}
 
 	private void saveTruth() {
