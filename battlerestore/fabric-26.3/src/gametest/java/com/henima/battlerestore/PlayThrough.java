@@ -1,5 +1,6 @@
 package com.henima.battlerestore;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -9,6 +10,8 @@ import net.minecraft.core.BlockPos;
 
 /** Plays the mod the way a person would, with mouse and keyboard, and takes screenshots on the way. */
 public class PlayThrough implements FabricClientGameTest {
+	private static final int LEFT = InputConstants.MOUSE_BUTTON_LEFT, RIGHT = InputConstants.MOUSE_BUTTON_RIGHT;
+
 	private ClientGameTestContext c;
 	private TestSingleplayerContext world;
 	private int g;
@@ -80,19 +83,19 @@ public class PlayThrough implements FabricClientGameTest {
 		openMenu(core);
 		hover(21);
 		c.takeScreenshot("05_choose_marked");
-		click(14, 0);
+		click(14, LEFT);
 		c.waitFor(mc -> mc.level.getBlockState(core).getValue(RestoreCoreBlock.MODE) == 1, 100);
 		server(() -> zone().status == Zone.Status.READY, 1200);
 		c.waitTicks(30);
 		hover(4);
 		c.takeScreenshot("06_ready");
-		click(10, 1);
-		click(10, 1);
-		click(10, 1);
+		click(10, LEFT);
+		server(() -> zone().delaySeconds == 600, 40);
+		for (int i = 0; i < 4; i++) click(10, RIGHT);
 		server(() -> zone().delaySeconds == 30, 40);
 		c.waitTicks(25);
 		c.takeScreenshot("07_delay");
-		click(23, 0);
+		click(23, LEFT);
 		c.waitTicks(25);
 		c.takeScreenshot("08_delete_asks");
 		c.setScreen(() -> null);

@@ -95,9 +95,9 @@ final class CoreMenu {
 		boolean usable = s.complete() && s.dimension.equals(Compat.dimensionId(level));
 		Bounds sel = usable ? s.bounds(Compat.minY(level), Compat.maxY(level)) : null;
 		b[21] = usable
-				? new Button(Content.marker(), true, title("battlerestore.menu.selection"), List.of(line("battlerestore.menu.preset.1", sel.sizeX(), sel.sizeZ()),
+				? new Button(Compat.item("spyglass"), true, title("battlerestore.menu.selection"), List.of(line("battlerestore.menu.preset.1", sel.sizeX(), sel.sizeZ()),
 						line("battlerestore.menu.depth.now", depthText(s.depth())), hint("battlerestore.menu.click_create")), r -> create(sel))
-				: new Button(Content.marker(), false, title("battlerestore.menu.selection"), lines("battlerestore.menu.selection.none.1", "battlerestore.menu.selection.none.2"), null);
+				: new Button(Compat.item("spyglass"), false, title("battlerestore.menu.selection"), lines("battlerestore.menu.selection.none.1", "battlerestore.menu.selection.none.2"), null);
 		b[23] = new Button(Compat.item("ladder"), false, title("battlerestore.menu.depth"), List.of(line("battlerestore.menu.depth.now", depthText(depth)),
 				line("battlerestore.menu.depth.1"), hint("battlerestore.menu.click_change")), r -> depthIndex = (depthIndex + 1) % Selection.DEPTHS.length);
 	}
