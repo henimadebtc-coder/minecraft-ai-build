@@ -17,14 +17,14 @@ public class PlayThrough implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		c = context;
 		c.getInput().resizeWindow(1280, 720);
-		c.runOnClient(mc -> {
+		java.util.concurrent.CompletableFuture<?> reload = c.computeOnClient(mc -> {
 			mc.options.guiScale().set(3);
 			mc.options.languageCode = "zh_cn";
 			mc.getLanguageManager().setSelected("zh_cn");
-			mc.reloadResourcePacks();
+			return mc.reloadResourcePacks();
 		});
+		c.waitFor(mc -> reload.isDone(), 2400);
 		c.waitTicks(40);
-		c.waitFor(mc -> mc.getOverlay() == null, 2400);
 		try (TestSingleplayerContext w = c.worldBuilder().adjustSettings(s -> s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE)).create()) {
 			world = w;
 			w.getConnection().waitForChunksRender();
