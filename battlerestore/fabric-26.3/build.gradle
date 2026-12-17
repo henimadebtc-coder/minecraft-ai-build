@@ -43,3 +43,16 @@ jar { exclude '**/SelfTest*.class' }
 if (project.hasProperty('selftest')) {
 	loom.runs.named('server') { vmArg "-Dbattlerestore.selftest=${project.property('selftest')}" }
 }
+
+// ./gradlew runClientGameTest -Pclienttest: a scripted player, with screenshots
+if (project.hasProperty('clienttest')) {
+	fabricApi {
+		configureTests {
+			createSourceSet = true
+			modId = 'battlerestore-test'
+			enableGameTests = false
+			enableClientGameTests = true
+			eula = true
+		}
+	}
+}

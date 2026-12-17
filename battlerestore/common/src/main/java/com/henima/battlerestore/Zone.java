@@ -47,6 +47,8 @@ public final class Zone {
 	/** Chunks further than this from every player are repaired quickly: nobody is there to watch. */
 	private static final int WATCH_DISTANCE = 112;
 	private static final int RESCAN_INTERVAL = 40;
+	/** This many blocks within one scan interval are an attack; fewer may just be a roof that is still smouldering. */
+	private static final int BURST = 4;
 
 	enum Status {
 		CAPTURING, READY, BROKEN
@@ -90,7 +92,8 @@ public final class Zone {
 		/** Positions that differed at the last scan: one 4096-bit set per section, null = none. */
 		long[][] known;
 		int diffs;
-		long lastActivity;
+		/** When blocks were last destroyed here, and when that last happened to several at once. */
+		long lastActivity, lastBurst;
 		long lastScan = Long.MIN_VALUE / 2;
 		long retryAt;
 		int retries;
@@ -155,7 +158,7 @@ public final class Zone {
 	/** Seconds until the first damaged chunk starts rebuilding, or -1 when nothing is waiting. */
 	int secondsToRestore(long now) {
 		long best = Long.MAX_VALUE;
-		for (ChunkState c : order) if (c.diffs > 0 && c.job == null) best = Math.min(best, quietSince(c) + delaySeconds * 20L - now);
+		for (ChunkState c : order) if (c.diffs > 0 && c.job == null) best = Math.min(best, readyAt(c) - now);
 		return best == Long.MAX_VALUE ? -1 : (int) Math.max(0, best / 20);
 	}
 
@@ -263,7 +266,7 @@ public final class Zone {
 	/** Looks over loaded chunks in turn, at most about 1 ms per tick. */
 	private void tickScan(ServerLevel level, long now) {
 		long end = System.nanoTime() + 1_000_000L;
-		for (int i = 0; i < order.size() && System.nanoTime() < end; i++) {
+		for (int i = order.size() / 20 + 4; i > 0 && System.nanoTime() < end; i--) {
 			if (scanCursor >= order.size()) scanCursor = 0;
 			ChunkState s = order.get(scanCursor);
 			if (now - s.lastScan < RESCAN_INTERVAL) {
@@ -304,8 +307,7 @@ public final class Zone {
 		int x0 = Math.max(bounds.minX() - baseX, 0), x1 = Math.min(bounds.maxX() - baseX, 15);
 		int z0 = Math.max(bounds.minZ() - baseZ, 0), z1 = Math.min(bounds.maxZ() - baseZ, 15);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		boolean combat = false;
-		int total = 0;
+		int total = 0, fresh = 0;
 		for (int i = 0; i < snap.sections.length; i++) {
 			SectionSnapshot was = snap.sections[i];
 			LevelChunkSection is = chunk.getSection(chunk.getSectionIndexFromSectionY(snapshot.minSection + i));
@@ -323,9 +325,9 @@ public final class Zone {
 							if (found == null) found = new long[64];
 							found[index >> 6] |= 1L << index;
 							total++;
-							if (!combat && (before == null || (before[index >> 6] & 1L << index) == 0)
+							if (fresh < BURST && (before == null || (before[index >> 6] & 1L << index) == 0)
 									&& Differences.isCombat(a, b, chunk, pos.set(baseX + x, baseY + y, baseZ + z))) {
-								combat = true;
+								fresh++;
 								if (alwaysTrace) lastCombat = pos.toShortString() + " " + a + " -> " + b;
 							}
 						}
@@ -349,13 +351,14 @@ public final class Zone {
 			// Known from before the restart: keep the old timer.
 			s.carried = false;
 			firstSign = false;
-			combat = false;
+			fresh = 0;
 		}
-		if (combat || firstSign) {
+		if (fresh > 0 || firstSign) {
 			s.lastActivity = now;
+			if (fresh >= BURST || firstSign) s.lastBurst = now;
 			s.retries = 0;
 			s.retryAt = 0;
-			if (s.job != null && audit == null) {
+			if (s.job != null && audit == null && now < readyAt(s)) {
 				s.job = null;
 				jobs.remove(s);
 			}
@@ -373,15 +376,21 @@ public final class Zone {
 
 	// ------------------------------------------------------------------ rebuilding
 
-	/** When the fighting in and right around this chunk last stopped. */
-	private long quietSince(ChunkState s) {
-		long last = s.lastActivity;
+	/**
+	 * When rebuilding may start: after the delay has passed without any new damage in this chunk and those next
+	 * to it. A trickle of single blocks (smouldering roofs, somebody digging) can at most double the wait.
+	 */
+	private long readyAt(ChunkState s) {
+		long activity = s.lastActivity, burst = s.lastBurst;
 		for (int dx = -1; dx <= 1; dx++)
 			for (int dz = -1; dz <= 1; dz++) {
 				ChunkState n = chunks.get(key(s.cx + dx, s.cz + dz));
-				if (n != null && n.diffs > 0) last = Math.max(last, n.lastActivity);
+				if (n == null || n.diffs == 0) continue;
+				activity = Math.max(activity, n.lastActivity);
+				burst = Math.max(burst, n.lastBurst);
 			}
-		return last;
+		long delay = delaySeconds * 20L;
+		return Math.min(activity + delay, burst + 2 * delay);
 	}
 
 	private void startJobs(ServerLevel level, long now) {
@@ -389,7 +398,7 @@ public final class Zone {
 		for (ChunkState s : order) {
 			if (s.job != null && now % 100 == 0 && !s.watched) Compat.keepLoaded(level, s.cx, s.cz);
 			if (s.diffs == 0 || s.job != null || s.retryAt > now) continue;
-			if (audit == null && (!automatic || now - quietSince(s) < delaySeconds * 20L)) continue;
+			if (audit == null && (!automatic || now < readyAt(s))) continue;
 			if (level.getChunkSource().getChunkNow(s.cx, s.cz) == null) {
 				// Damaged, but everybody has left: fetch it and finish the repair anyway, a few chunks at a time.
 				if (now % 100 == 0 && loading++ < 6) Compat.keepLoaded(level, s.cx, s.cz);
@@ -402,9 +411,8 @@ public final class Zone {
 	private void startJob(ServerLevel level, ChunkState s, long now) {
 		LevelChunk chunk = level.getChunkSource().getChunkNow(s.cx, s.cz);
 		if (chunk == null) return;
-		long activity = s.lastActivity;
 		scan(level, chunk, s, now);
-		if (s.diffs == 0 || audit == null && s.lastActivity != activity) return;
+		if (s.diffs == 0 || audit == null && now < readyAt(s)) return;
 		ChunkSnapshot snap = snapshot.chunks.get(key(s.cx, s.cz));
 		int[] list = new int[s.diffs];
 		int n = 0;
@@ -662,7 +670,7 @@ public final class Zone {
 		o.addProperty("everyoneMayEdit", everyoneMayEdit);
 		o.addProperty("blockCount", blockCount);
 		JsonArray damaged = new JsonArray();
-		for (ChunkState s : order) if (s.diffs > 0) damaged.add(array(s.cx, s.cz, s.diffs, s.lastActivity));
+		for (ChunkState s : order) if (s.diffs > 0) damaged.add(array(s.cx, s.cz, s.diffs, s.lastActivity, s.lastBurst));
 		o.add("damagedChunks", damaged);
 		return o;
 	}
@@ -686,6 +694,7 @@ public final class Zone {
 			if (s == null) continue;
 			s.diffs = a.get(2).getAsInt();
 			s.lastActivity = a.get(3).getAsLong();
+			s.lastBurst = a.get(4).getAsLong();
 			s.carried = true;
 		}
 		return z;

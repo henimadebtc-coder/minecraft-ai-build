@@ -1,0 +1,11 @@
+{
+	"schemaVersion": 1,
+	"id": "battlerestore-test",
+	"version": "1.0.0",
+	"name": "Battle Restore client test",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": ["com.henima.battlerestore.PlayThrough"]
+	},
+	"depends": { "battlerestore": "*" }
+}
