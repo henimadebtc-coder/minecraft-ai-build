@@ -68,7 +68,7 @@ jobs:
         run: |
           chmod +x ./gradlew
           V=$(curl -s https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -o "<version>[^<]*+26.3</version>" | sed 's/<[^>]*>//g' | sort -V | tail -1)
-          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest -Pclienttest -Pfabric_api_version=$V > /tmp/client.log 2>&1; R=$?
+          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest -Pclienttest -Pfabric_api_version=$V > /tmp/client.log 2>&1 && R=0 || R=$?
           grep -vE "^Download|Configuration cache" /tmp/client.log | tail -70 | cut -c1-400
           find . -name '*.png' -path '*screenshots*' | sort
           exit $R
