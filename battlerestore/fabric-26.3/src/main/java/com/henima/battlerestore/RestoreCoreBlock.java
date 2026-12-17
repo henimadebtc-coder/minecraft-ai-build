@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -32,7 +31,7 @@ public class RestoreCoreBlock extends Block {
 
 	static BlockBehaviour.Properties coreProperties() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 3600000f).sound(SoundType.NETHERITE_BLOCK)
-				.lightLevel(s -> 8).noOcclusion().pushReaction(PushReaction.BLOCK);
+				.lightLevel(s -> 8).noOcclusion();
 	}
 
 	public RestoreCoreBlock(Properties properties) {

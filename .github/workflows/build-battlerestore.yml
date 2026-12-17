@@ -45,6 +45,11 @@ jobs:
             tail -40 /tmp/build.log; echo "retry $i"; R=--refresh-dependencies; sleep 45
           done
           exit 1
+      - name: API check
+        if: always() && matrix.dir == 'fabric-26.3'
+        run: |
+          J=$(find .gradle/loom-cache ~/.gradle/caches/fabric-loom -name 'minecraft-merged*.jar' | head -1)
+          for c in net.minecraft.world.level.material.PushReaction; do javap -public -cp "$J" $c; done
       - name: Self test on a dedicated server
         run: ../test-server.sh $ARGS
       - uses: actions/upload-artifact@v4
