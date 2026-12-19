@@ -127,7 +127,6 @@ final class Weathers {
 
 	/** Snow, leaf litter and lightning: the parts of the weather that change the world itself. */
 	private void effects(ServerLevel level, WeatherZone z) {
-		if (level.players().isEmpty()) return;
 		Bounds b = z.bounds;
 		boolean raining = level.isRaining();
 		int precipitation = z.precipitation(raining);

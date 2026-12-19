@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 /** Plays the mod the way a person would, with mouse and keyboard, and takes screenshots on the way. */
 public class PlayThrough implements FabricClientGameTest {
@@ -137,6 +138,95 @@ public class PlayThrough implements FabricClientGameTest {
 		c.waitTicks(10);
 		c.takeScreenshot("17_inventory");
 		c.setScreen(() -> null);
+		weather();
+	}
+
+	/** A weather station over a little wood, east of the town. */
+	private void weather() {
+		int fx = 120;
+		look(fx - 22.5, g + 14, -32.5, -40, 24);
+		c.waitTicks(100);
+		run("weather clear");
+		run("time set 4000");
+		String[] trees = {"oak", "fancy_oak", "birch", "dark_oak", "oak", "birch", "spruce", "fancy_oak"};
+		for (int i = 0; i < 5; i++)
+			for (int j = 0; j < 5; j++) run("place feature minecraft:%s %d %d %d".formatted(trees[(i * 5 + j) % trees.length], fx - 12 + i * 6 + j % 2 * 2, g, -12 + j * 6));
+		run("setblock %d %d %d battlerestore:weather_station".formatted(fx, g, -18));
+		world.getServer().runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			BlockPos at = new BlockPos(fx, g, -18);
+			ZoneManager.get().weather().create(null, level, Bounds.chunks(at, 5, Integer.MAX_VALUE, level.getMinY(), level.getMaxY()), at);
+		});
+		station(z -> {
+		});
+		look(fx - 22.5, g + 14, -32.5, -40, 24);
+		c.waitTicks(80);
+		c.takeScreenshot("20_summer");
+
+		station(z -> {
+			z.pickSeason(2);
+			z.changeRate *= 20;
+		});
+		world.getServer().waitFor(s -> !zone2().changing(), 1200);
+		c.waitTicks(140);
+		c.takeScreenshot("21_autumn");
+		look(fx + 2.5, g + 1, -8.5, 160, -10);
+		c.waitTicks(60);
+		c.takeScreenshot("22_autumn_under_trees");
+
+		station(z -> {
+			z.pickSeason(3);
+			z.changeRate *= 20;
+			z.weather = WeatherZone.Weather.SNOW;
+		});
+		look(fx - 22.5, g + 14, -32.5, -40, 24);
+		world.getServer().waitFor(s -> !zone2().changing(), 1200);
+		c.waitTicks(500);
+		c.takeScreenshot("23_winter_snow");
+
+		station(z -> {
+			z.pickSeason(1);
+			z.changeRate *= 20;
+			z.weather = WeatherZone.Weather.RAIN;
+		});
+		int edge = world.getServer().computeOnServer(s -> zone2().bounds.maxX());
+		look(edge + 5.5, g + 1, -6.5, 90, 2);
+		c.waitTicks(200);
+		c.takeScreenshot("24_rain_border");
+		station(z -> z.weather = WeatherZone.Weather.FOG);
+		look(fx - 6.5, g + 2, -20.5, -20, 5);
+		c.waitTicks(160);
+		c.takeScreenshot("25_fog");
+		station(z -> z.weather = WeatherZone.Weather.SANDSTORM);
+		c.waitTicks(160);
+		c.takeScreenshot("26_sandstorm");
+		station(z -> z.weather = WeatherZone.Weather.CLEAR);
+
+		// the station's menu, opened with the mouse
+		look(fx + 0.5, g, -15.5, 180, 50);
+		c.waitTicks(30);
+		use();
+		c.waitForScreen(ContainerScreen.class);
+		c.waitTicks(10);
+		hover(21);
+		c.takeScreenshot("27_station_menu");
+		c.setScreen(() -> null);
+	}
+
+	private static WeatherZone zone2() {
+		return ZoneManager.get().weather().zone(1);
+	}
+
+	private void station(java.util.function.Consumer<WeatherZone> change) {
+		world.getServer().runOnServer(s -> {
+			change.accept(zone2());
+			ZoneManager.get().weather().changed();
+		});
+	}
+
+	private void look(double x, double y, double z, float yaw, float pitch) {
+		run("tp @p %.1f %.1f %.1f %.1f %.1f".formatted(x, y, z, yaw, pitch));
+		c.waitTicks(5);
 	}
 
 	/** Clicks "use" once. */

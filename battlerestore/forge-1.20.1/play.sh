@@ -12,7 +12,7 @@ printf 'lang:zh_cn\nguiScale:3\nrenderDistance:8\nonboardAccessibility:false\nsk
 ./gradlew runServer -Pselftest=player > /tmp/server.log 2>&1 < /dev/null &
 for i in $(seq 150); do grep -q "Done (" /tmp/server.log && break; sleep 2; done
 ./gradlew runClient > /tmp/client.log 2>&1 < /dev/null &
-timeout 1100 tail -n +1 -F /tmp/server.log 2>/dev/null | grep --line-buffered -E "\[selftest\]" | while read -r line; do
+timeout 1700 tail -n +1 -F /tmp/server.log 2>/dev/null | grep --line-buffered -E "\[selftest\]" | while read -r line; do
 	echo "${line##*\[selftest\]}"
 	case "$line" in
 	*"[act] "*)
@@ -30,4 +30,4 @@ done
 sleep 1
 grep -E "battlerestore|ERROR|Exception" /tmp/client.log | grep -v "Assets URL" | head -20
 pkill -f forgeclientuserdev; pkill -f forgeserveruserdev; sleep 3
-ls screenshots | grep -q 09_done
+ls screenshots | grep -q 17_sandstorm

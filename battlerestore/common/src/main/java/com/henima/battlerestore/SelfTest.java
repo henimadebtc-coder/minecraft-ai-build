@@ -559,9 +559,75 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		act("shot 08_rebuilding");
 		step("whole", 4000, this::whole);
 		act("shot 09_done");
+		weatherScenes();
 		act("key e");
 		act("shot 10_inventory");
 		act("done");
+	}
+
+	/** The weather station, for the screenshots of the real 1.20.1 client. */
+	private void weatherScenes() {
+		int fx = 130;
+		run("go", () -> command("tp @a " + at(fx - 22.5, G + 14, -32.5) + " -40 24"));
+		pause(100);
+		run("wood", () -> {
+			command("weather clear");
+			command("time set 4000");
+			String[] trees = {"oak", "fancy_oak", "birch", "dark_oak", "oak", "birch", "spruce", "fancy_oak"};
+			for (int i = 0; i < 5; i++)
+				for (int j = 0; j < 5; j++) command("place feature minecraft:" + trees[(i * 5 + j) % trees.length] + " " + at(fx - 12 + i * 6 + j % 2 * 2, G, -12 + j * 6));
+			BlockPos station = pos(fx, G, -18);
+			set(station, "battlerestore:weather_station");
+			ZoneManager.get().weather().create(null, level, Bounds.chunks(station, 5, Integer.MAX_VALUE, Compat.minY(level), Compat.maxY(level)), station);
+			wz = ZoneManager.get().weather().byStation(level, station);
+			command("tp @a " + at(fx - 22.5, G + 14, -32.5) + " -40 24");
+		});
+		pause(120);
+		act("shot 11_summer");
+		run("autumn", () -> season(2, WeatherZone.Weather.CLEAR));
+		step("autumn", 1200, () -> !wz.changing());
+		pause(140);
+		act("shot 12_autumn");
+		run("menu", () -> {
+			for (var p : level.players()) Compat.openMenu(p, new StationMenu(p, level, wz.station, wz));
+		});
+		act("slot 21");
+		act("shot 13_station_menu");
+		act("key Escape");
+		run("winter", () -> season(3, WeatherZone.Weather.SNOW));
+		step("winter", 1200, () -> !wz.changing() && count(s -> s.is(Blocks.SNOW)) > 400);
+		pause(100);
+		act("shot 14_winter_snow");
+		run("rain", () -> {
+			season(1, WeatherZone.Weather.RAIN);
+			command("tp @a " + at(wz.bounds.maxX() - O + 5.5, G + 1, -6.5) + " 90 2");
+		});
+		pause(200);
+		act("shot 15_rain_border");
+		run("fog", () -> {
+			wz.weather = WeatherZone.Weather.FOG;
+			ZoneManager.get().weather().changed();
+			command("tp @a " + at(fx - 6.5, G + 2, -20.5) + " -20 5");
+		});
+		pause(160);
+		act("shot 16_fog");
+		run("sand", () -> {
+			wz.weather = WeatherZone.Weather.SANDSTORM;
+			ZoneManager.get().weather().changed();
+		});
+		pause(160);
+		act("shot 17_sandstorm");
+		run("clear", () -> {
+			wz.weather = WeatherZone.Weather.CLEAR;
+			ZoneManager.get().weather().changed();
+		});
+	}
+
+	private void season(int season, WeatherZone.Weather weather) {
+		wz.pickSeason(season);
+		wz.changeRate *= 20;
+		wz.weather = weather;
+		ZoneManager.get().weather().changed();
 	}
 
 	private void act(String what) {
