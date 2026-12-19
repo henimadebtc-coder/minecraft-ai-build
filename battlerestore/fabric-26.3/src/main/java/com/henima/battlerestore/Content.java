@@ -1,5 +1,6 @@
 package com.henima.battlerestore;
 
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -21,8 +22,12 @@ final class Content {
 	private static final ResourceKey<Item> CORE_ITEM_KEY = ResourceKey.create(Registries.ITEM, id("restore_core"));
 	private static final ResourceKey<Item> MARKER_KEY = ResourceKey.create(Registries.ITEM, id("zone_marker"));
 
-	private static final Block CORE = Registry.register(BuiltInRegistries.BLOCK, CORE_KEY, new RestoreCoreBlock(RestoreCoreBlock.coreProperties().setId(CORE_KEY)));
+	private static final Block CORE = Registry.register(BuiltInRegistries.BLOCK, CORE_KEY, new RestoreCoreBlock(RestoreCoreBlock.coreProperties().setId(CORE_KEY), false));
 	private static final Item CORE_ITEM = Registry.register(BuiltInRegistries.ITEM, CORE_ITEM_KEY, new BlockItem(CORE, new Item.Properties().setId(CORE_ITEM_KEY).useBlockDescriptionPrefix()));
+	private static final ResourceKey<Block> STATION_KEY = ResourceKey.create(Registries.BLOCK, id("weather_station"));
+	private static final ResourceKey<Item> STATION_ITEM_KEY = ResourceKey.create(Registries.ITEM, id("weather_station"));
+	private static final Block STATION = Registry.register(BuiltInRegistries.BLOCK, STATION_KEY, new RestoreCoreBlock(RestoreCoreBlock.coreProperties().setId(STATION_KEY), true));
+	private static final Item STATION_ITEM = Registry.register(BuiltInRegistries.ITEM, STATION_ITEM_KEY, new BlockItem(STATION, new Item.Properties().setId(STATION_ITEM_KEY).useBlockDescriptionPrefix()));
 	private static final Item MARKER = Registry.register(BuiltInRegistries.ITEM, MARKER_KEY, new MarkerItem(new Item.Properties().setId(MARKER_KEY).stacksTo(1)));
 
 	/** Keeps a chunk loaded for ten seconds, without saving that to the world. */
@@ -39,16 +44,22 @@ final class Content {
 		return CORE;
 	}
 
+	static Block station() {
+		return STATION;
+	}
+
 	static Item marker() {
 		return MARKER;
 	}
 
 	static void init() {
+		PayloadTypeRegistry.clientboundPlay().register(WeatherPayload.TYPE, WeatherPayload.CODEC);
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("main"), CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
 				.title(Component.translatable("itemGroup.battlerestore.main"))
 				.icon(() -> new ItemStack(CORE_ITEM))
 				.displayItems((params, output) -> {
 					output.accept(CORE_ITEM);
+					output.accept(STATION_ITEM);
 					output.accept(MARKER);
 				})
 				.build());

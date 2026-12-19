@@ -1,0 +1,6 @@
+{
+	"parent": "battlerestore:block/weather_station",
+	"textures": {
+		"lens": "battlerestore:block/restore_core_lens_1"
+	}
+}

@@ -15,6 +15,10 @@ final class Actions {
 		if (ZoneManager.get() != null) Compat.openMenu(p, new CoreMenu(p, level, pos.immutable()));
 	}
 
+	static void useStation(ServerPlayer p, ServerLevel level, BlockPos pos) {
+		if (ZoneManager.get() != null) Compat.openMenu(p, new StationMenu(p, level, pos.immutable(), null));
+	}
+
 	/** A redstone pulse on a core means "the round is over, rebuild now". */
 	static void coreSignal(ServerLevel level, BlockPos pos) {
 		ZoneManager m = ZoneManager.get();

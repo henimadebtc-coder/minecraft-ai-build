@@ -51,6 +51,7 @@ public final class ZoneManager {
 	});
 	private final Map<Integer, Zone> zones = new TreeMap<>();
 	private final Map<UUID, Selection> selections = new HashMap<>();
+	private final Weathers weather;
 	/** Which zone each player was in a second ago (0 = none), and when they were last told about one. */
 	private final Map<UUID, Integer> inside = new HashMap<>();
 	private final Map<UUID, Long> greeted = new HashMap<>();
@@ -61,6 +62,26 @@ public final class ZoneManager {
 	private ZoneManager(MinecraftServer server) {
 		this.server = server;
 		this.dir = server.getWorldPath(LevelResource.ROOT).resolve("battlerestore");
+		this.weather = new Weathers(this, dir);
+	}
+
+	interface DiskWork {
+		void run() throws IOException;
+	}
+
+	/** Runs file work on the disk thread, in order. */
+	void writeLater(DiskWork work) {
+		disk.execute(() -> {
+			try {
+				work.run();
+			} catch (IOException | RuntimeException e) {
+				LOG.error("battlerestore could not write a file", e);
+			}
+		});
+	}
+
+	Weathers weather() {
+		return weather;
 	}
 
 	static ZoneManager get() {
@@ -72,6 +93,7 @@ public final class ZoneManager {
 	public static void serverStarted(MinecraftServer server) {
 		current = new ZoneManager(server);
 		current.load();
+		current.weather.load();
 	}
 
 	public static void serverStopping() {
@@ -83,6 +105,7 @@ public final class ZoneManager {
 			if (level != null) z.scanLoaded(level, m.clock);
 		}
 		m.saveMeta();
+		m.weather.stop();
 		m.disk.shutdown();
 		try {
 			if (!m.disk.awaitTermination(60, TimeUnit.SECONDS)) LOG.error("battlerestore files were still being written after 60 s");
@@ -127,6 +150,7 @@ public final class ZoneManager {
 			save |= z.metaDirty;
 		}
 		if (clock % 20 == 0) greet();
+		weather.tick(clock);
 		if (clock % 10 == 0) for (ServerPlayer p : server.getPlayerList().getPlayers()) Outline.draw(this, p, clock);
 		if (clock % 200 == 0 && save || clock % 6000 == 0 && !zones.isEmpty()) saveMeta();
 	}

@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 final class Differences {
 	/** Properties that change by themselves (redstone, growth, leaf decay distance, …) and never count as damage. */
 	private static final Set<String> VOLATILE = Set.of("powered", "power", "lit", "triggered", "distance", "age", "moisture",
-			"enabled", "stage", "occupied", "signal_fire", "has_record", "tilt", "sculk_sensor_phase", "shrieking", "crafting");
+			"enabled", "stage", "occupied", "signal_fire", "has_record", "tilt", "sculk_sensor_phase", "shrieking", "crafting", "snowy");
 
 	/** Order in which blocks come back: clear rubble, then structure, then things attached to it, then liquids. */
 	static final int CLEAR = 0, STRUCTURE = 1, ATTACHED = 2, LIQUID = 3;
@@ -28,9 +28,12 @@ final class Differences {
 	/** @param was the remembered state, @param is the current one */
 	static boolean isDamage(BlockState was, BlockState is) {
 		if (was == is || was == null) return false;
+		// Snow and fallen leaves come and go with the weather stations' seasons.
+		if ((was.isAir() || Compat.isSeasonalCover(was)) && (is.isAir() || Compat.isSeasonalCover(is))) return false;
 		Block a = was.getBlock(), b = is.getBlock();
+		// Restore cores and weather stations put up after the area was remembered stay where they are.
+		if (b == Content.core() || b == Content.station()) return false;
 		if (a == b) {
-			if (a == Content.core()) return false;
 			if (a instanceof LiquidBlock) return was.getFluidState().isSource() != is.getFluidState().isSource();
 			for (Property<?> p : was.getProperties()) {
 				if (was.getValue(p).equals(is.getValue(p)) || VOLATILE.contains(p.getName())) continue;

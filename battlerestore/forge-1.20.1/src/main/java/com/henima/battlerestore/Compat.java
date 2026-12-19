@@ -46,6 +46,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.common.util.BlockSnapshot;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.level.block.SnowLayerBlock;
 
 /** Everything the shared code needs that differs between Minecraft versions. This is the 1.20.1 Forge side. */
 final class Compat {
@@ -132,6 +136,34 @@ final class Compat {
 		if (!contents && be instanceof Clearable c) c.clearContent();
 	}
 
+	// ---- weather ----
+
+	static final boolean LEAF_LITTER = false;
+
+	static boolean isSeasonalCover(BlockState s) {
+		return s.getBlock() instanceof SnowLayerBlock;
+	}
+
+	static boolean isWarm(ServerLevel level, BlockPos pos) {
+		return level.getBiome(pos).value().warmEnoughToRain(pos);
+	}
+
+	/** 1.20.1 has no fallen-leaves block; leaves only fall as particles. */
+	static void leafLitter(ServerLevel level, BlockPos pos, int delta, RandomSource random) {
+	}
+
+	static void lightning(ServerLevel level, double x, double y, double z) {
+		LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+		if (bolt == null) return;
+		bolt.moveTo(x, y, z);
+		bolt.setVisualOnly(true);
+		level.addFreshEntity(bolt);
+	}
+
+	static void sendWeather(ServerPlayer p, byte[] data) {
+		Content.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Content.WeatherMessage(data));
+	}
+
 	// ---- entities ----
 
 	static boolean isDecoration(Entity e) {
@@ -193,23 +225,23 @@ final class Compat {
 		return BuiltInRegistries.ITEM.get(new ResourceLocation(name));
 	}
 
-	static void openMenu(ServerPlayer p, CoreMenu menu) {
-		p.openMenu(new SimpleMenuProvider((id, inventory, player) -> new Screen(id, inventory, menu), CoreMenu.title()));
+	static void openMenu(ServerPlayer p, ButtonMenu menu) {
+		p.openMenu(new SimpleMenuProvider((id, inventory, player) -> new Screen(id, inventory, menu), menu.menuTitle()));
 	}
 
 	private static final class Screen extends ChestMenu {
-		private final CoreMenu menu;
+		private final ButtonMenu menu;
 		private int age;
 
-		Screen(int id, Inventory inventory, CoreMenu menu) {
-			super(MenuType.GENERIC_9x3, id, inventory, new SimpleContainer(CoreMenu.SIZE), 3);
+		Screen(int id, Inventory inventory, ButtonMenu menu) {
+			super(MenuType.GENERIC_9x3, id, inventory, new SimpleContainer(ButtonMenu.SIZE), 3);
 			this.menu = menu;
 			refresh();
 		}
 
 		private void refresh() {
-			CoreMenu.Button[] buttons = menu.buttons();
-			for (int i = 0; i < CoreMenu.SIZE; i++) {
+			ButtonMenu.Button[] buttons = menu.buttons();
+			for (int i = 0; i < ButtonMenu.SIZE; i++) {
 				ItemStack stack = new ItemStack(buttons[i].icon());
 				stack.setHoverName(buttons[i].name());
 				ListTag lore = new ListTag();

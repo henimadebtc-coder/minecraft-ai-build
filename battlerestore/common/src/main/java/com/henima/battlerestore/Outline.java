@@ -17,6 +17,8 @@ final class Outline {
 		boolean holding = p.getMainHandItem().is(Content.marker()) || p.getOffhandItem().is(Content.marker());
 		ServerLevel level = Compat.levelOf(p);
 		String dimension = Compat.dimensionId(level);
+		for (WeatherZone w : manager.weather().zones())
+			if (w.dimension.equals(dimension) && (holding || w.showUntil > now)) box(p, w.bounds, ParticleTypes.END_ROD);
 		for (Zone z : manager.zones())
 			if (z.dimension.equals(dimension) && (holding || z.showUntil > now)) box(p, z.bounds, ParticleTypes.SOUL_FIRE_FLAME);
 		if (!holding) return;

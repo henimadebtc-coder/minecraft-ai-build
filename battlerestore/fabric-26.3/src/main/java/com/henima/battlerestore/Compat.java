@@ -1,6 +1,14 @@
 package com.henima.battlerestore;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeafLitterBlock;
+import net.minecraft.world.level.block.SegmentableBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import java.util.UUID;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -116,6 +124,43 @@ final class Compat {
 		if (!contents && be instanceof Clearable c) c.clearContent();
 	}
 
+	// ---- weather ----
+
+	static final boolean LEAF_LITTER = true;
+
+	static boolean isSeasonalCover(BlockState s) {
+		return s.getBlock() instanceof SnowLayerBlock || s.getBlock() instanceof LeafLitterBlock;
+	}
+
+	static boolean isWarm(ServerLevel level, BlockPos pos) {
+		return level.getBiome(pos).value().warmEnoughToRain(pos, level.getSeaLevel());
+	}
+
+	/** Lays (+1) or takes away (-1) one piece of fallen leaves. */
+	static void leafLitter(ServerLevel level, BlockPos pos, int delta, RandomSource random) {
+		BlockState at = level.getBlockState(pos);
+		if (at.getBlock() instanceof LeafLitterBlock) {
+			int n = at.getValue(SegmentableBlock.AMOUNT) + delta;
+			if (delta > 0 && (n > SegmentableBlock.MAX_SEGMENT || random.nextInt(3) > 0)) return;
+			level.setBlock(pos, n < SegmentableBlock.MIN_SEGMENT ? Blocks.AIR.defaultBlockState() : at.setValue(SegmentableBlock.AMOUNT, n), 3);
+		} else if (delta > 0 && at.isAir()) {
+			BlockState litter = Blocks.LEAF_LITTER.defaultBlockState().setValue(LeafLitterBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random));
+			if (litter.canSurvive(level, pos)) level.setBlock(pos, litter, 3);
+		}
+	}
+
+	static void lightning(ServerLevel level, double x, double y, double z) {
+		LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
+		if (bolt == null) return;
+		bolt.snapTo(x, y, z);
+		bolt.setVisualOnly(true);
+		level.addFreshEntity(bolt);
+	}
+
+	static void sendWeather(ServerPlayer p, byte[] data) {
+		if (ServerPlayNetworking.canSend(p, WeatherPayload.TYPE)) ServerPlayNetworking.send(p, new WeatherPayload(data));
+	}
+
 	// ---- entities ----
 
 	static boolean isDecoration(Entity e) {
@@ -176,23 +221,23 @@ final class Compat {
 		return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(name));
 	}
 
-	static void openMenu(ServerPlayer p, CoreMenu menu) {
-		p.openMenu(new SimpleMenuProvider((id, inventory, player) -> new Screen(id, inventory, menu), CoreMenu.title()));
+	static void openMenu(ServerPlayer p, ButtonMenu menu) {
+		p.openMenu(new SimpleMenuProvider((id, inventory, player) -> new Screen(id, inventory, menu), menu.menuTitle()));
 	}
 
 	private static final class Screen extends ChestMenu {
-		private final CoreMenu menu;
+		private final ButtonMenu menu;
 		private int age;
 
-		Screen(int id, Inventory inventory, CoreMenu menu) {
-			super(MenuType.GENERIC_9x3, id, inventory, new SimpleContainer(CoreMenu.SIZE), 3);
+		Screen(int id, Inventory inventory, ButtonMenu menu) {
+			super(MenuType.GENERIC_9x3, id, inventory, new SimpleContainer(ButtonMenu.SIZE), 3);
 			this.menu = menu;
 			refresh();
 		}
 
 		private void refresh() {
-			CoreMenu.Button[] buttons = menu.buttons();
-			for (int i = 0; i < CoreMenu.SIZE; i++) {
+			ButtonMenu.Button[] buttons = menu.buttons();
+			for (int i = 0; i < ButtonMenu.SIZE; i++) {
 				ItemStack stack = new ItemStack(buttons[i].icon());
 				stack.set(DataComponents.CUSTOM_NAME, buttons[i].name());
 				if (!buttons[i].lines().isEmpty()) stack.set(DataComponents.LORE, new ItemLore(buttons[i].lines()));

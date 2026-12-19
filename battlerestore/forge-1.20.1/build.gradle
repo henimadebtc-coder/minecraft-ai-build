@@ -37,6 +37,19 @@ legacyForge {
 	}
 }
 
+mixin {
+	add sourceSets.main, 'battlerestore.refmap.json'
+	config 'battlerestore.mixins.json'
+}
+
+dependencies {
+	annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+jar {
+	manifest.attributes('MixinConfigs': 'battlerestore.mixins.json')
+}
+
 processResources {
 	def version = project.version
 	inputs.property "version", version

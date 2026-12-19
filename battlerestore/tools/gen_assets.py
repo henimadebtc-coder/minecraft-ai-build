@@ -135,6 +135,41 @@ def block_assets():
             "parent": "battlerestore:block/restore_core",
             "textures": {"side": f"battlerestore:block/restore_core_side_{i}", "lens": f"battlerestore:block/restore_core_lens_{i}"}})
     save_json(COMMON, A + "blockstates/restore_core.json", {"variants": {f"mode={i}": {"model": f"battlerestore:block/restore_core_{i}"} for i in range(3)}})
+    station_assets(faces)
+
+
+def station_assets(faces):
+    """气象站: a base plate, a mast with an anemometer, and a lamp on top (amber: no area yet, cyan: running)."""
+    pole = metal(7, "5a636e", 4)
+    for y in range(16):
+        pole.putpixel((7, y), rgb("8c97a3") + (255,))
+        pole.putpixel((8, y), rgb("3a4149") + (255,))
+    save_png("textures/block/weather_station_pole.png", pole)
+    cup = Image.new("RGBA", (16, 16), rgb("d9dee3") + (255,))
+    for x in range(16):
+        for y in range(16):
+            if (x + y) % 5 == 0:
+                cup.putpixel((x, y), rgb("aab3bc") + (255,))
+    save_png("textures/block/weather_station_cup.png", cup)
+    els = [
+        {"from": [2, 0, 2], "to": [14, 3, 14], "faces": faces(("#base", "#base"), [2, 11, 14, 14], [2, 2, 14, 14], True)},
+        {"from": [7, 3, 7], "to": [9, 12, 9], "faces": faces(("#pole", "#pole"), [7, 0, 9, 9], [7, 7, 9, 9])},
+        {"from": [3, 10, 7.5], "to": [13, 11, 8.5], "faces": faces(("#pole", "#pole"), [3, 0, 13, 1], [3, 7, 13, 8])},
+        {"from": [7.5, 10, 3], "to": [8.5, 11, 13], "faces": faces(("#pole", "#pole"), [3, 0, 13, 1], [7, 3, 8, 13])},
+    ]
+    for x, z in ((2, 7), (12, 7), (7, 2), (7, 12)):
+        els.append({"from": [x, 9.5, z], "to": [x + 2, 11.5, z + 2], "faces": faces(("#cup", "#cup"), [0, 0, 2, 2], [0, 0, 2, 2])})
+    els.append({"from": [6, 12, 6], "to": [10, 16, 10], "shade": False, "light_emission": 13, "faces": faces(("#lens", "#lens"), [5, 0, 11, 5], [6, 0, 10, 4])})
+    save_json(COMMON, A + "models/block/weather_station.json", {
+        "parent": "block/block",
+        "textures": {"particle": "battlerestore:block/restore_core_base", "base": "battlerestore:block/restore_core_base",
+                     "pole": "battlerestore:block/weather_station_pole", "cup": "battlerestore:block/weather_station_cup"},
+        "elements": els})
+    for i in range(2):
+        save_json(COMMON, A + f"models/block/weather_station_{i}.json", {"parent": "battlerestore:block/weather_station", "textures": {"lens": f"battlerestore:block/restore_core_lens_{i}"}})
+    save_json(COMMON, A + "blockstates/weather_station.json", {"variants": {f"mode={i}": {"model": f"battlerestore:block/weather_station_{min(i, 1)}"} for i in range(3)}})
+    save_json(COMMON, A + "models/item/weather_station.json", {"parent": "battlerestore:block/weather_station_1"})
+    save_json(COMMON, A + "items/weather_station.json", {"model": {"type": "minecraft:model", "model": "battlerestore:item/weather_station"}})
 
 
 # ---------------------------------------------------------------- the surveying tool: a hand-held range finder
@@ -189,16 +224,18 @@ def item_assets():
 
 # ---------------------------------------------------------------- data
 def data_assets():
-    loot = {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "battlerestore:restore_core"}],
-                                                  "conditions": [{"condition": "minecraft:survives_explosion"}]}]}
-    save_json(FABRIC, "data/battlerestore/loot_table/blocks/restore_core.json", loot)
-    save_json(FORGE, "data/battlerestore/loot_tables/blocks/restore_core.json", loot)
-    tag = {"values": ["battlerestore:restore_core"]}
+    for block in ("restore_core", "weather_station"):
+        loot = {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "battlerestore:" + block}],
+                                                      "conditions": [{"condition": "minecraft:survives_explosion"}]}]}
+        save_json(FABRIC, f"data/battlerestore/loot_table/blocks/{block}.json", loot)
+        save_json(FORGE, f"data/battlerestore/loot_tables/blocks/{block}.json", loot)
+    tag = {"values": ["battlerestore:restore_core", "battlerestore:weather_station"]}
     save_json(FABRIC, "data/minecraft/tags/block/mineable/pickaxe.json", tag)
     save_json(FORGE, "data/minecraft/tags/blocks/mineable/pickaxe.json", tag)
     core = (["ORO", "ICI", "OOO"], {"O": "obsidian", "R": "redstone_block", "I": "iron_ingot", "C": "clock"})
     marker = (["R", "I", "S"], {"R": "redstone", "I": "iron_ingot", "S": "stick"})
-    for name, (pattern, key) in {"restore_core": core, "zone_marker": marker}.items():
+    station = (["GLG", "IRI", "III"], {"G": "glass", "L": "lightning_rod", "I": "iron_ingot", "R": "redstone"})
+    for name, (pattern, key) in {"restore_core": core, "zone_marker": marker, "weather_station": station}.items():
         save_json(FABRIC, f"data/battlerestore/recipe/{name}.json", {
             "type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern,
             "key": {k: "minecraft:" + v for k, v in key.items()}, "result": {"id": "battlerestore:" + name}})
@@ -215,6 +252,58 @@ LANG = {
     "item.battlerestore.zone_marker.tip1": ("右键两个方块：标出战区的两个对角（隔远也能点）", "Right-click two blocks: opposite corners of the zone (works at a distance)"),
     "item.battlerestore.zone_marker.tip2": ("潜行+右键：切换向下保护多深", "Sneak + right-click: change how deep it reaches"),
     "item.battlerestore.zone_marker.tip3": ("拿在手里能看到战区边界；标好后右键复原核心", "Hold it to see zone borders; then right-click a Restore Core"),
+    "block.battlerestore.weather_station": ("气象站", "Weather Station"),
+    "battlerestore.station.title": ("气象站", "Weather Station"),
+    "battlerestore.station.choose": ("圈一块天气区", "Choose an area"),
+    "battlerestore.station.choose.1": ("第一排：以气象站为中心，圈几乘几个区块", "First row: whole chunks around this station"),
+    "battlerestore.station.preset.1": ("%s×%s 格，从地底到天顶", "%s×%s blocks, from bedrock to the sky"),
+    "battlerestore.station.click_create": ("点击：这里的天气和季节归这个气象站管", "Click: this station takes over the weather here"),
+    "battlerestore.station.size": ("%s×%s 格", "%s×%s blocks"),
+    "battlerestore.station.rename": ("改名：/br weather rename %s 新名字", "Rename: /br weather rename %s <name>"),
+    "battlerestore.station.now_on": ("正在用", "Active"),
+    "battlerestore.station.arriving": ("正在过渡……", "Changing…"),
+    "battlerestore.station.click_pick": ("点击切换到这个天气", "Click to switch"),
+    "battlerestore.station.click_season": ("点击：树叶用 3 分钟慢慢变过去", "Click: leaves change over 3 minutes"),
+    "battlerestore.station.auto": ("季节自动轮换", "Seasons change by themselves"),
+    "battlerestore.station.auto.1": ("每个季节 %s，春夏秋冬循环", "Each season lasts %s"),
+    "battlerestore.station.length": ("每个季节多长", "Length of a season"),
+    "battlerestore.station.length.1": ("20 分钟 = 游戏里一天", "20 min = one Minecraft day"),
+    "battlerestore.station.delete": ("拆掉天气区", "Remove the weather area"),
+    "battlerestore.station.delete.1": ("天气和季节恢复成和外面一样", "Weather and season go back to normal"),
+    "battlerestore.station.season": ("季节：%s", "Season: %s"),
+    "battlerestore.station.season_auto": ("季节：%s（过了 %s%%，自动轮换中）", "Season: %s (%s%% through, changing by itself)"),
+    "battlerestore.station.season_coming": ("季节：正在变成%s", "Season: turning into %s"),
+    "battlerestore.weather.follow": ("跟随世界", "Same as the world"),
+    "battlerestore.weather.follow.1": ("外面下雨这里也下；冬天下雨会变成下雪", "Rains when the world does; snows in winter"),
+    "battlerestore.weather.clear": ("强制晴天", "Always clear"),
+    "battlerestore.weather.clear.1": ("外面下雨，这里照样晴", "Dry even when it rains outside"),
+    "battlerestore.weather.rain": ("下雨", "Rain"),
+    "battlerestore.weather.rain.1": ("冬天会变成下雪", "Turns to snow in winter"),
+    "battlerestore.weather.thunder": ("雷暴", "Thunderstorm"),
+    "battlerestore.weather.thunder.1": ("大雨加闪电。闪电只吓人，不会点火伤人", "Heavy rain and lightning that only looks dangerous"),
+    "battlerestore.weather.snow": ("下雪", "Snow"),
+    "battlerestore.weather.snow.1": ("地面和树上慢慢积雪，停了以后会融化", "Snow settles, and melts again afterwards"),
+    "battlerestore.weather.fog": ("浓雾", "Thick fog"),
+    "battlerestore.weather.fog.1": ("二十来格外就看不清", "You see about 20 blocks"),
+    "battlerestore.weather.sandstorm": ("沙尘暴", "Sandstorm"),
+    "battlerestore.weather.sandstorm.1": ("黄色的沙尘，视野更短", "Yellow dust, even shorter sight"),
+    "battlerestore.season.spring": ("春", "Spring"),
+    "battlerestore.season.spring.1": ("嫩绿的新叶", "Fresh green leaves"),
+    "battlerestore.season.summer": ("夏", "Summer"),
+    "battlerestore.season.summer.1": ("原版的颜色", "The usual colours"),
+    "battlerestore.season.autumn": ("秋", "Autumn"),
+    "battlerestore.season.autumn.1": ("变黄、变橙、变红，叶子飘落", "Yellow, orange and red, leaves falling"),
+    "battlerestore.season.winter": ("冬", "Winter"),
+    "battlerestore.season.winter.1": ("深色的残叶；下雨会变成下雪", "Dark, withered leaves; rain turns to snow"),
+    "battlerestore.error.overlap_weather": ("和气象站「%s」的区域重叠了", "Overlaps the weather area \"%s\""),
+    "battlerestore.cmd.no_station": ("没有这个编号的气象站，用 /br weather 查看", "No such weather station; see /br weather"),
+    "battlerestore.cmd.no_stations": ("还没有气象站。放一个气象站，右键它", "No weather stations yet. Place one and right-click it"),
+    "battlerestore.cmd.weather_line": ("%s×%s 格，%s，%s", "%s×%s blocks, %s, %s"),
+    "battlerestore.cmd.weather": ("「%s」天气：%s", "\"%s\": weather %s"),
+    "battlerestore.cmd.season": ("「%s」正在变成%s", "\"%s\" is turning into %s"),
+    "battlerestore.cmd.seasons_auto_on": ("「%s」季节自动轮换：开", "\"%s\": seasons change by themselves"),
+    "battlerestore.cmd.seasons_auto_off": ("「%s」季节自动轮换：关", "\"%s\": seasons stay"),
+    "battlerestore.cmd.renamed_station": ("气象站 %s 改名为「%s」", "Weather station %s is now called \"%s\""),
     "battlerestore.prefix": ("[战场复原] ", "[Battle Restore] "),
     "battlerestore.marker.first": ("第一个角：%s, %s, %s —— 再点对角", "First corner: %s, %s, %s — now the opposite one"),
     "battlerestore.marker.second": ("选区 %s×%s 格 —— 现在右键复原核心，选「用标定仪的选区」", "Selected %s×%s blocks — now right-click a Restore Core"),
@@ -308,8 +397,8 @@ def check_lang():
     for f in glob.glob(ROOT + "/**/*.java", recursive=True):
         used |= set(re.findall(r'"((?:battlerestore|item\.battlerestore|itemGroup\.battlerestore)\.[a-z_.0-9A-Z]+)"', open(f, encoding="utf-8").read()))
     used = {k for k in used if not k.endswith(".tip") and k != "battlerestore.selftest"}
-    missing = used - set(LANG)
-    unused = {k for k in LANG if k not in used and ".tip" not in k and not k.startswith(("block.", "item."))}
+    missing = {k for k in used - set(LANG) if not k.endswith(".")}
+    unused = {k for k in LANG if k not in used and ".tip" not in k and not k.startswith(("block.", "item.", "battlerestore.weather.", "battlerestore.season."))}
     assert not missing, missing
     assert not unused, unused
     for k, (a, b) in LANG.items():

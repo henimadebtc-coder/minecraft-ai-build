@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"GLG",
+		"IRI",
+		"III"
+	],
+	"key": {
+		"G": "minecraft:glass",
+		"L": "minecraft:lightning_rod",
+		"I": "minecraft:iron_ingot",
+		"R": "minecraft:redstone"
+	},
+	"result": {
+		"id": "battlerestore:weather_station"
+	}
+}

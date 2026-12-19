@@ -1,5 +1,6 @@
 {
 	"values": [
-		"battlerestore:restore_core"
+		"battlerestore:restore_core",
+		"battlerestore:weather_station"
 	]
 }

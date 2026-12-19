@@ -29,14 +29,18 @@ public class RestoreCoreBlock extends Block {
 	public static final IntegerProperty MODE = IntegerProperty.create("mode", 0, 2);
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 	private static final VoxelShape SHAPE = Shapes.or(Block.box(1, 0, 1, 15, 4, 15), Block.box(3, 4, 3, 13, 11, 13), Block.box(5, 11, 5, 11, 16, 11));
+	private static final VoxelShape STATION_SHAPE = Shapes.or(Block.box(2, 0, 2, 14, 3, 14), Block.box(7, 3, 7, 9, 12, 9), Block.box(5, 12, 5, 11, 16, 11));
+	/** false: 战场复原核心, true: 气象站. */
+	private final boolean station;
 
 	static BlockBehaviour.Properties coreProperties() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 3600000f).sound(SoundType.NETHERITE_BLOCK)
 				.lightLevel(s -> 8).noOcclusion().pushReaction(PushReaction.BLOCK);
 	}
 
-	public RestoreCoreBlock(Properties properties) {
+	public RestoreCoreBlock(Properties properties, boolean station) {
 		super(properties);
+		this.station = station;
 		registerDefaultState(stateDefinition.any().setValue(MODE, 0).setValue(POWERED, false));
 	}
 
@@ -47,7 +51,7 @@ public class RestoreCoreBlock extends Block {
 
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return SHAPE;
+		return station ? STATION_SHAPE : SHAPE;
 	}
 
 	@Override
@@ -57,13 +61,16 @@ public class RestoreCoreBlock extends Block {
 
 	@Override
 	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-		if (player instanceof ServerPlayer p && level instanceof ServerLevel s) Actions.useCore(p, s, pos);
+		if (player instanceof ServerPlayer p && level instanceof ServerLevel s) {
+			if (station) Actions.useStation(p, s, pos);
+			else Actions.useCore(p, s, pos);
+		}
 		return InteractionResult.sidedSuccess(level.isClientSide);
 	}
 
 	@Override
 	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moved) {
-		if (!(level instanceof ServerLevel s)) return;
+		if (station || !(level instanceof ServerLevel s)) return;
 		boolean on = level.hasNeighborSignal(pos);
 		if (on == state.getValue(POWERED)) return;
 		level.setBlock(pos, state.setValue(POWERED, on), 2);

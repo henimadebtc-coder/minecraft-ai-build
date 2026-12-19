@@ -292,7 +292,10 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		pause(100);
 		run("compare", () -> compare("after everybody had left"));
 
-		// 7. the server stops with the town in ruins
+		// 7. a weather station over the battle zone
+		weather();
+
+		// 8. the server stops with the town in ruins
 		run("last attack", () -> {
 			zone.delaySeconds = 30;
 			attack();
@@ -304,6 +307,95 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		});
 	}
 
+	private WeatherZone wz;
+	private static final BlockPos STATION = pos(-2, G, -2);
+
+	private void weather() {
+		run("station", () -> {
+			zone.delaySeconds = 5;
+			set(STATION, "battlerestore:weather_station");
+			Weathers w = ZoneManager.get().weather();
+			Component error = w.create(null, level, Bounds.chunks(STATION, 5, Integer.MAX_VALUE, Compat.minY(level), Compat.maxY(level)), STATION);
+			check("a weather area is created", error == null, String.valueOf(error));
+			wz = w.byStation(level, STATION);
+			check("weather areas may not overlap", w.create(null, level, new Bounds(O, -64, O, O + 3, 100, O + 3), STATION.above()) != null, "");
+			command("weather clear");
+			wz.weather = WeatherZone.Weather.RAIN;
+			w.changed();
+		});
+		pause(30);
+		run("rain", () -> {
+			check("the station shows it is running", level.getBlockState(STATION).getValue(RestoreCoreBlock.MODE) == 1, "");
+			check("it rains in the area while the world is dry", level.isRainingAt(pos(20, G + 40, 20)), "");
+			check("but not outside", !level.isRainingAt(pos(150, G + 40, 150)), "");
+			check("a station put up inside a battle zone is not cleared", zone.damage() == 0, zone.damage() + " " + sample());
+			command("weather rain");
+			wz.weather = WeatherZone.Weather.CLEAR;
+			ZoneManager.get().weather().changed();
+		});
+		pause(30);
+		run("clear", () -> {
+			check("an always-clear area stays dry in the rain", !level.isRainingAt(pos(20, G + 40, 20)), "");
+			check("while it rains outside", level.isRainingAt(pos(150, G + 40, 150)), "");
+			command("weather clear");
+			wz.weather = WeatherZone.Weather.SNOW;
+			ZoneManager.get().weather().changed();
+		});
+		step("snow settles", 1200, () -> count(s -> s.is(Blocks.SNOW)) > 60);
+		pause(60);
+		run("snow is weather", () -> {
+			log("snow on " + count(s -> s.is(Blocks.SNOW)) + " columns");
+			check("the battle zone does not count snow as damage", zone.damage() == 0, zone.damage() + " " + sample());
+			wz.weather = WeatherZone.Weather.THUNDER;
+			ZoneManager.get().weather().changed();
+		});
+		step("lightning", 2400, () -> !level.getEntitiesOfClass(net.minecraft.world.entity.LightningBolt.class, area(wz.bounds)).isEmpty());
+		pause(80);
+		run("harmless lightning", () -> {
+			check("lightning sets nothing on fire", count(s -> s.getBlock() instanceof net.minecraft.world.level.block.BaseFireBlock) == 0, "");
+			wz.pickSeason(2);
+			wz.changeRate *= 30;
+			ZoneManager.get().weather().changed();
+		});
+		step("autumn", 600, () -> !wz.changing());
+		step("snow melts", 6000, () -> count(s -> s.is(Blocks.SNOW)) == 0);
+		step("leaves fall", 2400, () -> count(s -> Compat.isSeasonalCover(s) && !s.is(Blocks.SNOW)) > 0 || !Compat.LEAF_LITTER);
+		pause(60);
+		run("autumn result", () -> {
+			check("it is autumn", wz.season() == 2 && wz.phase >= 2 && wz.phase < 3, "" + wz.phase);
+			log("fallen leaves on " + count(s -> Compat.isSeasonalCover(s) && !s.is(Blocks.SNOW)) + " columns");
+			check("the battle zone does not count fallen leaves as damage", zone.damage() == 0, zone.damage() + " " + sample());
+			wz.autoSeasons = true;
+			wz.seasonMinutes = 5;
+			mark = (long) (wz.phase * 1e6);
+		});
+		pause(100);
+		run("seasons go round", () -> {
+			double d = wz.phase - mark / 1e6;
+			check("seasons move by themselves", d > 0.012 && d < 0.022, "" + d);
+			wz.weather = WeatherZone.Weather.FOG;
+			ZoneManager.get().weather().changed();
+		});
+		pause(10);
+	}
+
+	private AABB area(Bounds b) {
+		return new AABB(b.minX(), Compat.minY(level), b.minZ(), b.maxX() + 1, Compat.maxY(level), b.maxZ() + 1);
+	}
+
+	/** Columns of the weather area whose top (or the ground under trees) matches. */
+	private int count(java.util.function.Predicate<BlockState> what) {
+		int n = 0;
+		Bounds b = wz.bounds;
+		for (int x = b.minX(); x <= b.maxX(); x++)
+			for (int z = b.minZ(); z <= b.maxZ(); z++) {
+				int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+				int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+				if (what.test(level.getBlockState(new BlockPos(x, top, z))) || ground != top && what.test(level.getBlockState(new BlockPos(x, ground, z)))) n++;
+			}
+		return n;
+	}
+
 	private void second() {
 		run("load", () -> {
 			loadTruth();
@@ -311,6 +403,8 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			check("zone survived the restart", zone != null && zone.status == Zone.Status.READY, "");
 			check("so did its damage", zone.damage() > 400, "" + zone.damage());
 			check("and its settings", zone.delaySeconds == 30 && zone.speed == 600, "");
+			wz = ZoneManager.get().weather().zone(1);
+			check("the weather station survived the restart", wz != null && wz.weather == WeatherZone.Weather.FOG && wz.autoSeasons && wz.season() == 2, wz == null ? "none" : wz.weather + " " + wz.phase);
 			command("forceload add " + (O - 48) + " " + (O - 48) + " " + (O + 63) + " " + (O + 63));
 		});
 		step("rebuild", 3000, this::whole);
