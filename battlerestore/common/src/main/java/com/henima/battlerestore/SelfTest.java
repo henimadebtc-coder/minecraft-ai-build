@@ -477,6 +477,20 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		});
 		step("remember", 1200, () -> zone.status == Zone.Status.READY);
 		run("truth", this::recordTruth);
+		run("weather on a real server", () -> {
+			BlockPos station = pos(-2, G, -2);
+			set(station, "battlerestore:weather_station");
+			ZoneManager.get().weather().create(null, level, Bounds.chunks(station, 3, Integer.MAX_VALUE, Compat.minY(level), Compat.maxY(level)), station);
+			wz = ZoneManager.get().weather().byStation(level, station);
+			wz.weather = WeatherZone.Weather.RAIN;
+			ZoneManager.get().weather().changed();
+		});
+		pause(10);
+		run("rain on a real server", () -> {
+			check("the weather mixins work outside the development setup", level.isRainingAt(pos(4, G + 40, 4)) && !level.isRainingAt(pos(200, G + 40, 200)), "");
+			wz.weather = WeatherZone.Weather.CLEAR;
+			ZoneManager.get().weather().changed();
+		});
 		List<String> types = new ArrayList<>();
 		for (var t : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
 			String id = String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t));

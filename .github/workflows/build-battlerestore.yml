@@ -143,9 +143,13 @@ jobs:
           - Minecraft 1.20.1 Forge / NeoForge：\`$(basename $G)\`
 
           用法：放一个「战场复原核心」，右键它，选圈多大，开打。停火 5 分钟后自动复原。
+
+          0.2.0 新增「气象站」：给一片区域单独定天气（雨、雷暴、雪、浓雾、沙尘暴、强制晴天）和季节（秋天树叶变黄变红、飘落）。
           [完整说明](https://github.com/${GITHUB_REPOSITORY}/blob/battlerestore/battlerestore/README.md)（先看「一定要知道的几件事」）
 
           ![效果](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/battlerestore/battlerestore/docs/preview.jpg)
+
+          ![气象站](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/battlerestore/battlerestore/docs/weather.jpg)
 
           本次构建：${GITHUB_SHA::7}
           NOTES
@@ -154,5 +158,5 @@ jobs:
             gh release upload "$TAG" "$F" "$G" --clobber
             gh release edit "$TAG" --notes-file /tmp/notes.md
           else
-            gh release create "$TAG" "$F" "$G" --target "$GITHUB_SHA" --title "战场复原 Battle Restore $V（MC 26.3 Fabric + 1.20.1 Forge）" --notes-file /tmp/notes.md
+            gh release create "$TAG" "$F" "$G" --target "$GITHUB_SHA" --title "战场复原 Battle Restore $V（MC 26.3 Fabric + 1.20.1 Forge）" --latest --notes-file /tmp/notes.md
           fi
