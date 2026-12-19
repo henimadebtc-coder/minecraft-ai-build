@@ -36,7 +36,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class Weathers {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	/** Snow does not pile higher than this many layers. */
-	private static final int MAX_SNOW = 3;
+	private static final int MAX_SNOW = 2;
 
 	private final ZoneManager manager;
 	private final Path file;
@@ -148,7 +148,7 @@ final class Weathers {
 				if (at.isAir()) {
 					BlockState snow = Blocks.SNOW.defaultBlockState();
 					if (snow.canSurvive(level, pos) && level.getBrightness(LightLayer.BLOCK, pos) < 10) level.setBlock(pos, snow, 3);
-				} else if (at.is(Blocks.SNOW) && at.getValue(SnowLayerBlock.LAYERS) < MAX_SNOW && random.nextInt(4) == 0)
+				} else if (at.is(Blocks.SNOW) && at.getValue(SnowLayerBlock.LAYERS) < MAX_SNOW && random.nextInt(6) == 0)
 					level.setBlock(pos, at.setValue(SnowLayerBlock.LAYERS, at.getValue(SnowLayerBlock.LAYERS) + 1), 3);
 			} else if (at.is(Blocks.SNOW) && !z.isWinter() && Compat.isWarm(level, pos)) {
 				int layers = at.getValue(SnowLayerBlock.LAYERS);

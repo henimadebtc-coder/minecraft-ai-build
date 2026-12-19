@@ -580,7 +580,8 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			set(station, "battlerestore:weather_station");
 			ZoneManager.get().weather().create(null, level, Bounds.chunks(station, 5, Integer.MAX_VALUE, Compat.minY(level), Compat.maxY(level)), station);
 			wz = ZoneManager.get().weather().byStation(level, station);
-			command("tp @a " + at(fx - 22.5, G + 14, -32.5) + " -40 24");
+			wz.everyoneMayEdit = true;
+			command("tp @a " + at(fx - 19.5, G + 4, -30.5) + " -36 4");
 		});
 		pause(120);
 		act("shot 11_summer");
@@ -588,6 +589,10 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		step("autumn", 1200, () -> !wz.changing());
 		pause(140);
 		act("shot 12_autumn");
+		run("close", () -> command("tp @a " + at(fx - 3.5, G + 2, -16.5) + " -15 -12"));
+		pause(60);
+		act("shot 12b_autumn_close");
+		run("back", () -> command("tp @a " + at(fx - 19.5, G + 4, -30.5) + " -36 4"));
 		run("menu", () -> {
 			for (var p : level.players()) Compat.openMenu(p, new StationMenu(p, level, wz.station, wz));
 		});

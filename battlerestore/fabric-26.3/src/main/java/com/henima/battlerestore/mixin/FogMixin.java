@@ -5,22 +5,20 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.fog.FogData;
-import net.minecraft.client.renderer.fog.FogRenderer;
+import net.minecraft.client.renderer.fog.environment.AtmosphericFogEnvironment;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.material.FogType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Thick fog and sandstorms inside their zones. */
-@Mixin(FogRenderer.class)
-public abstract class FogRendererMixin {
+/** Thick fog and sandstorms inside their zones (only in the open air: water and lava keep their own fog). */
+@Mixin(AtmosphericFogEnvironment.class)
+public abstract class FogMixin {
 	@Inject(method = "setupFog", at = @At("RETURN"))
-	private void battlerestore$fog(Camera camera, int renderDistance, DeltaTracker delta, float darkness, ClientLevel level, CallbackInfoReturnable<FogData> cir) {
+	private void battlerestore$fog(FogData d, Camera camera, ClientLevel level, float renderDistance, DeltaTracker delta, CallbackInfo ci) {
 		float a = WeatherView.fog(delta.getGameTimeDeltaPartialTick(false));
-		if (a <= 0.001f || camera.getFluidInCamera() != FogType.ATMOSPHERIC) return;
-		FogData d = cir.getReturnValue();
+		if (a <= 0.001f) return;
 		float end = WeatherView.fogEnd();
 		d.environmentalStart = Mth.lerp(a, d.environmentalStart, 0);
 		d.environmentalEnd = Mth.lerp(a, d.environmentalEnd, end);

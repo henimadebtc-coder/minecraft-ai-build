@@ -4,6 +4,6 @@
 	"package": "com.henima.battlerestore.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": ["LevelMixin"],
-	"client": ["ClientLevelMixin", "BlockColorsMixin", "FogRendererMixin"],
+	"client": ["ClientLevelMixin", "BlockColorsMixin", "FogMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

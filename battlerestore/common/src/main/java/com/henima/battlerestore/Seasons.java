@@ -13,9 +13,11 @@ final class Seasons {
 	static final int NOT_LEAVES = -1, DECIDUOUS = 0, BIRCH = 1, EVERGREEN = 2, TROPICAL = 3, VINE = 4;
 	private static final Map<Block, Integer> KINDS = new ConcurrentHashMap<>();
 
-	private static final int[] AUTUMN = {0xE3B22E, 0xDB7F1F, 0xC9531C, 0xAE321C, 0xC79A33, 0xE09A27};
-	private static final int[] AUTUMN_BIRCH = {0xE8C33A, 0xDDB22A, 0xF0D352, 0xD69A24};
-	private static final int[] AUTUMN_VINE = {0xB3261E, 0xC43A1E, 0x9E2222};
+	private static final int[] AUTUMN = {0xF2C22E, 0xF08F24, 0xE3612A, 0xCC3B26, 0xE6A830, 0xF0A12A};
+	private static final int[] AUTUMN_BIRCH = {0xF5D23C, 0xEDC52E, 0xFAE15A, 0xE8B32A};
+	private static final int[] AUTUMN_VINE = {0xD0302A, 0xDA4A26, 0xB82A2A};
+	/** Leaves pass through yellow on their way to orange and red, instead of through olive. */
+	private static final int TURNING = 0xD8C43C;
 	private static final int SPRING = 0x9CD24B, WINTER_BROWN = 0x6A4B2C;
 
 	private Seasons() {
@@ -78,7 +80,11 @@ final class Seasons {
 			double a = smooth((phase - h * 0.25) / 0.45), b = smooth((phase - 0.6) / 0.4);
 			return mix(mix(winter, spring, a), base, b);
 		}
-		if (phase < 3) return mix(base, autumn, smooth((phase - 2.05 - h * 0.5) / 0.35));
+		if (phase < 3) {
+			double a = smooth((phase - 2.0 - h * 0.3) / 0.25);
+			int mid = mix(TURNING, autumn, 0.3);
+			return a < 0.5 ? mix(base, mid, a * 2) : mix(mid, autumn, (a - 0.5) * 2);
+		}
 		return mix(autumn, winter, smooth((phase - 3.0 - h * 0.2) / 0.5));
 	}
 

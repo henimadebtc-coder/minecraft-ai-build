@@ -144,6 +144,7 @@ public class PlayThrough implements FabricClientGameTest {
 	/** A weather station over a little wood, east of the town. */
 	private void weather() {
 		int fx = 120;
+		c.getInput().pressKey(o -> o.keyHotbarSlots[4]);
 		look(fx - 22.5, g + 14, -32.5, -40, 24);
 		c.waitTicks(100);
 		run("weather clear");
@@ -157,9 +158,8 @@ public class PlayThrough implements FabricClientGameTest {
 			BlockPos at = new BlockPos(fx, g, -18);
 			ZoneManager.get().weather().create(null, level, Bounds.chunks(at, 5, Integer.MAX_VALUE, level.getMinY(), level.getMaxY()), at);
 		});
-		station(z -> {
-		});
-		look(fx - 22.5, g + 14, -32.5, -40, 24);
+		station(z -> z.everyoneMayEdit = true);
+		look(fx - 19.5, g + 4, -30.5, -36, 4);
 		c.waitTicks(80);
 		c.takeScreenshot("20_summer");
 
@@ -170,6 +170,9 @@ public class PlayThrough implements FabricClientGameTest {
 		world.getServer().waitFor(s -> !zone2().changing(), 1200);
 		c.waitTicks(140);
 		c.takeScreenshot("21_autumn");
+		look(fx - 3.5, g + 2, -16.5, -15, -12);
+		c.waitTicks(60);
+		c.takeScreenshot("21b_autumn_close");
 		look(fx + 2.5, g + 1, -8.5, 160, -10);
 		c.waitTicks(60);
 		c.takeScreenshot("22_autumn_under_trees");
@@ -179,7 +182,7 @@ public class PlayThrough implements FabricClientGameTest {
 			z.changeRate *= 20;
 			z.weather = WeatherZone.Weather.SNOW;
 		});
-		look(fx - 22.5, g + 14, -32.5, -40, 24);
+		look(fx - 19.5, g + 4, -30.5, -36, 4);
 		world.getServer().waitFor(s -> !zone2().changing(), 1200);
 		c.waitTicks(500);
 		c.takeScreenshot("23_winter_snow");
@@ -203,11 +206,9 @@ public class PlayThrough implements FabricClientGameTest {
 		station(z -> z.weather = WeatherZone.Weather.CLEAR);
 
 		// the station's menu, opened with the mouse
-		look(fx + 0.5, g, -15.5, 180, 50);
+		look(fx + 0.5, g, -15.5, 180, 30);
 		c.waitTicks(30);
-		use();
-		c.waitForScreen(ContainerScreen.class);
-		c.waitTicks(10);
+		openMenu(new BlockPos(fx, g, -18));
 		hover(21);
 		c.takeScreenshot("27_station_menu");
 		c.setScreen(() -> null);
