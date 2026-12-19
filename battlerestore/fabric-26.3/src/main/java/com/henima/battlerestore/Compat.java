@@ -150,8 +150,7 @@ final class Compat {
 	}
 
 	static void lightning(ServerLevel level, double x, double y, double z) {
-		LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
-		if (bolt == null) return;
+		if (!(BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("lightning_bolt")).create(level, EntitySpawnReason.EVENT) instanceof LightningBolt bolt)) return;
 		bolt.snapTo(x, y, z);
 		bolt.setVisualOnly(true);
 		level.addFreshEntity(bolt);
