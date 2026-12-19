@@ -1,11 +1,4 @@
-WeatherEffectRenderer .
-LevelRenderer renderSnowAndRain|tickRain|setBlocksDirty|setSectionDirty|setSectionRangeDirty
-FogRenderer setupFog|computeFogColor|getFogColor
-AtmosphericFogEnvironment .
-ClientLevel getRainLevel|getSkyColor|getClientLeafTintColor|getBlockTint|calculateBlockTint
-TintedParticleLeavesBlock .
-ModelBlockRenderer calculateShape|renderModelFaceAO|putQuadData|renderModelFaceFlat|tint|Color
-TerrainParticle <init>
-LightningBolt setVisualOnly|<init>
-Level isRainingAt|getRainLevel|getThunderLevel|isRaining
-Biome getPrecipitationAt|hasPrecipitation|warmEnoughToRain|coldEnoughToSnow|shouldSnow
+ClientLevel getPrecipitationAt|addParticle|isClientSide
+Level precipitationAt|isClientSide|addParticle
+BlockColors register|createDefault
+WeatherEffectRenderer tickRainParticles
