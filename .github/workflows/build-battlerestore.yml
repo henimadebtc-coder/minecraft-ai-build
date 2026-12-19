@@ -109,7 +109,10 @@ jobs:
         with: { java-version: "17\n21", distribution: temurin }
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew && ./gradlew build reobfSelftestJar > /tmp/build.log 2>&1 || { tail -60 /tmp/build.log; exit 1; }
-      - run: find build -name '*.jar' -size -3M | xargs ls -la
+      - run: |
+          find build -name '*.jar' -size -3M | xargs ls -la
+          for j in build/libs/*.jar; do echo "== $j"; unzip -l "$j" | grep -E "refmap|mixins|SelfTest.class"; unzip -p "$j" META-INF/MANIFEST.MF | grep -i mixin; done
+          unzip -p "$(ls build/libs/battlerestore-forge-1.20.1-*.jar | grep -v selftest | head -1)" battlerestore.refmap.json | head -c 2500
       - name: Weapons
         run: ./test-weapons.sh timeless-and-classics-zero superb-warfare
 

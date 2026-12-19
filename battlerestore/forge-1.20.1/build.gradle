@@ -68,7 +68,11 @@ if (project.hasProperty('selftest')) {
 
 // The same mod including the automated test, for a real (not development) Forge server
 def selftestJar = tasks.register('selftestJar', Jar) {
-	from sourceSets.main.output
+	// the released jar (with the mixin refmap) plus the test classes it leaves out
+	dependsOn tasks.named('jar')
+	from(zipTree(tasks.named('jar').flatMap { it.archiveFile }))
+	from(sourceSets.main.output) { include '**/SelfTest*.class' }
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 	archiveClassifier = 'selftest'
 	manifest.from(tasks.named('jar').get().manifest)
 }
