@@ -62,12 +62,14 @@ public class TestRun {
         Sampler smp = new Sampler() { public int height(int x, int z) { return natural(x, z); } public int seaLevel() { return 63; } };
         WorldPlan plan = new WorldPlan(SEED, smp);
         City c = plan.city(0, 0).orElseThrow(() -> new RuntimeException("no home city for this seed"));
-        int ext = c.R + City.BLEND + 140;
-        int x0 = c.cx - ext, z0 = c.cz - ext, x1 = c.cx + ext, z1 = c.cz + ext;
+        int ext = c.R + City.BLEND + 140, ccx = c.cx, ccz = c.cz;
+        int first = 2;
+        if (a.length > 2 && a[2].equals("at")) { ccx = Integer.parseInt(a[3]); ccz = Integer.parseInt(a[4]); ext = Integer.parseInt(a[5]); first = 6; }
+        int x0 = ccx - ext, z0 = ccz - ext, x1 = ccx + ext, z1 = ccz + ext;
         System.out.println("city " + c.cx + "," + c.cz + " R=" + c.R + " G=" + c.G + " type=" + c.type);
         for (int[] v : plan.nearby(c.cx, c.cz, false, 6)) System.out.println("village " + v[0] + "," + v[1] + " R=" + v[2]);
         List<int[]> areas = new ArrayList<>();
-        for (int k = 2; k + 3 < a.length; k += 4) areas.add(new int[]{Integer.parseInt(a[k]), Integer.parseInt(a[k + 1]), Integer.parseInt(a[k + 2]), Integer.parseInt(a[k + 3])});
+        for (int k = first; k + 3 < a.length; k += 4) areas.add(new int[]{Integer.parseInt(a[k]), Integer.parseInt(a[k + 1]), Integer.parseInt(a[k + 2]), Integer.parseInt(a[k + 3])});
         int W = x1 - x0 + 1, L = z1 - z0 + 1;
         short[] topId = new short[W * L], topY = new short[W * L];
         Map<Integer, DataOutputStream> vox = new HashMap<>();
