@@ -1,0 +1,111 @@
+package com.henima.amancity.core;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Decides where cities and villages are, from the world seed and the natural terrain, and draws
+ *  whatever falls into a given chunk. Thread-safe. */
+public final class WorldPlan {
+    public static final int CITY_CELL = 2400, CITY_MARGIN = 520, VILLAGE_CELL = 448, VILLAGE_MARGIN = 90;
+    public final long seed;
+    final Sampler sampler;
+    final ConcurrentHashMap<Long, Optional<City>> cities = new ConcurrentHashMap<>();
+    final ConcurrentHashMap<Long, Optional<Village>> villages = new ConcurrentHashMap<>();
+
+    public WorldPlan(long seed, Sampler sampler) { this.seed = seed; this.sampler = sampler; }
+    static long key(int a, int b) { return ((long) a << 32) ^ (b & 0xffffffffL); }
+
+    public Optional<City> city(int ci, int cj) {
+        return cities.computeIfAbsent(key(ci, cj), k -> Optional.ofNullable(makeCity(ci, cj)));
+    }
+    private City makeCity(int ci, int cj) {
+        Rand r = new Rand(Rand.hash(seed, 1001, ci, cj));
+        boolean home = ci == 0 && cj == 0;
+        if (!home && !r.chance(0.6)) return null;
+        int cx = ci * CITY_CELL + r.range(CITY_MARGIN, CITY_CELL - CITY_MARGIN);
+        int cz = cj * CITY_CELL + r.range(CITY_MARGIN, CITY_CELL - CITY_MARGIN);
+        if (home) { cx = r.range(500, 900); cz = r.range(500, 900); }
+        int R = r.range(260, 420);
+        int[] h = new int[25];
+        int n = 0;
+        h[n++] = sampler.height(cx, cz);
+        for (int ring = 1; ring <= 3; ring++)
+            for (int i = 0; i < 8; i++) {
+                double a = i * Math.PI / 4 + ring * 0.3, rr = R * (ring == 1 ? 0.35 : ring == 2 ? 0.7 : 1.0);
+                h[n++] = sampler.height(cx + (int) (Math.cos(a) * rr), cz + (int) (Math.sin(a) * rr));
+            }
+        int sea = sampler.seaLevel(), wet = 0;
+        for (int v : h) if (v < sea) wet++;
+        int[] s = h.clone();
+        java.util.Arrays.sort(s);
+        if (wet > 4 || s[20] - s[4] > 34) return null;
+        int[] inner = java.util.Arrays.copyOfRange(h, 0, 17);
+        java.util.Arrays.sort(inner);
+        int G = Math.max(sea + 2, inner[8]);
+        return new City(cx, cz, R, G, Rand.hash(seed, 2002, ci, cj));
+    }
+
+    public Optional<Village> village(int vi, int vj) {
+        return villages.computeIfAbsent(key(vi, vj), k -> Optional.ofNullable(makeVillage(vi, vj)));
+    }
+    private Village makeVillage(int vi, int vj) {
+        Rand r = new Rand(Rand.hash(seed, 3003, vi, vj));
+        if (!r.chance(0.5)) return null;
+        int cx = vi * VILLAGE_CELL + r.range(VILLAGE_MARGIN, VILLAGE_CELL - VILLAGE_MARGIN);
+        int cz = vj * VILLAGE_CELL + r.range(VILLAGE_MARGIN, VILLAGE_CELL - VILLAGE_MARGIN);
+        int R = r.range(46, 70);
+        int ci = Math.floorDiv(cx, CITY_CELL), cj = Math.floorDiv(cz, CITY_CELL);
+        for (int a = ci - 1; a <= ci + 1; a++) for (int b = cj - 1; b <= cj + 1; b++) {
+            Optional<City> c = city(a, b);
+            if (c.isPresent() && Math.hypot(c.get().cx - cx, c.get().cz - cz) < c.get().R + City.BLEND + R + Village.BLEND + 60) return null;
+        }
+        int sea = sampler.seaLevel();
+        int[] h = new int[9];
+        int n = 0;
+        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) h[n++] = sampler.height(cx + i * R * 2 / 3, cz + j * R * 2 / 3);
+        int[] s = h.clone();
+        java.util.Arrays.sort(s);
+        if (s[0] < sea + 1 || s[8] - s[0] > 12) return null;
+        return new Village(cx, cz, R, s[4], Rand.hash(seed, 4004, vi, vj));
+    }
+
+    /** draw everything that touches this chunk column */
+    public void generate(Out o) {
+        int ci0 = Math.floorDiv(o.minX, CITY_CELL), cj0 = Math.floorDiv(o.minZ, CITY_CELL);
+        for (int a = ci0 - 1; a <= ci0 + 1; a++) for (int b = cj0 - 1; b <= cj0 + 1; b++) {
+            Optional<City> c = city(a, b);
+            if (c.isPresent() && c.get().covers(o.minX, o.minZ, o.maxX, o.maxZ)) c.get().generate(o);
+        }
+        int vi0 = Math.floorDiv(o.minX, VILLAGE_CELL), vj0 = Math.floorDiv(o.minZ, VILLAGE_CELL);
+        for (int a = vi0 - 1; a <= vi0 + 1; a++) for (int b = vj0 - 1; b <= vj0 + 1; b++) {
+            Optional<Village> v = village(a, b);
+            if (v.isPresent() && v.get().covers(o.minX, o.minZ, o.maxX, o.maxZ)) v.get().generate(o);
+        }
+    }
+
+    /** nearest cities/villages to (x, z), for the locate command: each entry {x, z, radius, isCity} */
+    public List<int[]> nearby(int x, int z, boolean cityWanted, int count) {
+        List<int[]> out = new ArrayList<>();
+        if (cityWanted) {
+            int ci = Math.floorDiv(x, CITY_CELL), cj = Math.floorDiv(z, CITY_CELL);
+            for (int a = ci - 3; a <= ci + 3; a++) for (int b = cj - 3; b <= cj + 3; b++)
+                city(a, b).ifPresent(c -> out.add(new int[]{c.cx, c.cz, c.R, 1, c.G}));
+        } else {
+            int vi = Math.floorDiv(x, VILLAGE_CELL), vj = Math.floorDiv(z, VILLAGE_CELL);
+            for (int a = vi - 4; a <= vi + 4; a++) for (int b = vj - 4; b <= vj + 4; b++)
+                village(a, b).ifPresent(v -> out.add(new int[]{v.cx, v.cz, v.R, 0, v.G}));
+        }
+        out.sort((p, q) -> Double.compare(Math.hypot(p[0] - x, p[1] - z), Math.hypot(q[0] - x, q[1] - z)));
+        return out.size() > count ? out.subList(0, count) : out;
+    }
+    public String cityType(int x, int z) {
+        for (int a = Math.floorDiv(x, CITY_CELL) - 1; a <= Math.floorDiv(x, CITY_CELL) + 1; a++)
+            for (int b = Math.floorDiv(z, CITY_CELL) - 1; b <= Math.floorDiv(z, CITY_CELL) + 1; b++) {
+                Optional<City> c = city(a, b);
+                if (c.isPresent() && c.get().cx == x && c.get().cz == z) return c.get().type;
+            }
+        return "";
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_right",
+  "textures": {
+    "bottom": "amanbuild:block/hinoki_door_bottom",
+    "top": "amanbuild:block/hinoki_door_top"
+  }
+}

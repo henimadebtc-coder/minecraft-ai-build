@@ -2,3 +2,6 @@ mod/build/
 mod/.gradle/
 *.class
 site/out/
+forge-1.20.1/*/build/
+forge-1.20.1/*/.gradle/
+forge-1.20.1/*/run/

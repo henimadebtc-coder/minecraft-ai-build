@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "amanbuild:fluted_black_concrete",
+    "amanbuild:black_concrete_slats",
+    "amanbuild:beige_stone_tile",
+    "amanbuild:ceiling_tile",
+    "amanbuild:ceiling_light_panel"
+  ]
+}

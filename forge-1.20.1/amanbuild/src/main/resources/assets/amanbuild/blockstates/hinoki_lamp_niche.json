@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "amanbuild:block/hinoki_lamp_niche"
+    },
+    "facing=east": {
+      "model": "amanbuild:block/hinoki_lamp_niche",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "amanbuild:block/hinoki_lamp_niche",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "amanbuild:block/hinoki_lamp_niche",
+      "y": 270
+    }
+  }
+}

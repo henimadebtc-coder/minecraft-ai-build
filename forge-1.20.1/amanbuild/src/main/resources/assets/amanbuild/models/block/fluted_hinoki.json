@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "amanbuild:block/fluted_hinoki",
+    "end": "amanbuild:block/hinoki"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "amanbuild:block/cove_light",
+    "up": "amanbuild:block/hinoki",
+    "north": "amanbuild:block/cove_glow",
+    "south": "amanbuild:block/hinoki",
+    "east": "amanbuild:block/hinoki",
+    "west": "amanbuild:block/hinoki",
+    "particle": "amanbuild:block/hinoki"
+  }
+}
