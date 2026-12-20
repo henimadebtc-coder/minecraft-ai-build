@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+issueTrackerURL="https://github.com/henimadebtc-coder/minecraft-ai-build"
+
+[[mods]]
+modId="megastructure"
+version="${version}"
+displayName="巨构 Megastructure"
+authors="henimadebtc-coder, Claude"
+description='''
+异星草原上，前文明留下的巨构：巨坝、弧壳、悬城、城域，以及无数自由组合的散落巨构。
+An alien grassland planet with a 2000-block sky, littered with procedurally composed megastructures.
+'''
+
+[[dependencies.megastructure]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.megastructure]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"

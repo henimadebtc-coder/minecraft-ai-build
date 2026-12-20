@@ -1,5 +1,5 @@
-# Builds the 巨构 (megastructure) mod jar on every push that touches megastructure/.
-# The jar is attached to the run and also pushed to the "dist-megastructure" branch.
+# Builds 巨构 (megastructure) for Minecraft 26.3 Fabric and 1.20.1 Forge/NeoForge, boots real servers on the
+# 巨构星球 world type, and publishes both jars as one GitHub Release.
 name: build-megastructure
 on:
   push:
@@ -10,17 +10,15 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  fabric:
     runs-on: ubuntu-24.04
     defaults:
       run:
-        working-directory: megastructure
+        working-directory: megastructure/fabric-26.3
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          java-version: '25'
-          distribution: 'microsoft'
+        with: { java-version: "25", distribution: microsoft }
       - name: Pick newest Fabric API build for this Minecraft version
         run: |
           MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
@@ -41,45 +39,79 @@ jobs:
           ( sleep 200; echo "megastructure near"; echo "megastructure selftest"; sleep 60; echo "execute in megastructure:planet run megastructure selftest"; sleep 60; echo "stop" ) \
             | timeout 420 ./gradlew runServer --args="--nogui" -Pfabric_api_version="$FABRIC_API" > /tmp/server.log 2>&1 || true
           grep -E "Done \(|巨构|@ |selftest|ERROR|Exception|Caused by|Failed|megastructure" /tmp/server.log | head -80 || true
+          grep -q "selftest colossus" /tmp/server.log
       - uses: actions/upload-artifact@v4
         with:
-          name: megastructure-jar
-          path: megastructure/build/libs/
-      - name: Publish jar to the dist-megastructure branch
-        working-directory: .
+          name: megastructure-fabric-26.3
+          path: megastructure/fabric-26.3/build/libs/
+
+  forge:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: megastructure/forge-1.20.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { java-version: "17\n21", distribution: temurin }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew ./test-server.sh
+      - name: Build (retries cover Maven Central 429s)
         run: |
-          mkdir -p /tmp/dist && cp megastructure/build/libs/*.jar /tmp/dist/ && rm -f /tmp/dist/*-sources.jar
-          git config user.name "github-actions" && git config user.email "actions@github.com"
-          git checkout --orphan dist-tmp && git rm -rq --cached . && git clean -fdq -e megastructure/build
-          cp /tmp/dist/*.jar . && git add *.jar && (cp /tmp/server.log . && git add -f server.log || true)
-          git commit -qm "Build ${GITHUB_SHA::7} (${GITHUB_REF_NAME})" && git push -fq origin HEAD:dist-megastructure
+          for i in 1 2 3; do
+            ./gradlew build $R > /tmp/build.log 2>&1 && { tail -3 /tmp/build.log; exit 0; }
+            grep -E "error:|\.java:[0-9]+" /tmp/build.log && { grep -A3 "error:" /tmp/build.log | head -80; exit 1; }
+            tail -40 /tmp/build.log; echo "retry $i"; R=--refresh-dependencies; sleep 45
+          done
+          exit 1
+      - name: Test on real NeoForge and Forge 1.20.1 servers
+        run: ./test-server.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: megastructure-forge-1.20.1
+          path: megastructure/forge-1.20.1/build/libs/
+
+  release:
+    needs: [fabric, forge]
+    if: github.ref_name == 'megastructure' || github.ref_name == 'main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "megastructure-*", path: dist, merge-multiple: true }
       - name: Publish a GitHub Release for this version
-        if: github.ref_name == 'main' || github.ref_name == 'megastructure'
-        working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          FIRST=$(git log -1 --pretty=%s "$GITHUB_SHA")
-          JAR=$(ls /tmp/dist/megastructure-*.jar | head -1)
-          V=$(basename "$JAR" .jar | sed 's/^megastructure-//')
+          rm -f dist/*-sources.jar; ls -la dist
+          V=$(grep '^version=' megastructure/fabric-26.3/gradle.properties | cut -d= -f2)
+          [ "$V" = "$(grep '^version=' megastructure/forge-1.20.1/gradle.properties | cut -d= -f2)" ]
+          F=dist/megastructure-fabric-26.3-$V.jar; G=dist/megastructure-forge-1.20.1-$V.jar
+          [ -f "$F" ] && [ -f "$G" ]
           TAG="megastructure-v$V"
-          gh release delete "megastructure-v" --cleanup-tag -y >/dev/null 2>&1 || true
+          FIRST=$(git log -1 --pretty=%s "$GITHUB_SHA")
           cat > /tmp/notes.md <<NOTES
-          **巨构 Megastructure $V** · Minecraft 26.3 · Fabric
+          **巨构 Megastructure $V**：异星草原上，前文明留下的巨构。
 
-          下载下面 Assets 里的 \`$(basename "$JAR")\`，放进 26.3 Fabric 的 \`mods\` 文件夹。需要同时安装 Fabric API。
+          在下面 Assets 里下载和你的游戏版本对应的那一个，放进 \`mods\` 文件夹（服务器和每个玩家都要装）：
 
+          - Minecraft 26.3 Fabric：\`$(basename $F)\`（需要 Fabric API）
+          - Minecraft 1.20.1 Forge / NeoForge：\`$(basename $G)\`
+
+          怎么玩：
           - 独立维度：游戏里输入 \`/megastructure enter\`，\`/megastructure home\` 返回
           - 主世界生成：新建世界 → 世界类型选「巨构星球」
           - \`/megastructure colossus\` 传送到最近一座主巨构（巨坝/弧壳/悬城/城域）正前方
           - \`/megastructure near\` 列出附近的主巨构和散落巨构，\`/megastructure goto\` 前往最近一座散落巨构
 
+          [完整说明](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/megastructure/README.md)
+
           本次构建：${GITHUB_SHA::7} — $FIRST
           NOTES
           sed -i 's/^          //' /tmp/notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$JAR" --clobber
+            gh release upload "$TAG" "$F" "$G" --clobber
             gh release edit "$TAG" --notes-file /tmp/notes.md
           else
-            gh release create "$TAG" "$JAR" --target "$GITHUB_SHA" --title "巨构 Megastructure $V（MC 26.3 Fabric）" --notes-file /tmp/notes.md
+            gh release create "$TAG" "$F" "$G" --target "$GITHUB_SHA" --title "巨构 Megastructure $V（MC 26.3 Fabric + 1.20.1 Forge/NeoForge）" --notes-file /tmp/notes.md
           fi

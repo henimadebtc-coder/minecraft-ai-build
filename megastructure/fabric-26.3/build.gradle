@@ -11,6 +11,11 @@ repositories {
 	// for more information about repositories.
 }
 
+base { archivesName = 'megastructure-fabric-26.3' }
+
+// The generator itself is plain Java shared with the 1.20.1 version
+sourceSets.main.java.srcDir '../common/src/main/java'
+
 loom {
 	splitEnvironmentSourceSets()
 
