@@ -52,6 +52,7 @@ public final class ZoneManager {
 	private final Map<Integer, Zone> zones = new TreeMap<>();
 	private final Map<UUID, Selection> selections = new HashMap<>();
 	private final Weathers weather;
+	private final Guards guards;
 	/** Which zone each player was in a second ago (0 = none), and when they were last told about one. */
 	private final Map<UUID, Integer> inside = new HashMap<>();
 	private final Map<UUID, Long> greeted = new HashMap<>();
@@ -63,6 +64,7 @@ public final class ZoneManager {
 		this.server = server;
 		this.dir = server.getWorldPath(LevelResource.ROOT).resolve("battlerestore");
 		this.weather = new Weathers(this, dir);
+		this.guards = new Guards(this, dir);
 	}
 
 	interface DiskWork {
@@ -84,6 +86,10 @@ public final class ZoneManager {
 		return weather;
 	}
 
+	Guards guards() {
+		return guards;
+	}
+
 	static ZoneManager get() {
 		return current;
 	}
@@ -94,6 +100,7 @@ public final class ZoneManager {
 		current = new ZoneManager(server);
 		current.load();
 		current.weather.load();
+		current.guards.load();
 	}
 
 	public static void serverStopping() {
@@ -106,6 +113,7 @@ public final class ZoneManager {
 		}
 		m.saveMeta();
 		m.weather.stop();
+		m.guards.stop();
 		m.disk.shutdown();
 		try {
 			if (!m.disk.awaitTermination(60, TimeUnit.SECONDS)) LOG.error("battlerestore files were still being written after 60 s");
@@ -151,6 +159,7 @@ public final class ZoneManager {
 		}
 		if (clock % 20 == 0) greet();
 		weather.tick(clock);
+		guards.tick(clock);
 		if (clock % 10 == 0) for (ServerPlayer p : server.getPlayerList().getPlayers()) Outline.draw(this, p, clock);
 		if (clock % 200 == 0 && save || clock % 6000 == 0 && !zones.isEmpty()) saveMeta();
 	}

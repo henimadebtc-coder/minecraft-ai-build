@@ -30,17 +30,19 @@ public class RestoreCoreBlock extends Block {
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 	private static final VoxelShape SHAPE = Shapes.or(Block.box(1, 0, 1, 15, 4, 15), Block.box(3, 4, 3, 13, 11, 13), Block.box(5, 11, 5, 11, 16, 11));
 	private static final VoxelShape STATION_SHAPE = Shapes.or(Block.box(2, 0, 2, 14, 3, 14), Block.box(7, 3, 7, 9, 12, 9), Block.box(5, 12, 5, 11, 16, 11));
-	/** false: 战场复原核心, true: 气象站. */
-	private final boolean station;
+	private static final VoxelShape GUARD_SHAPE = Shapes.or(Block.box(2, 0, 2, 14, 3, 14), Block.box(4, 3, 4, 12, 5, 12), Block.box(6, 5, 6, 10, 11, 10), Block.box(4, 11, 4, 12, 16, 12));
+	static final int CORE = 0, STATION = 1, GUARD = 2;
+	/** {@link #CORE}: 战场复原核心, {@link #STATION}: 气象站, {@link #GUARD}: 防刷怪装置. */
+	private final int kind;
 
 	static BlockBehaviour.Properties coreProperties() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 3600000f).sound(SoundType.NETHERITE_BLOCK)
 				.lightLevel(s -> 8).noOcclusion().pushReaction(PushReaction.IMMOVEABLE);
 	}
 
-	public RestoreCoreBlock(Properties properties, boolean station) {
+	public RestoreCoreBlock(Properties properties, int kind) {
 		super(properties);
-		this.station = station;
+		this.kind = kind;
 		registerDefaultState(stateDefinition.any().setValue(MODE, 0).setValue(POWERED, false));
 	}
 
@@ -51,7 +53,7 @@ public class RestoreCoreBlock extends Block {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return station ? STATION_SHAPE : SHAPE;
+		return kind == STATION ? STATION_SHAPE : kind == GUARD ? GUARD_SHAPE : SHAPE;
 	}
 
 	@Override
@@ -62,7 +64,8 @@ public class RestoreCoreBlock extends Block {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (player instanceof ServerPlayer p && level instanceof ServerLevel s) {
-			if (station) Actions.useStation(p, s, pos);
+			if (kind == STATION) Actions.useStation(p, s, pos);
+			else if (kind == GUARD) Actions.useGuard(p, s, pos);
 			else Actions.useCore(p, s, pos);
 		}
 		return InteractionResult.SUCCESS;
@@ -70,7 +73,7 @@ public class RestoreCoreBlock extends Block {
 
 	@Override
 	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, Orientation orientation, boolean moved) {
-		if (station || !(level instanceof ServerLevel s)) return;
+		if (kind != CORE || !(level instanceof ServerLevel s)) return;
 		boolean on = level.hasNeighborSignal(pos);
 		if (on == state.getValue(POWERED)) return;
 		level.setBlock(pos, state.setValue(POWERED, on), 2);

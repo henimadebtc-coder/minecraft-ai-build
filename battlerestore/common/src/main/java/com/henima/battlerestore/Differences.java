@@ -31,8 +31,8 @@ final class Differences {
 		// Snow and fallen leaves come and go with the weather stations' seasons.
 		if ((was.isAir() || Compat.isSeasonalCover(was)) && (is.isAir() || Compat.isSeasonalCover(is))) return false;
 		Block a = was.getBlock(), b = is.getBlock();
-		// Restore cores and weather stations put up after the area was remembered stay where they are.
-		if (b == Content.core() || b == Content.station()) return false;
+		// Restore cores, weather stations and spawn guards put up after the area was remembered stay where they are.
+		if (b == Content.core() || b == Content.station() || b == Content.guard()) return false;
 		if (a == b) {
 			if (a instanceof LiquidBlock) return was.getFluidState().isSource() != is.getFluidState().isSource();
 			for (Property<?> p : was.getProperties()) {

@@ -19,6 +19,8 @@ final class Outline {
 		String dimension = Compat.dimensionId(level);
 		for (WeatherZone w : manager.weather().zones())
 			if (w.dimension.equals(dimension) && (holding || w.showUntil > now)) box(p, w.bounds, ParticleTypes.END_ROD);
+		for (GuardZone g : manager.guards().zones())
+			if (g.dimension.equals(dimension) && (holding || g.showUntil > now)) box(p, g.bounds, ParticleTypes.HAPPY_VILLAGER);
 		for (Zone z : manager.zones())
 			if (z.dimension.equals(dimension) && (holding || z.showUntil > now)) box(p, z.bounds, ParticleTypes.SOUL_FIRE_FLAME);
 		if (!holding) return;

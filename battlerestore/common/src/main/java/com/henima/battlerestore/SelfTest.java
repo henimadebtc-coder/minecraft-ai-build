@@ -295,7 +295,10 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		// 7. a weather station over the battle zone
 		weather();
 
-		// 8. the server stops with the town in ruins
+		// 8. a spawn guard
+		guard();
+
+		// 9. the server stops with the town in ruins
 		run("last attack", () -> {
 			zone.delaySeconds = 30;
 			attack();
@@ -396,6 +399,106 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		return n;
 	}
 
+	// ------------------------------------------------------------------ spawn guards
+
+	private GuardZone gz;
+	private static final BlockPos GUARD = pos(-6, G, 10);
+
+	private void guard() {
+		run("guard", () -> {
+			set(GUARD, "battlerestore:spawn_guard");
+			Guards g = ZoneManager.get().guards();
+			Component error = g.create(null, level, Bounds.chunks(GUARD, 3, Integer.MAX_VALUE, Compat.minY(level), Compat.maxY(level)), GUARD);
+			check("a spawn guard area is created", error == null, String.valueOf(error));
+			gz = g.byDevice(level, GUARD);
+			check("guard areas may not overlap", g.create(null, level, new Bounds(O, -64, O, O + 3, 100, O + 3), GUARD.above()) != null, "");
+			for (int i = 0; i < 3; i++) command("summon minecraft:creeper " + at(-20 + i * 2, G, -14) + (i == 0 ? " {CustomName:'\"Bob\"'}" : ""));
+			for (int i = 0; i < 2; i++) command("summon minecraft:creeper " + at(44 + i * 2, G, 44));
+		});
+		pause(5);
+		run("guard settings", () -> {
+			Guards g = ZoneManager.get().guards();
+			BlockPos in = pos(-20, G, -14), out = pos(44, G, 44);
+			check("the guard shows it is running", level.getBlockState(GUARD).getValue(RestoreCoreBlock.MODE) == 1, "");
+			check("monsters may not spawn by themselves in the area", SpawnHooks.blockNatural(level, net.minecraft.world.entity.MobCategory.MONSTER, in.getX(), in.getZ()), "");
+			check("they still may outside", !SpawnHooks.blockNatural(level, net.minecraft.world.entity.MobCategory.MONSTER, out.getX(), out.getZ()), "");
+			check("animals may, unless asked", !SpawnHooks.blockNatural(level, net.minecraft.world.entity.MobCategory.CREATURE, in.getX(), in.getZ()), "");
+			check("spawners inside stand still", SpawnHooks.blockSpawner(level, in) && !SpawnHooks.blockSpawner(level, out), "");
+			int n = g.monstersInside(gz).size();
+			check("monsters inside are counted, named ones not", n == 2, "" + n);
+			check("clearing takes them away", g.clear(gz) == 2, "");
+			gz.animals = true;
+			gz.spawners = false;
+			g.changed();
+		});
+		pause(3);
+		run("guard switches", () -> {
+			BlockPos in = pos(-20, G, -14);
+			check("animals can be kept out too", SpawnHooks.blockNatural(level, net.minecraft.world.entity.MobCategory.CREATURE, in.getX(), in.getZ()), "");
+			check("spawners can be left working", !SpawnHooks.blockSpawner(level, in), "");
+			check("the named monster stays, and those outside", monsters(pos(-20, G, -14), 6) == 1 && monsters(pos(44, G, 44), 6) == 2, monsters(pos(-20, G, -14), 6) + " " + monsters(pos(44, G, 44), 6));
+			check("a guard put up inside a battle zone is not cleared", zone.damage() == 0, zone.damage() + " " + sample());
+			for (int i = 0; i < 2; i++) command("summon minecraft:creeper " + at(-14, G, -14 + i * 2));
+			gz.sweep = true;
+			ZoneManager.get().guards().changed();
+		});
+		step("monsters that walk in are taken away", 60, () -> ZoneManager.get().guards().monstersInside(gz).isEmpty());
+		run("spawn mixins", () -> {
+			check("the spawning mixins are in place", spawnMixins(), "");
+			gz.sweep = false;
+			ZoneManager.get().guards().changed();
+		});
+	}
+
+	/** Whether every spawning class carries this mod's handler. */
+	static boolean spawnMixins() {
+		for (String c : new String[] {"net.minecraft.world.level.NaturalSpawner", "net.minecraft.world.level.BaseSpawner", "net.minecraft.world.level.levelgen.PatrolSpawner",
+				"net.minecraft.world.level.levelgen.PhantomSpawner"}) {
+			boolean found = false;
+			try {
+				for (java.lang.reflect.Method m : Class.forName(c, true, SelfTest.class.getClassLoader()).getDeclaredMethods()) found |= m.getName().endsWith("battlerestore$guard");
+			} catch (ClassNotFoundException e) {
+				log(c + " not found");
+			}
+			if (!found) {
+				log("no spawn guard handler in " + c);
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private int monsters(BlockPos at, int r) {
+		return monstersAround(level, at, r);
+	}
+
+	/** Monsters within r blocks (sideways) of a point, up to four blocks above it. */
+	static int monstersAround(ServerLevel level, BlockPos at, int r) {
+		return level.getEntitiesOfClass(Entity.class, new AABB(at.getX() - r, at.getY() - 1, at.getZ() - r, at.getX() + r + 1, at.getY() + 4, at.getZ() + r + 1),
+				e -> e.isAlive() && e.getType().getCategory() == net.minecraft.world.entity.MobCategory.MONSTER).size();
+	}
+
+	/** A closed stone room on the ground: pitch dark inside, so monsters can always spawn there. */
+	static void darkRoom(ServerLevel level, BlockPos c, int r) {
+		BlockState stone = Blocks.STONE.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
+		for (int x = -r - 1; x <= r + 1; x++)
+			for (int z = -r - 1; z <= r + 1; z++) {
+				boolean wall = Math.abs(x) == r + 1 || Math.abs(z) == r + 1;
+				level.setBlock(c.offset(x, -1, z), stone, 2 | 16);
+				for (int y = 0; y < 3; y++) level.setBlock(c.offset(x, y, z), wall ? stone : air, 2 | 16);
+				level.setBlock(c.offset(x, 3, z), stone, 2 | 16);
+			}
+	}
+
+	/** Lets the game try to spawn monsters naturally at random spots of a room; answers how many came. */
+	static int naturalSpawns(ServerLevel level, BlockPos c, int r, int tries, RandomSource random) {
+		int before = monstersAround(level, c, r);
+		for (int i = 0; i < tries; i++)
+			net.minecraft.world.level.NaturalSpawner.spawnCategoryForPosition(net.minecraft.world.entity.MobCategory.MONSTER, level,
+					c.offset(random.nextInt(2 * r + 1) - r, 0, random.nextInt(2 * r + 1) - r));
+		return monstersAround(level, c, r) - before;
+	}
+
 	private void second() {
 		run("load", () -> {
 			loadTruth();
@@ -405,11 +508,16 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			check("and its settings", zone.delaySeconds == 30 && zone.speed == 600, "");
 			wz = ZoneManager.get().weather().zone(1);
 			check("the weather station survived the restart", wz != null && wz.weather == WeatherZone.Weather.FOG && wz.autoSeasons && wz.season() == 2, wz == null ? "none" : wz.weather + " " + wz.phase);
+			gz = ZoneManager.get().guards().zone(1);
+			check("the spawn guard survived the restart", gz != null && gz.monsters && gz.animals && !gz.spawners && !gz.sweep, gz == null ? "none" : gz.toJson().toString());
 			command("forceload add " + (O - 48) + " " + (O - 48) + " " + (O + 63) + " " + (O + 63));
 		});
 		step("rebuild", 3000, this::whole);
 		pause(60);
-		run("compare", () -> compare("after a restart"));
+		run("compare", () -> {
+			compare("after a restart");
+			check("the guard is in force again", SpawnHooks.blockNatural(level, net.minecraft.world.entity.MobCategory.MONSTER, GUARD.getX(), GUARD.getZ()), "");
+		});
 
 		// a big city: 33×33 chunks
 		BlockPos far = new BlockPos(5000, G, 5000);
@@ -488,6 +596,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		pause(10);
 		run("rain on a real server", () -> {
 			check("the weather mixins work outside the development setup", level.isRainingAt(pos(4, G + 40, 4)) && !level.isRainingAt(pos(200, G + 40, 200)), "");
+			check("so do the spawning mixins", spawnMixins(), "");
 			wz.weather = WeatherZone.Weather.CLEAR;
 			ZoneManager.get().weather().changed();
 		});
@@ -574,6 +683,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 		step("whole", 4000, this::whole);
 		act("shot 09_done");
 		weatherScenes();
+		guardScenes();
 		act("key e");
 		act("shot 10_inventory");
 		act("done");
@@ -640,6 +750,63 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			wz.weather = WeatherZone.Weather.CLEAR;
 			ZoneManager.get().weather().changed();
 		});
+	}
+
+	/** A spawn guard with a real player around: natural spawning, a spawner, and the menu for the screenshots. */
+	private void guardScenes() {
+		BlockPos p = pos(-100, G, -60), a = pos(-60, G, -60), b = pos(-140, G, -60), device = pos(-60, G, -70);
+		run("rooms", () -> {
+			command("tp @a " + at(-100.5, G + 1, -59.5) + " 90 10");
+			command("difficulty normal");
+			darkRoom(level, a, 7);
+			darkRoom(level, b, 7);
+			set(device, "battlerestore:spawn_guard");
+			Component error = ZoneManager.get().guards().create(null, level, Bounds.chunks(device, 3, Integer.MAX_VALUE, Compat.minY(level), Compat.maxY(level)), device);
+			check("a guard area next to the player is created", error == null, String.valueOf(error));
+			gz = ZoneManager.get().guards().byDevice(level, device);
+			gz.everyoneMayEdit = true;
+			check("the player stands outside it", !gz.contains(p.getX(), p.getZ()) && gz.contains(a.getX() - 8, a.getZ() - 8) && gz.contains(a.getX() + 8, a.getZ() + 8), "");
+		});
+		pause(100);
+		run("spawning", () -> {
+			int inside = naturalSpawns(level, a, 7, 80, random), outside = naturalSpawns(level, b, 7, 80, random);
+			log("natural spawning with a player 40 blocks away: " + inside + " inside the guard, " + outside + " outside");
+			check("no monster spawns by itself inside the guard", inside == 0 && monsters(a, 7) == 0, inside + " " + monsters(a, 7));
+			check("while next door they do", outside > 0, "" + outside);
+			gz.monsters = false;
+			ZoneManager.get().guards().changed();
+		});
+		pause(3);
+		run("guard off", () -> {
+			int n = naturalSpawns(level, a, 7, 80, random);
+			check("with the guard switched off they spawn inside as well", n > 0, "" + n);
+			gz.monsters = true;
+			ZoneManager.get().guards().changed();
+			ZoneManager.get().guards().clear(gz);
+			command("setblock " + at(-60, G, -60) + " minecraft:spawner{SpawnData:{entity:{id:\"minecraft:zombie\"}},RequiredPlayerRange:64s,Delay:10s}");
+		});
+		pause(200);
+		run("spawner", () -> {
+			check("a spawner inside stands still", monsters(a, 7) == 0, "" + monsters(a, 7));
+			gz.spawners = false;
+			ZoneManager.get().guards().changed();
+		});
+		step("the spawner works again when allowed", 800, () -> monsters(a, 7) > 0);
+		run("tidy", () -> {
+			set(a, "air");
+			gz.spawners = true;
+			ZoneManager.get().guards().changed();
+			ZoneManager.get().guards().clear(gz);
+			command("tp @a " + at(-57.5, G + 1, -76.5) + " 21 20");
+		});
+		pause(60);
+		act("shot 18_guard");
+		run("menu", () -> {
+			for (var pl : level.players()) Compat.openMenu(pl, new GuardMenu(pl, level, device, gz));
+		});
+		act("slot 10");
+		act("shot 19_guard_menu");
+		act("key Escape");
 	}
 
 	private void season(int season, WeatherZone.Weather weather) {

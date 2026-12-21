@@ -30,9 +30,11 @@ final class Content {
 	private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
 	private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
-	private static final RegistryObject<Block> CORE = BLOCKS.register("restore_core", () -> new RestoreCoreBlock(RestoreCoreBlock.coreProperties(), false));
-	private static final RegistryObject<Block> STATION = BLOCKS.register("weather_station", () -> new RestoreCoreBlock(RestoreCoreBlock.coreProperties(), true));
+	private static final RegistryObject<Block> CORE = BLOCKS.register("restore_core", () -> new RestoreCoreBlock(RestoreCoreBlock.coreProperties(), RestoreCoreBlock.CORE));
+	private static final RegistryObject<Block> STATION = BLOCKS.register("weather_station", () -> new RestoreCoreBlock(RestoreCoreBlock.coreProperties(), RestoreCoreBlock.STATION));
 	private static final RegistryObject<Item> STATION_ITEM = ITEMS.register("weather_station", () -> new BlockItem(STATION.get(), new Item.Properties()));
+	private static final RegistryObject<Block> GUARD = BLOCKS.register("spawn_guard", () -> new RestoreCoreBlock(RestoreCoreBlock.coreProperties(), RestoreCoreBlock.GUARD));
+	private static final RegistryObject<Item> GUARD_ITEM = ITEMS.register("spawn_guard", () -> new BlockItem(GUARD.get(), new Item.Properties()));
 	private static final RegistryObject<Item> CORE_ITEM = ITEMS.register("restore_core", () -> new BlockItem(CORE.get(), new Item.Properties()));
 	private static final RegistryObject<Item> MARKER = ITEMS.register("zone_marker", () -> new MarkerItem(new Item.Properties().stacksTo(1)));
 
@@ -48,6 +50,10 @@ final class Content {
 
 	static Block station() {
 		return STATION.get();
+	}
+
+	static Block guard() {
+		return GUARD.get();
 	}
 
 	/** Carries the weather zones to the clients. */
@@ -79,6 +85,7 @@ final class Content {
 				.displayItems((params, output) -> {
 					output.accept(CORE_ITEM.get());
 					output.accept(STATION_ITEM.get());
+					output.accept(GUARD_ITEM.get());
 					output.accept(MARKER.get());
 				})
 				.build());

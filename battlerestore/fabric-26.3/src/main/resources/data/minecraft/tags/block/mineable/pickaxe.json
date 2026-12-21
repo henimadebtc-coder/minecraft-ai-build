@@ -1,6 +1,7 @@
 {
 	"values": [
 		"battlerestore:restore_core",
-		"battlerestore:weather_station"
+		"battlerestore:weather_station",
+		"battlerestore:spawn_guard"
 	]
 }

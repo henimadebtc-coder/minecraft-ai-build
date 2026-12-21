@@ -30,4 +30,5 @@ done
 sleep 1
 grep -E "battlerestore|ERROR|Exception" /tmp/client.log | grep -v "Assets URL" | head -20
 pkill -f forgeclientuserdev; pkill -f forgeserveruserdev; sleep 3
-ls screenshots | grep -q 17_sandstorm
+grep "\[selftest\] FAIL" /tmp/server.log && exit 1
+ls screenshots | grep -q 19_guard_menu

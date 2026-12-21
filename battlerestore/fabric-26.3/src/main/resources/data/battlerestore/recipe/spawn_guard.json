@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"GSG",
+		"IRI",
+		"III"
+	],
+	"key": {
+		"G": "minecraft:glass",
+		"S": "minecraft:soul_lantern",
+		"I": "minecraft:iron_ingot",
+		"R": "minecraft:redstone"
+	},
+	"result": {
+		"id": "battlerestore:spawn_guard"
+	}
+}

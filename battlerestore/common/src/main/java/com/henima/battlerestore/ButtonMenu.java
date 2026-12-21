@@ -2,9 +2,13 @@ package com.henima.battlerestore;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 
 /** A menu shown as a three-row chest whose items are buttons. It lives entirely on the server. */
@@ -64,6 +68,35 @@ abstract class ButtonMenu {
 
 	Component confirm(int slot) {
 		return isArmed(slot) ? Component.translatable("battlerestore.menu.confirm").withStyle(s -> s.withItalic(false).withColor(ChatFormatting.RED).withBold(true)) : hint("battlerestore.menu.click_twice");
+	}
+
+	/**
+	 * The first page of a weather station or spawn guard: whole chunks around the block, or the marked rectangle; always
+	 * from the bottom of the world to the top.
+	 * @param keys battlerestore.station or battlerestore.guard: their .choose, .choose.1 and .click_create texts
+	 * @param create makes the area and answers an error, or null
+	 */
+	static void areaChoices(Button[] b, ServerPlayer player, ServerLevel level, BlockPos at, Item icon, String keys, Function<Bounds, Component> create) {
+		ZoneManager m = ZoneManager.get();
+		b[4] = new Button(icon, false, title(keys + ".choose"), lines(keys + ".choose.1", "battlerestore.menu.choose.2"), null);
+		for (int i = 0; i < CoreMenu.PRESETS.length; i++) {
+			int n = CoreMenu.PRESETS[i];
+			Bounds box = Bounds.chunks(at, n, Integer.MAX_VALUE, Compat.minY(level), Compat.maxY(level));
+			b[10 + i] = new Button(Compat.item(n <= 5 ? "lime_concrete" : n <= 9 ? "yellow_concrete" : "orange_concrete"), false, title("battlerestore.menu.preset", n, n),
+					List.of(line("battlerestore.station.preset.1", box.sizeX(), box.sizeZ()), hint(keys + ".click_create")), r -> make(player, create, box));
+		}
+		Selection s = m.selection(player);
+		boolean usable = s.complete() && s.dimension.equals(Compat.dimensionId(level));
+		Bounds sel = usable ? Bounds.of(s.a, s.b, Integer.MAX_VALUE, Compat.minY(level), Compat.maxY(level)) : null;
+		b[22] = usable
+				? new Button(Compat.item("spyglass"), true, title("battlerestore.menu.selection"), List.of(line("battlerestore.station.preset.1", sel.sizeX(), sel.sizeZ()), hint(keys + ".click_create")), r -> make(player, create, sel))
+				: new Button(Compat.item("spyglass"), false, title("battlerestore.menu.selection"), lines("battlerestore.menu.selection.none.1", "battlerestore.menu.selection.none.2"), null);
+	}
+
+	private static void make(ServerPlayer player, Function<Bounds, Component> create, Bounds box) {
+		Component error = create.apply(box);
+		if (error != null) Compat.overlay(player, error.copy().withStyle(ChatFormatting.RED));
+		else ZoneManager.get().clearSelection(player);
 	}
 
 	static int cycle(int[] values, int now, int step) {

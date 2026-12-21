@@ -3,7 +3,7 @@
 	"minVersion": "0.8",
 	"package": "com.henima.battlerestore.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": ["LevelMixin"],
+	"mixins": ["LevelMixin", "NaturalSpawnerMixin", "BaseSpawnerMixin", "PatrolSpawnerMixin", "PhantomSpawnerMixin"],
 	"client": ["ClientLevelMixin", "BlockColorsMixin", "FogMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

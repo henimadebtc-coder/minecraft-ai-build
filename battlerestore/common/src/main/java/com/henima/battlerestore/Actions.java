@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** What the two items of this mod do when used. The loader-specific block and item classes only forward here. */
+/** What the blocks and the item of this mod do when used. The loader-specific block and item classes only forward here. */
 final class Actions {
 	private Actions() {
 	}
@@ -17,6 +17,10 @@ final class Actions {
 
 	static void useStation(ServerPlayer p, ServerLevel level, BlockPos pos) {
 		if (ZoneManager.get() != null) Compat.openMenu(p, new StationMenu(p, level, pos.immutable(), null));
+	}
+
+	static void useGuard(ServerPlayer p, ServerLevel level, BlockPos pos) {
+		if (ZoneManager.get() != null) Compat.openMenu(p, new GuardMenu(p, level, pos.immutable(), null));
 	}
 
 	/** A redstone pulse on a core means "the round is over, rebuild now". */

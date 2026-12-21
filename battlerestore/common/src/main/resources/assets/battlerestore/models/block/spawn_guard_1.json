@@ -1,0 +1,6 @@
+{
+	"parent": "battlerestore:block/spawn_guard",
+	"textures": {
+		"lens": "battlerestore:block/restore_core_lens_2"
+	}
+}

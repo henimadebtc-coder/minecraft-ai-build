@@ -136,6 +136,30 @@ def block_assets():
             "textures": {"side": f"battlerestore:block/restore_core_side_{i}", "lens": f"battlerestore:block/restore_core_lens_{i}"}})
     save_json(COMMON, A + "blockstates/restore_core.json", {"variants": {f"mode={i}": {"model": f"battlerestore:block/restore_core_{i}"} for i in range(3)}})
     station_assets(faces)
+    guard_assets(faces)
+
+
+def guard_assets(faces):
+    """防刷怪装置: a base, a short column and a caged lamp on top (amber: no area yet, green: keeping mobs out)."""
+    els = [
+        {"from": [2, 0, 2], "to": [14, 3, 14], "faces": faces(("#base", "#base"), [2, 11, 14, 14], [2, 2, 14, 14], True)},
+        {"from": [4, 3, 4], "to": [12, 5, 12], "faces": faces(("#base", "#top"), [4, 1, 12, 3], [4, 4, 12, 12])},
+        {"from": [6, 5, 6], "to": [10, 11, 10], "faces": faces(("#pole", "#pole"), [6, 0, 10, 6], [6, 6, 10, 10])},
+        {"from": [5, 11, 5], "to": [11, 15, 11], "shade": False, "light_emission": 13, "faces": faces(("#lens", "#lens"), [5, 0, 11, 4], [5, 5, 11, 11])},
+        {"from": [4, 15, 4], "to": [12, 16, 12], "faces": faces(("#base", "#top"), [4, 1, 12, 2], [4, 4, 12, 12])},
+    ]
+    for x, z in ((4, 4), (11, 4), (4, 11), (11, 11)):
+        els.append({"from": [x, 11, z], "to": [x + 1, 15, z + 1], "faces": faces(("#pole", "#pole"), [7, 0, 8, 4], [7, 7, 8, 8])})
+    save_json(COMMON, A + "models/block/spawn_guard.json", {
+        "parent": "block/block",
+        "textures": {"particle": "battlerestore:block/restore_core_base", "base": "battlerestore:block/restore_core_base",
+                     "top": "battlerestore:block/restore_core_top", "pole": "battlerestore:block/weather_station_pole"},
+        "elements": els})
+    for i, lens in ((0, 0), (1, 2)):
+        save_json(COMMON, A + f"models/block/spawn_guard_{i}.json", {"parent": "battlerestore:block/spawn_guard", "textures": {"lens": f"battlerestore:block/restore_core_lens_{lens}"}})
+    save_json(COMMON, A + "blockstates/spawn_guard.json", {"variants": {f"mode={i}": {"model": f"battlerestore:block/spawn_guard_{min(i, 1)}"} for i in range(3)}})
+    save_json(COMMON, A + "models/item/spawn_guard.json", {"parent": "battlerestore:block/spawn_guard_1"})
+    save_json(COMMON, A + "items/spawn_guard.json", {"model": {"type": "minecraft:model", "model": "battlerestore:item/spawn_guard"}})
 
 
 def station_assets(faces):
@@ -224,18 +248,19 @@ def item_assets():
 
 # ---------------------------------------------------------------- data
 def data_assets():
-    for block in ("restore_core", "weather_station"):
+    for block in ("restore_core", "weather_station", "spawn_guard"):
         loot = {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "battlerestore:" + block}],
                                                       "conditions": [{"condition": "minecraft:survives_explosion"}]}]}
         save_json(FABRIC, f"data/battlerestore/loot_table/blocks/{block}.json", loot)
         save_json(FORGE, f"data/battlerestore/loot_tables/blocks/{block}.json", loot)
-    tag = {"values": ["battlerestore:restore_core", "battlerestore:weather_station"]}
+    tag = {"values": ["battlerestore:restore_core", "battlerestore:weather_station", "battlerestore:spawn_guard"]}
     save_json(FABRIC, "data/minecraft/tags/block/mineable/pickaxe.json", tag)
     save_json(FORGE, "data/minecraft/tags/blocks/mineable/pickaxe.json", tag)
     core = (["ORO", "ICI", "OOO"], {"O": "obsidian", "R": "redstone_block", "I": "iron_ingot", "C": "clock"})
     marker = (["R", "I", "S"], {"R": "redstone", "I": "iron_ingot", "S": "stick"})
     station = (["GLG", "IRI", "III"], {"G": "glass", "L": "lightning_rod", "I": "iron_ingot", "R": "redstone"})
-    for name, (pattern, key) in {"restore_core": core, "zone_marker": marker, "weather_station": station}.items():
+    guard = (["GSG", "IRI", "III"], {"G": "glass", "S": "soul_lantern", "I": "iron_ingot", "R": "redstone"})
+    for name, (pattern, key) in {"restore_core": core, "zone_marker": marker, "weather_station": station, "spawn_guard": guard}.items():
         save_json(FABRIC, f"data/battlerestore/recipe/{name}.json", {
             "type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern,
             "key": {k: "minecraft:" + v for k, v in key.items()}, "result": {"id": "battlerestore:" + name}})
@@ -304,6 +329,45 @@ LANG = {
     "battlerestore.cmd.seasons_auto_on": ("「%s」季节自动轮换：开", "\"%s\": seasons change by themselves"),
     "battlerestore.cmd.seasons_auto_off": ("「%s」季节自动轮换：关", "\"%s\": seasons stay"),
     "battlerestore.cmd.renamed_station": ("气象站 %s 改名为「%s」", "Weather station %s is now called \"%s\""),
+    "block.battlerestore.spawn_guard": ("防刷怪装置", "Spawn Guard"),
+    "battlerestore.guard.title": ("防刷怪装置", "Spawn Guard"),
+    "battlerestore.guard.choose": ("圈一块不刷怪的区域", "Choose an area"),
+    "battlerestore.guard.choose.1": ("第一排：以这个装置为中心，圈几乘几个区块", "First row: whole chunks around this device"),
+    "battlerestore.guard.click_create": ("点击：这里不再自己刷怪", "Click: nothing spawns here by itself any more"),
+    "battlerestore.guard.inside": ("区域里现在有 %s 只敌对怪物", "%s hostile mobs inside now"),
+    "battlerestore.guard.rename": ("改名：/br guard rename %s 新名字", "Rename: /br guard rename %s <name>"),
+    "battlerestore.guard.monsters": ("挡住敌对怪物", "Keep hostile mobs out"),
+    "battlerestore.guard.monsters.1": ("僵尸、骷髅、苦力怕、幻翼、巡逻队，其它 mod 的也算", "Zombies, skeletons, creepers, phantoms, patrols, other mods' too"),
+    "battlerestore.guard.monsters.2": ("刷怪蛋和指令照样能放怪", "Spawn eggs and /summon still work"),
+    "battlerestore.guard.animals": ("也挡住动物", "Keep animals out too"),
+    "battlerestore.guard.animals.1": ("猪牛羊、蝙蝠、鱼和鱿鱼不再自己出现", "No new farm animals, bats, fish or squid"),
+    "battlerestore.guard.animals.2": ("已经在里面的动物不受影响", "Animals already here stay"),
+    "battlerestore.guard.spawners": ("停用区域里的刷怪笼", "Stop spawners inside"),
+    "battlerestore.guard.spawners.1": ("开着时，刷怪笼不再出怪", "On: spawners make nothing"),
+    "battlerestore.guard.spawners.2": ("关掉它，刷怪笼就照常工作", "Off: spawners work as usual"),
+    "battlerestore.guard.sweep": ("赶走闯进来的怪", "Remove mobs that walk in"),
+    "battlerestore.guard.sweep.1": ("每秒把区域里的敌对怪物清掉", "Every second, hostile mobs inside vanish"),
+    "battlerestore.guard.sweep.2": ("刷怪蛋放的也会被清，起了名字的不会", "Spawn-egg ones too; named ones stay"),
+    "battlerestore.guard.clear": ("立即清除区域里的怪物", "Clear hostile mobs now"),
+    "battlerestore.guard.clear.1": ("直接消失，不掉东西", "They vanish without drops"),
+    "battlerestore.guard.named": ("用命名牌起了名字的怪会留下", "Mobs with a name tag stay"),
+    "battlerestore.guard.click_clear": ("点击清除", "Click to clear"),
+    "battlerestore.guard.cleared": ("清除了 %s 只怪物", "Removed %s mobs"),
+    "battlerestore.guard.show.1": ("用绿色粒子标出边界 30 秒", "Green sparkles along the border for 30 s"),
+    "battlerestore.guard.delete": ("拆掉防刷怪区", "Remove the guarded area"),
+    "battlerestore.guard.delete.1": ("这里恢复正常刷怪", "Mobs spawn here again"),
+    "battlerestore.guard.kind.monsters": ("敌对怪物", "hostile mobs"),
+    "battlerestore.guard.kind.animals": ("动物", "animals"),
+    "battlerestore.guard.kind.spawners": ("刷怪笼", "spawners"),
+    "battlerestore.guard.and": ("、", ", "),
+    "battlerestore.guard.blocks": ("挡住：%s", "Keeps out: %s"),
+    "battlerestore.guard.blocks_nothing": ("什么都没挡（开关全关了）", "Keeps nothing out (all switches off)"),
+    "battlerestore.error.overlap_guard": ("和防刷怪区「%s」重叠了", "Overlaps the guarded area \"%s\""),
+    "battlerestore.cmd.no_guard": ("没有这个编号的防刷怪装置，用 /br guard 查看", "No such spawn guard; see /br guard"),
+    "battlerestore.cmd.no_guards": ("还没有防刷怪装置。放一个，右键它", "No spawn guards yet. Place one and right-click it"),
+    "battlerestore.cmd.guard_line": ("%s×%s 格，%s", "%s×%s blocks, %s"),
+    "battlerestore.cmd.guard_cleared": ("「%s」清除了 %s 只怪物", "\"%s\": removed %s mobs"),
+    "battlerestore.cmd.renamed_guard": ("防刷怪装置 %s 改名为「%s」", "Spawn guard %s is now called \"%s\""),
     "battlerestore.prefix": ("[战场复原] ", "[Battle Restore] "),
     "battlerestore.marker.first": ("第一个角：%s, %s, %s —— 再点对角", "First corner: %s, %s, %s — now the opposite one"),
     "battlerestore.marker.second": ("选区 %s×%s 格 —— 现在右键复原核心，选「用标定仪的选区」", "Selected %s×%s blocks — now right-click a Restore Core"),
@@ -397,8 +461,11 @@ def check_lang():
     for f in glob.glob(ROOT + "/**/*.java", recursive=True):
         used |= set(re.findall(r'"((?:battlerestore|item\.battlerestore|itemGroup\.battlerestore)\.[a-z_.0-9A-Z]+)"', open(f, encoding="utf-8").read()))
     used = {k for k in used if not k.endswith(".tip") and k != "battlerestore.selftest"}
-    missing = {k for k in used - set(LANG) if not k.endswith(".")}
-    unused = {k for k in LANG if k not in used and ".tip" not in k and not k.startswith(("block.", "item.", "battlerestore.weather.", "battlerestore.season."))}
+    # keys built in the code: a prefix plus ".choose", or a switch's key plus ".1" and ".2"
+    prefixes = tuple(u + "." for u in used if u not in LANG and any(k.startswith(u + ".") for k in LANG))
+    missing = {k for k in used - set(LANG) if not k.endswith(".") and not any(p == k + "." for p in prefixes)}
+    built = {k for k in LANG if k.startswith(prefixes) or k[-2:] in (".1", ".2") and k[:-2] in used}
+    unused = {k for k in LANG if k not in used and k not in built and ".tip" not in k and not k.startswith(("block.", "item.", "battlerestore.weather.", "battlerestore.season."))}
     assert not missing, missing
     assert not unused, unused
     for k, (a, b) in LANG.items():

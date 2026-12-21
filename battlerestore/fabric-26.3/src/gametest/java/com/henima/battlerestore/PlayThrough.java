@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 
 /** Plays the mod the way a person would, with mouse and keyboard, and takes screenshots on the way. */
 public class PlayThrough implements FabricClientGameTest {
@@ -139,6 +140,7 @@ public class PlayThrough implements FabricClientGameTest {
 		c.takeScreenshot("17_inventory");
 		c.setScreen(() -> null);
 		weather();
+		guard();
 	}
 
 	/** A weather station over a little wood, east of the town. */
@@ -212,6 +214,81 @@ public class PlayThrough implements FabricClientGameTest {
 		hover(21);
 		c.takeScreenshot("27_station_menu");
 		c.setScreen(() -> null);
+	}
+
+	/** A spawn guard with the player 40 blocks away: natural spawning and a spawner, then its menu. */
+	private void guard() {
+		int px = -160, pz = 60;
+		BlockPos a = new BlockPos(px + 40, g, pz), b = new BlockPos(px - 40, g, pz), device = new BlockPos(px + 40, g, pz - 10);
+		look(px + 0.5, g + 1, pz + 0.5, -90, 10);
+		c.waitTicks(80);
+		run("difficulty normal");
+		world.getServer().runOnServer(s -> {
+			SelfTest.darkRoom(s.overworld(), a, 7);
+			SelfTest.darkRoom(s.overworld(), b, 7);
+		});
+		run("setblock %d %d %d battlerestore:spawn_guard".formatted(device.getX(), device.getY(), device.getZ()));
+		world.getServer().runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			ZoneManager.get().guards().create(null, level, Bounds.chunks(device, 3, Integer.MAX_VALUE, level.getMinY(), level.getMaxY()), device);
+			guardZone().everyoneMayEdit = true;
+			expect(!guardZone().contains(px, pz) && guardZone().contains(a.getX() - 8, a.getZ() - 8) && guardZone().contains(a.getX() + 8, a.getZ() + 8), "the rooms are not where they should be");
+		});
+		c.waitTicks(100);
+		int[] n = world.getServer().computeOnServer(s -> {
+			ServerLevel level = s.overworld();
+			RandomSource r = RandomSource.create(7);
+			return new int[] {SelfTest.naturalSpawns(level, a, 7, 80, r), SelfTest.naturalSpawns(level, b, 7, 80, r), SelfTest.monstersAround(level, a, 7)};
+		});
+		System.out.println("[playthrough] natural spawning with the player 40 blocks away: " + n[0] + " inside the guard, " + n[1] + " outside");
+		expect(n[0] == 0 && n[2] == 0, "monsters spawned inside the guard: " + n[0] + " " + n[2]);
+		expect(n[1] > 0, "no monster spawned outside the guard either");
+		guardSet(z -> z.monsters = false);
+		c.waitTicks(3);
+		int off = world.getServer().computeOnServer(s -> SelfTest.naturalSpawns(s.overworld(), a, 7, 80, RandomSource.create(8)));
+		System.out.println("[playthrough] with the guard off: " + off);
+		expect(off > 0, "with the guard off nothing spawns in its room either");
+		guardSet(z -> {
+			z.monsters = true;
+			ZoneManager.get().guards().clear(z);
+		});
+		run("setblock %d %d %d minecraft:spawner{SpawnData:{entity:{id:\"minecraft:zombie\"}},RequiredPlayerRange:64s,Delay:10s}".formatted(a.getX(), a.getY(), a.getZ()));
+		c.waitTicks(200);
+		int still = world.getServer().computeOnServer(s -> SelfTest.monstersAround(s.overworld(), a, 7));
+		expect(still == 0, "the spawner inside the guard spawned " + still);
+		guardSet(z -> z.spawners = false);
+		world.getServer().waitFor(s -> SelfTest.monstersAround(s.overworld(), a, 7) > 0, 800);
+		System.out.println("[playthrough] the spawner works again when allowed");
+		run("setblock %d %d %d air".formatted(a.getX(), a.getY(), a.getZ()));
+		guardSet(z -> {
+			z.spawners = true;
+			ZoneManager.get().guards().clear(z);
+		});
+
+		look(device.getX() + 2.5, g + 1, device.getZ() - 6.5, 21, 20);
+		c.waitTicks(60);
+		c.takeScreenshot("28_guard");
+		look(device.getX() + 0.5, g, device.getZ() - 2.5, 0, 35);
+		c.waitTicks(30);
+		openMenu(device);
+		hover(10);
+		c.takeScreenshot("29_guard_menu");
+		c.setScreen(() -> null);
+	}
+
+	private static GuardZone guardZone() {
+		return ZoneManager.get().guards().zone(1);
+	}
+
+	private void guardSet(java.util.function.Consumer<GuardZone> change) {
+		world.getServer().runOnServer(s -> {
+			change.accept(guardZone());
+			ZoneManager.get().guards().changed();
+		});
+	}
+
+	private static void expect(boolean ok, String what) {
+		if (!ok) throw new AssertionError(what);
 	}
 
 	private static WeatherZone zone2() {

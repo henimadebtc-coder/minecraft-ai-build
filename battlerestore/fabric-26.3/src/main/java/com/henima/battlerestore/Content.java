@@ -22,12 +22,16 @@ final class Content {
 	private static final ResourceKey<Item> CORE_ITEM_KEY = ResourceKey.create(Registries.ITEM, id("restore_core"));
 	private static final ResourceKey<Item> MARKER_KEY = ResourceKey.create(Registries.ITEM, id("zone_marker"));
 
-	private static final Block CORE = Registry.register(BuiltInRegistries.BLOCK, CORE_KEY, new RestoreCoreBlock(RestoreCoreBlock.coreProperties().setId(CORE_KEY), false));
+	private static final Block CORE = Registry.register(BuiltInRegistries.BLOCK, CORE_KEY, new RestoreCoreBlock(RestoreCoreBlock.coreProperties().setId(CORE_KEY), RestoreCoreBlock.CORE));
 	private static final Item CORE_ITEM = Registry.register(BuiltInRegistries.ITEM, CORE_ITEM_KEY, new BlockItem(CORE, new Item.Properties().setId(CORE_ITEM_KEY).useBlockDescriptionPrefix()));
 	private static final ResourceKey<Block> STATION_KEY = ResourceKey.create(Registries.BLOCK, id("weather_station"));
 	private static final ResourceKey<Item> STATION_ITEM_KEY = ResourceKey.create(Registries.ITEM, id("weather_station"));
-	private static final Block STATION = Registry.register(BuiltInRegistries.BLOCK, STATION_KEY, new RestoreCoreBlock(RestoreCoreBlock.coreProperties().setId(STATION_KEY), true));
+	private static final Block STATION = Registry.register(BuiltInRegistries.BLOCK, STATION_KEY, new RestoreCoreBlock(RestoreCoreBlock.coreProperties().setId(STATION_KEY), RestoreCoreBlock.STATION));
 	private static final Item STATION_ITEM = Registry.register(BuiltInRegistries.ITEM, STATION_ITEM_KEY, new BlockItem(STATION, new Item.Properties().setId(STATION_ITEM_KEY).useBlockDescriptionPrefix()));
+	private static final ResourceKey<Block> GUARD_KEY = ResourceKey.create(Registries.BLOCK, id("spawn_guard"));
+	private static final ResourceKey<Item> GUARD_ITEM_KEY = ResourceKey.create(Registries.ITEM, id("spawn_guard"));
+	private static final Block GUARD = Registry.register(BuiltInRegistries.BLOCK, GUARD_KEY, new RestoreCoreBlock(RestoreCoreBlock.coreProperties().setId(GUARD_KEY), RestoreCoreBlock.GUARD));
+	private static final Item GUARD_ITEM = Registry.register(BuiltInRegistries.ITEM, GUARD_ITEM_KEY, new BlockItem(GUARD, new Item.Properties().setId(GUARD_ITEM_KEY).useBlockDescriptionPrefix()));
 	private static final Item MARKER = Registry.register(BuiltInRegistries.ITEM, MARKER_KEY, new MarkerItem(new Item.Properties().setId(MARKER_KEY).stacksTo(1)));
 
 	/** Keeps a chunk loaded for ten seconds, without saving that to the world. */
@@ -48,6 +52,10 @@ final class Content {
 		return STATION;
 	}
 
+	static Block guard() {
+		return GUARD;
+	}
+
 	static Item marker() {
 		return MARKER;
 	}
@@ -60,6 +68,7 @@ final class Content {
 				.displayItems((params, output) -> {
 					output.accept(CORE_ITEM);
 					output.accept(STATION_ITEM);
+					output.accept(GUARD_ITEM);
 					output.accept(MARKER);
 				})
 				.build());
