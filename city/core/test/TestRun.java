@@ -19,8 +19,9 @@ public class TestRun {
     }
     static double rnd(long s, int x, int z) { return (Rand.hash(s, x, z) >>> 11) * 0x1.0p-53 * 2 - 1; }
     static long SEED;
+    static double AMP = 1;
     static int natural(int x, int z) {
-        return (int) (72 + 14 * vnoise(SEED, x / 260.0, z / 260.0) + 6 * vnoise(SEED + 1, x / 70.0, z / 70.0) + 2 * vnoise(SEED + 2, x / 17.0, z / 17.0));
+        return (int) (72 + AMP * (14 * vnoise(SEED, x / 260.0, z / 260.0) + 6 * vnoise(SEED + 1, x / 70.0, z / 70.0)) + 2 * vnoise(SEED + 2, x / 17.0, z / 17.0));
     }
     static boolean soft(String s) {
         return s.equals("minecraft:air") || s.contains("leaves") || s.contains("_log") || s.contains("water") || s.contains("grass[") || s.equals("minecraft:short_grass") || s.contains("flower") || s.contains("fern");
@@ -60,13 +61,22 @@ public class TestRun {
         String out = a[0];
         SEED = Long.parseLong(a[1]);
         Sampler smp = new Sampler() { public int height(int x, int z) { return natural(x, z); } public int seaLevel() { return 63; } };
-        WorldPlan plan = new WorldPlan(SEED, smp);
-        City c = plan.city(0, 0).orElseThrow(() -> new RuntimeException("no home city for this seed"));
-        int ext = c.R + City.BLEND + 140, ccx = c.cx, ccz = c.cz;
         int first = 2;
+        City forced = null;
+        if (a.length > 2 && a[2].equals("force")) {
+            AMP = Double.parseDouble(a[6]);
+            int R = Integer.parseInt(a[5]);
+            forced = new City(0, 0, R, Math.max(65, natural(0, 0)), Rand.hash(SEED, 9), a[3], City.Layout.valueOf(a[4]), smp);
+            first = 7;
+        }
+        final City fc = forced;
+        WorldPlan plan = new WorldPlan(SEED, smp);
+        City c = fc != null ? fc : plan.city(0, 0).orElseThrow(() -> new RuntimeException("no home city for this seed"));
+        int ext = c.R + City.BLEND + 60, ccx = c.cx, ccz = c.cz;
         if (a.length > 2 && a[2].equals("at")) { ccx = Integer.parseInt(a[3]); ccz = Integer.parseInt(a[4]); ext = Integer.parseInt(a[5]); first = 6; }
         int x0 = ccx - ext, z0 = ccz - ext, x1 = ccx + ext, z1 = ccz + ext;
-        System.out.println("city " + c.cx + "," + c.cz + " R=" + c.R + " G=" + c.G + " type=" + c.type);
+        System.out.println("city " + c.cx + "," + c.cz + " R=" + c.R + " G=" + c.G + " " + c.label());
+        for (int[] lm : c.landmarks()) System.out.println("landmark " + lm[4] + " " + lm[0] + "," + lm[1] + " .. " + lm[2] + "," + lm[3]);
         for (int[] v : plan.nearby(c.cx, c.cz, false, 6)) System.out.println("village " + v[0] + "," + v[1] + " R=" + v[2]);
         List<int[]> areas = new ArrayList<>();
         for (int k = first; k + 3 < a.length; k += 4) areas.add(new int[]{Integer.parseInt(a[k]), Integer.parseInt(a[k + 1]), Integer.parseInt(a[k + 2]), Integer.parseInt(a[k + 3])});
@@ -79,7 +89,7 @@ public class TestRun {
         for (int cx = Math.floorDiv(x0, 16); cx <= Math.floorDiv(x1, 16); cx++)
             for (int cz = Math.floorDiv(z0, 16); cz <= Math.floorDiv(z1, 16); cz++) {
                 ChunkOut o = new ChunkOut(cx, cz);
-                plan.generate(o);
+                if (fc != null) { if (fc.covers(o.minX, o.minZ, o.maxX, o.maxZ)) fc.generate(o); } else plan.generate(o);
                 n++;
                 for (int x = o.minX; x <= o.maxX; x++) for (int z = o.minZ; z <= o.maxZ; z++) {
                     if (x < x0 || x > x1 || z < z0 || z > z1) continue;
@@ -106,6 +116,6 @@ public class TestRun {
             for (int i = 0; i < W * L; i++) { d.writeShort(topY[i]); d.writeShort(topId[i]); }
         }
         try (PrintWriter p = new PrintWriter(out + "/palette.txt", "UTF-8")) { for (String s : pal) p.println(s); }
-        try (PrintWriter p = new PrintWriter(out + "/city.txt", "UTF-8")) { p.println(c.cx + " " + c.cz + " " + c.R + " " + c.G + " " + c.type); }
+        try (PrintWriter p = new PrintWriter(out + "/city.txt", "UTF-8")) { p.println(c.cx + " " + c.cz + " " + c.R + " " + c.G + " " + c.label()); }
     }
 }

@@ -15,8 +15,9 @@ public final class Towers {
                 o.set(x, lot.y, z, ((x + z) & 3) == 0 ? PAVE2 : PAVE);
     }
 
-    /** glass skyscraper, height h above ground */
-    public static void skyscraper(Out o, Lot lot, Rand r, int h) {
+    public static void skyscraper(Out o, Lot lot, Rand r, int h) { skyscraper(o, lot, r, h, "spire"); }
+    /** glass skyscraper, height h above ground; crown: spire, flat (helipad) or pagoda (Chinese tiered roofs) */
+    public static void skyscraper(Out o, Lot lot, Rand r, int h, String crownType) {
         pave(o, lot);
         Frame f = new Frame(o, lot);
         String frame = r.pick(FRAME), glass = r.pick(GLASS);
@@ -33,7 +34,8 @@ public final class Towers {
         }
         if (shape == 2 && Math.min(u1 - u0, v1 - v0) >= 16) {
             round(f, (u0 + u1) / 2.0, (v0 + v1) / 2.0, Math.min(u1 - u0, v1 - v0) / 2.0, 1, h, frame, glass, pitch, r);
-            crown(f, (u0 + u1) / 2, (v0 + v1) / 2, h, r, true);
+            if (crownType.equals("pagoda")) pagodaCrown(f, (u0 + u1) / 2, (v0 + v1) / 2, Math.min(u1 - u0, v1 - v0) / 2 - 2, h + 2, r);
+            else crown(f, (u0 + u1) / 2, (v0 + v1) / 2, h, r, true);
             return;
         }
         if (shape == 3 && Math.min(u1 - u0, v1 - v0) >= 18) {
@@ -58,7 +60,33 @@ public final class Towers {
         int mid = (u0 + u1) / 2;
         f.box(mid - 1, 1, v0, mid + 1, 3, v0, Parts.AIR);
         f.box(mid - 2, 4, v0 - 2, mid + 2, 4, v0 - 1, frame);           // canopy
-        crown(f, (u0 + u1) / 2, (v0 + v1) / 2, h, r, false);
+        if (crownType.equals("pagoda")) pagodaCrown(f, (u0 + u1) / 2, (v0 + v1) / 2, Math.min(u1 - u0, v1 - v0) / 2 - 1, h + 2, r);
+        else if (crownType.equals("flat")) helipad(f, (u0 + u1) / 2, (v0 + v1) / 2, Math.min(u1 - u0, v1 - v0) / 2 - 1, h + 1, r);
+        else crown(f, (u0 + u1) / 2, (v0 + v1) / 2, h, r, false);
+    }
+    /** Chinese crown: three shrinking storeys with gold bands, each under a glazed hip roof, gold finial */
+    static void pagodaCrown(Frame f, int cu, int cv, int s, int y, Rand r) {
+        String roof = r.pick("orange", "pale", "dark");
+        for (int t = 0; t < 3 && s > 2; t++) {
+            f.box(cu - s, y, cv - s, cu + s, y + 3, cv + s, t == 0 ? "minecraft:light_gray_concrete" : "minecraft:gold_block");
+            f.box(cu - s + 1, y + 1, cv - s, cu + s - 1, y + 2, cv + s, "minecraft:yellow_stained_glass");
+            f.box(cu - s, y + 1, cv - s + 1, cu + s, y + 2, cv + s - 1, "minecraft:yellow_stained_glass");
+            y = Parts.tileHip(f, cu - s - 2, cv - s - 2, cu + s + 2, cv + s + 2, y + 4, roof) - 1;
+            s = s * 2 / 3;
+        }
+        for (int k = 0; k < 8; k++) f.set(cu, y + k, cv, k % 2 == 0 ? "minecraft:gold_block" : "minecraft:iron_bars");
+    }
+    /** flat roof with a helipad and antennas (Hong Kong style) */
+    static void helipad(Frame f, int cu, int cv, int s, int y, Rand r) {
+        int rad = Math.min(6, s);
+        for (int du = -rad; du <= rad; du++) for (int dv = -rad; dv <= rad; dv++) {
+            double d = Math.hypot(du, dv);
+            if (d > rad) continue;
+            boolean ring = d > rad - 1.2, H = (Math.abs(du) == 2 && Math.abs(dv) <= 3) || (dv == 0 && Math.abs(du) <= 2);
+            f.set(cu + du, y + 1, cv + dv, ring ? "minecraft:yellow_concrete" : H ? "minecraft:white_concrete" : "minecraft:gray_concrete");
+        }
+        f.box(cu + rad + 1, y + 2, cv - rad, cu + rad + 1, y + 12, cv - rad, "minecraft:iron_bars");
+        f.set(cu + rad + 1, y + 13, cv - rad, "minecraft:redstone_block");
     }
 
     /** box body from y0 to y1 (inclusive); floors every 4, frame columns every `pitch` */

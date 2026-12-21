@@ -27,7 +27,7 @@ public final class WorldPlan {
         int cx = ci * CITY_CELL + r.range(CITY_MARGIN, CITY_CELL - CITY_MARGIN);
         int cz = cj * CITY_CELL + r.range(CITY_MARGIN, CITY_CELL - CITY_MARGIN);
         if (home) { cx = r.range(500, 900); cz = r.range(500, 900); }
-        int R = r.range(260, 420);
+        int R = r.range(280, 430);
         int[] h = new int[25];
         int n = 0;
         h[n++] = sampler.height(cx, cz);
@@ -40,11 +40,22 @@ public final class WorldPlan {
         for (int v : h) if (v < sea) wet++;
         int[] s = h.clone();
         java.util.Arrays.sort(s);
-        if (wet > 4 || s[20] - s[4] > 34) return null;
+        int spread = s[20] - s[4];
+        if (wet > 5 || spread > 70) return null;
         int[] inner = java.util.Arrays.copyOfRange(h, 0, 17);
         java.util.Arrays.sort(inner);
         int G = Math.max(sea + 2, inner[8]);
-        return new City(cx, cz, R, G, Rand.hash(seed, 2002, ci, cj));
+        // culture and layout: hilly sites become terraced hillside cities, flat ones ring or square cities
+        double c = r.d();
+        String culture = c < 0.32 ? "jp" : c < 0.56 ? "cn" : c < 0.78 ? "hk" : "nordic";
+        City.Layout layout;
+        if (spread > 30 || (spread > 16 && r.chance(0.45))) layout = City.Layout.TERRAIN;
+        else if (culture.equals("cn")) layout = r.chance(0.8) ? City.Layout.SQUARE : City.Layout.RING;
+        else if (culture.equals("nordic")) layout = r.chance(0.75) ? City.Layout.RING : City.Layout.SQUARE;
+        else layout = r.chance(0.5) ? City.Layout.SQUARE : City.Layout.RING;
+        if (layout != City.Layout.TERRAIN && (spread > 34 || wet > 4)) return null;
+        if (layout == City.Layout.SQUARE) R = Math.min(R, 400);
+        return new City(cx, cz, R, G, Rand.hash(seed, 2002, ci, cj), culture, layout, sampler);
     }
 
     public Optional<Village> village(int vi, int vj) {
@@ -104,7 +115,7 @@ public final class WorldPlan {
         for (int a = Math.floorDiv(x, CITY_CELL) - 1; a <= Math.floorDiv(x, CITY_CELL) + 1; a++)
             for (int b = Math.floorDiv(z, CITY_CELL) - 1; b <= Math.floorDiv(z, CITY_CELL) + 1; b++) {
                 Optional<City> c = city(a, b);
-                if (c.isPresent() && c.get().cx == x && c.get().cz == z) return c.get().type;
+                if (c.isPresent() && c.get().cx == x && c.get().cz == z) return c.get().label();
             }
         return "";
     }

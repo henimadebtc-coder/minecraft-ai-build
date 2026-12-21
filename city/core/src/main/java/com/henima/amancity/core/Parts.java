@@ -17,6 +17,8 @@ public final class Parts {
             case "birch": log = "minecraft:birch_log"; leaf = leaf2 = leaves("birch"); h = r.range(6, 8); rad = 2; break;
             case "cherry": log = "minecraft:cherry_log"; leaf = leaf2 = leaves("cherry"); h = r.range(5, 7); rad = 3; break;
             case "maple": log = "minecraft:dark_oak_log"; leaf = MAPLE; leaf2 = MAPLE2; h = r.range(5, 7); rad = 3; break;
+            case "ginkgo": log = "minecraft:oak_log"; leaf = "yuushya:average_gold_blooming_leaves[facing=north]|minecraft:birch_leaves[persistent=true]"; leaf2 = "minecraft:birch_leaves[persistent=true]"; h = r.range(8, 10); rad = 3; break;
+            case "sakura": log = "minecraft:cherry_log"; leaf = sakura(); leaf2 = leaves("cherry"); h = r.range(5, 6); rad = 3; break;
             case "pine": pine(o, x, y, z, r); return;
             case "small": log = "minecraft:oak_log"; leaf = leaf2 = leaves("oak"); h = 4; rad = 1; break;
             default: log = "minecraft:oak_log"; leaf = leaves("oak"); leaf2 = leaves("dark_oak"); h = r.range(5, 7); rad = r.range(2, 3);
@@ -139,6 +141,110 @@ public final class Parts {
             if (a >= a0 && a <= a1) for (int k = y; k < yy; k++) { put(f, ridgeAlongU, b0, k, a, gable); put(f, ridgeAlongU, b1, k, a, gable); }
         }
     }
+
+    // ------------------------------------------------------------------ Yuushya tile roofs (gentle 22.5 degree glazed tiles)
+    /** tile colours available: dark, gray, blue, orange, pale */
+    static String tileSlab(String color) {
+        switch (color) {
+            case "gray": return "minecraft:polished_andesite_slab";
+            case "blue": return "minecraft:dark_prismarine_slab";
+            case "orange": return "minecraft:brick_slab";
+            case "pale": return "minecraft:smooth_sandstone_slab";
+            default: return "minecraft:deepslate_tile_slab";
+        }
+    }
+    public static String tile(String color, boolean upper, String facing, String pos) {
+        return "yuushya:" + color + "_tile_" + (upper ? "upper" : "lower") + "[facing=" + facing + ",form=0,pos=" + pos + "]|" + tileSlab(color) + "[type=" + (upper ? "top" : "bottom") + "]";
+    }
+    public static String tileCorner(String color, boolean upper, String facing) {
+        return "yuushya:" + color + "_tile_outer_corner_" + (upper ? "upper" : "lower") + "[facing=" + facing + "]|" + tileSlab(color) + "[type=" + (upper ? "top" : "bottom") + "]";
+    }
+    public static String ridgeCap(String color, String facing, String pos) {
+        return "yuushya:" + color + "_tile_ridge_upper[facing=" + facing + ",pos=" + pos + "]|" + tileSlab(color) + "[type=bottom]";
+    }
+
+    /** Hipped tile roof over the world rectangle x0..x1, z0..z1 (eaves included); tiles start at height y.
+     *  Returns the y of the ridge cap. Odd sizes are widened by one so every slope ends in an upper tile. */
+    public static int tileHip(Out o, int x0, int z0, int x1, int z1, int y, String color) {
+        if (((x1 - x0) & 1) == 0) x1++;
+        if (((z1 - z0) & 1) == 0) z1++;
+        int W = x1 - x0 + 1, D = z1 - z0 + 1;
+        int top = Math.min(W, D) / 2 - 1, off = (top & 1) == 0 ? 1 : 0;
+        if (!o.touches(x0, z0, x1, z1)) return y + (top + off) / 2 + 1;
+        String[] Q = {"east", "south", "west", "north"};       // NW, NE, SE, SW corner pieces
+        for (int x = Math.max(x0, o.minX); x <= Math.min(x1, o.maxX); x++)
+            for (int z = Math.max(z0, o.minZ); z <= Math.min(z1, o.maxZ); z++) {
+                int dN = z - z0, dS = z1 - z, dW = x - x0, dE = x1 - x;
+                int m = Math.min(Math.min(dN, dS), Math.min(dW, dE));
+                int k = m + off;
+                boolean up = (k & 1) == 1;
+                int yy = y + k / 2;
+                boolean n = dN == m, s = dS == m, w = dW == m, e = dE == m;
+                int cnt = (n ? 1 : 0) + (s ? 1 : 0) + (w ? 1 : 0) + (e ? 1 : 0);
+                if (cnt >= 2 && (n || s) && (w || e)) {
+                    int q = n ? (w ? 0 : 1) : (e ? 2 : 3);
+                    o.set(x, yy, z, tileCorner(color, up, Q[q]));
+                } else {
+                    String f = n ? "south" : s ? "north" : w ? "east" : "west";
+                    o.set(x, yy, z, tile(color, up, f, "middle"));
+                    // ridge cap along the long axis, on the top row of the south (or east) slope
+                    if (W > D && s && !w && !e && dS == D / 2 - 1) o.set(x, yy + 1, z, ridgeCap(color, "north", x == x0 + D / 2 ? "left" : x == x1 - D / 2 ? "right" : "middle"));
+                    if (D > W && e && !n && !s && dE == W / 2 - 1) o.set(x, yy + 1, z, ridgeCap(color, "west", "middle"));
+                }
+            }
+        return y + (top + off) / 2 + 1;
+    }
+    /** hip roof in lot coordinates */
+    public static int tileHip(Frame f, int u0, int v0, int u1, int v1, int y, String color) {
+        int xa = f.x(u0, v0), za = f.z(u0, v0), xb = f.x(u1, v1), zb = f.z(u1, v1);
+        return tileHip(f.o, Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb), f.y0 + y, color) - f.y0;
+    }
+
+    /** Gable tile roof over walls u0..u1, v0..v1 (lot coords), eaves `oh` beyond, tiles starting at height y.
+     *  gable: material for the triangular end walls (null = none). Returns the ridge height. */
+    public static int tileGable(Frame f, int u0, int u1, int v0, int v1, int y, boolean ridgeAlongU, String color, int oh, String gable) {
+        int a0 = (ridgeAlongU ? v0 : u0) - oh, a1 = (ridgeAlongU ? v1 : u1) + oh;
+        int b0 = (ridgeAlongU ? u0 : v0) - oh, b1 = (ridgeAlongU ? u1 : v1) + oh;
+        if (((a1 - a0) & 1) == 0) a1++;
+        int n = (a1 - a0 + 1) / 2, off = ((n - 1) & 1) == 0 ? 1 : 0;
+        int up = ridgeAlongU ? Frame.BACK : Frame.RIGHT, down = ridgeAlongU ? Frame.FRONT : Frame.LEFT;
+        int wall0 = ridgeAlongU ? u0 : v0, wall1 = ridgeAlongU ? u1 : v1, in0 = ridgeAlongU ? v0 : u0, in1 = ridgeAlongU ? v1 : u1;
+        for (int t = 0; t < n; t++) {
+            int k = t + off, yy = y + k / 2;
+            boolean upper = (k & 1) == 1;
+            for (int b = b0; b <= b1; b++) {
+                String pos = b == b0 ? "left" : b == b1 ? "right" : "middle";
+                put(f, ridgeAlongU, b, yy, a0 + t, tile(color, upper, f.f(up), pos));
+                put(f, ridgeAlongU, b, yy, a1 - t, tile(color, upper, f.f(down), pos));
+                if (t == n - 1) put(f, ridgeAlongU, b, yy + 1, a1 - t, ridgeCap(color, f.f(down), pos));
+            }
+            if (gable != null)
+                for (int a : new int[]{a0 + t, a1 - t})
+                    if (a >= in0 && a <= in1) for (int yw = y; yw < yy; yw++) { put(f, ridgeAlongU, wall0, yw, a, gable); put(f, ridgeAlongU, wall1, yw, a, gable); }
+        }
+        return y + (n - 1 + off) / 2 + 1;
+    }
+
+    /** big hanging paper lantern (chochin) 3x3x4, red with black bands, hanging from y+5 */
+    public static void bigLantern(Out o, int x, int y, int z) {
+        for (int dy = 0; dy < 4; dy++)
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                if (Math.abs(dx) + Math.abs(dz) == 2 && (dy == 0 || dy == 3)) continue;
+                o.set(x + dx, y + dy, z + dz, dy == 0 || dy == 3 ? "minecraft:black_concrete" : (dy == 2 && dx == 0) ? "minecraft:black_concrete" : "minecraft:red_wool");
+            }
+        o.set(x, y + 4, z, "minecraft:chain");
+    }
+    /** AC outdoor unit mounted on a wall; towardWall = direction from the unit to the wall */
+    public static String ac(Dir towardWall) { return "yuushya:air_conditioning_condenser[facing=" + towardWall.id + ",form=0]|minecraft:smoker[facing=" + towardWall.opp().id + "]"; }
+    /** projecting shop sign mounted on a wall */
+    public static String sign(int n, Dir towardWall) { return "yuushya:sign_" + n + "[facing=" + towardWall.id + "]|minecraft:" + new String[]{"red", "yellow", "lime", "light_blue", "magenta", "orange"}[n % 6] + "_stained_glass"; }
+    /** Chinese-character banner flat on a wall */
+    public static String hanzi(int n, Dir towardWall) { return "yuushya:hanzi_banner_" + n + "[facing=" + towardWall.id + "]|minecraft:air"; }
+    /** wall-mounted traffic light */
+    public static String trafficLight(Dir towardBack) { return "yuushya:traffic_lights_2[facing=" + towardBack.id + "]|minecraft:redstone_lamp"; }
+    /** big Yuushya blossom/foliage clusters, with vanilla leaves as fallback */
+    public static String sakura() { return "yuushya:big_sakura[facing=north]|minecraft:cherry_leaves[persistent=true]"; }
+
     private static void put(Frame f, boolean ridgeAlongU, int b, int y, int a, String s) {
         if (ridgeAlongU) f.set(b, y, a, s); else f.set(a, y, b, s);
     }

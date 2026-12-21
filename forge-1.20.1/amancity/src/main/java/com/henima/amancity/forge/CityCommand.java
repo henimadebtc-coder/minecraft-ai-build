@@ -1,11 +1,17 @@
 package com.henima.amancity.forge;
 
+import com.henima.amancity.core.Dir;
+import com.henima.amancity.core.Lot;
+import com.henima.amancity.core.Rand;
+import com.henima.amancity.core.Registry;
 import com.henima.amancity.core.WorldPlan;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -14,13 +20,18 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** /amancity city  — nearest cities;  /amancity village — nearest villages. Click a result to fill in a /tp command. */
+/** /amancity city | village   — nearest cities / villages (click a coordinate to fill in /tp)
+ *  /amancity build <building> — place one building in front of you (operators only) */
 public final class CityCommand {
     private CityCommand() {}
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("amancity")
                 .then(Commands.literal("city").executes(c -> list(c.getSource(), true)))
-                .then(Commands.literal("village").executes(c -> list(c.getSource(), false))));
+                .then(Commands.literal("village").executes(c -> list(c.getSource(), false)))
+                .then(Commands.literal("build").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("building", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(Registry.ALL.keySet(), b))
+                                .executes(c -> build(c.getSource(), StringArgumentType.getString(c, "building"))))));
     }
     private static int list(CommandSourceStack src, boolean city) {
         ServerLevel level = src.getLevel();
@@ -38,8 +49,7 @@ public final class CityCommand {
         src.sendSuccess(() -> Component.literal(city ? "最近的城市（点坐标可传送）:" : "最近的村庄（点坐标可传送）:").withStyle(ChatFormatting.GOLD), false);
         for (int[] e : found) {
             int dist = (int) Math.hypot(e[0] - p.x, e[1] - p.z);
-            String type = city ? plan.cityType(e[0], e[1]) : "";
-            String label = city ? (type.equals("jp") ? "日式城市" : type.equals("nordic") ? "北欧城市" : "混合城市") : "乡村";
+            String label = city ? plan.cityType(e[0], e[1]) : "乡村";
             String tp = "/tp @s " + e[0] + " " + (e[4] + 2) + " " + e[1];
             MutableComponent line = Component.literal("  " + label + "  半径 " + e[2] + "  距离 " + dist + "  ")
                     .append(Component.literal("[" + e[0] + ", " + e[1] + "]").withStyle(s -> s.withColor(ChatFormatting.GREEN)
@@ -48,5 +58,29 @@ public final class CityCommand {
             src.sendSuccess(() -> line, false);
         }
         return found.size();
+    }
+    private static int build(CommandSourceStack src, String name) {
+        int[] size = Registry.SIZE.get(name);
+        if (size == null) { src.sendFailure(Component.literal("没有这个建筑: " + name + "  可选: " + String.join(", ", Registry.ALL.keySet()))); return 0; }
+        ServerLevel level = src.getLevel();
+        Vec3 p = src.getPosition();
+        float yaw = src.getRotation().y;
+        Dir look = Dir.values()[Math.floorMod(Math.round(yaw / 90f) + 2, 4)];       // yaw 0 = south
+        int w = size[0], d = size[1], px = (int) Math.floor(p.x), pz = (int) Math.floor(p.z), gy = (int) Math.floor(p.y) - 1;
+        int x0, z0, x1, z1;
+        if (!look.alongX()) {
+            x0 = px - w / 2; x1 = x0 + w - 1;
+            if (look.dz > 0) { z0 = pz + 3; z1 = z0 + d - 1; } else { z1 = pz - 3; z0 = z1 - d + 1; }
+        } else {
+            z0 = pz - w / 2; z1 = z0 + w - 1;
+            if (look.dx > 0) { x0 = px + 3; x1 = x0 + d - 1; } else { x1 = px - 3; x0 = x1 - d + 1; }
+        }
+        LevelOut out = new LevelOut(level, Math.min(x0, x1) - 30, Math.min(z0, z1) - 30, Math.max(x0, x1) + 30, Math.max(z0, z1) + 30);
+        Lot lot = new Lot(x0, z0, x1, z1, gy, look.opp());
+        for (int x = lot.x0; x <= lot.x1; x++) for (int z = lot.z0; z <= lot.z1; z++) out.clearAbove(x, z, gy, true);
+        Registry.draw(name, out, lot, new Rand(level.getRandom().nextLong()));
+        int n = out.count;
+        src.sendSuccess(() -> Component.literal("已建造 " + name + "（" + n + " 个方块）"), true);
+        return 1;
     }
 }

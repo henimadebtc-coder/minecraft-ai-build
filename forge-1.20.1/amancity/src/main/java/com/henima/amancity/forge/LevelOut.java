@@ -1,0 +1,29 @@
+package com.henima.amancity.forge;
+
+import com.henima.amancity.core.Out;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/** Writes a building straight into a loaded world (for /amancity build). */
+public final class LevelOut extends Out {
+    private final ServerLevel level;
+    private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+    int count;
+    LevelOut(ServerLevel level, int minX, int minZ, int maxX, int maxZ) {
+        super(minX, minZ, maxX, maxZ, level.getMinBuildHeight(), level.getMaxBuildHeight());
+        this.level = level;
+    }
+    @Override protected void put(int x, int y, int z, String s) { level.setBlock(pos.set(x, y, z), ForgeOut.state(s), 2); count++; }
+    @Override public int ground(int x, int z) { return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1; }
+    @Override public void clearAbove(int x, int z, int y, boolean all) {
+        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        for (int yy = top; yy > y; yy--) {
+            BlockState s = level.getBlockState(pos.set(x, yy, z));
+            if (!s.isAir() && (all || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.canBeReplaced())) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+}
