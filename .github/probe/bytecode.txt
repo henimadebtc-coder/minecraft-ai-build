@@ -1,4 +1,5 @@
-ClientLevel getPrecipitationAt|addParticle|isClientSide
-Level precipitationAt|isClientSide|addParticle
-BlockColors register|createDefault
-WeatherEffectRenderer tickRainParticles
+NaturalSpawner isValidSpawnPostitionForType|isValidSpawnPositionForType|spawnCategoryForPosition|isValidPositionForMob|isRightDistanceToPlayerAndSpawnPoint
+PhantomSpawner tick
+PatrolSpawner tick
+BaseSpawner serverTick|isNearPlayer
+Mob hasCustomName|isPersistenceRequired|requiresCustomPersistence

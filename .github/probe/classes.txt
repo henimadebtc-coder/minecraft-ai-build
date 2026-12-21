@@ -1,4 +1,6 @@
-BlockTintSource
-Entity
-EntitySpawnReason
-DeltaTracker
+NaturalSpawner
+BaseSpawner
+PhantomSpawner
+PatrolSpawner
+MobCategory
+Enemy
