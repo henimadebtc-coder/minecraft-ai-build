@@ -783,7 +783,7 @@ final class SelfTest implements Consumer<MinecraftServer> {
 			gz.monsters = true;
 			ZoneManager.get().guards().changed();
 			ZoneManager.get().guards().clear(gz);
-			command("setblock " + at(-60, G, -60) + " minecraft:spawner{SpawnData:{entity:{id:\"minecraft:zombie\"}},RequiredPlayerRange:64s,Delay:10s}");
+			command("setblock " + at(-60, G, -60) + " minecraft:spawner{SpawnData:{entity:{id:\"minecraft:zombie\"}},MaxNearbyEntities:6s,RequiredPlayerRange:64s,Delay:10s}");
 		});
 		pause(200);
 		run("spawner", () -> {

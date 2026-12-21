@@ -252,7 +252,7 @@ public class PlayThrough implements FabricClientGameTest {
 			z.monsters = true;
 			ZoneManager.get().guards().clear(z);
 		});
-		run("setblock %d %d %d minecraft:spawner{SpawnData:{entity:{id:\"minecraft:zombie\"}},RequiredPlayerRange:64s,Delay:10s}".formatted(a.getX(), a.getY(), a.getZ()));
+		run("setblock %d %d %d minecraft:spawner{SpawnData:{entity:{id:\"minecraft:zombie\"}},MaxNearbyEntities:6s,RequiredPlayerRange:64s,Delay:10s}".formatted(a.getX(), a.getY(), a.getZ()));
 		c.waitTicks(200);
 		int still = world.getServer().computeOnServer(s -> SelfTest.monstersAround(s.overworld(), a, 7));
 		expect(still == 0, "the spawner inside the guard spawned " + still);
