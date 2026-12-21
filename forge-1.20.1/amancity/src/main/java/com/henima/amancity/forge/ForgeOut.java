@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -32,6 +33,20 @@ public final class ForgeOut extends Out {
         changed = true;
     }
 
+    /** create a citizen NPC during world generation (like village villagers) */
+    @Override protected void spawn(int x, int y, int z, String role) {
+        Citizen c = AmanCity.CITIZEN.get().create(level.getLevel());
+        if (c == null) return;
+        BlockPos p = new BlockPos(x, y, z);
+        c.moveTo(x + 0.5, y, z + 0.5, level.getRandom().nextFloat() * 360f, 0f);
+        c.finalizeSpawn(level, level.getCurrentDifficultyAt(p), MobSpawnType.STRUCTURE, null, null);
+        c.setup(Role.of(role), p, level.getRandom());
+        level.addFreshEntity(c);
+    }
+
+    /** unknown block ids met so far (for the self test) */
+    public static final java.util.Set<String> UNKNOWN = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     /** "id[props]|fallback[props]" -> BlockState; unknown properties are ignored, unknown blocks fall back. */
     public static BlockState state(String s) {
         BlockState st = STATES.get(s);
@@ -50,10 +65,12 @@ public final class ForgeOut extends Out {
                 String[] p = kv.split("=");
                 if (p.length != 2) continue;
                 Property<?> prop = block.getStateDefinition().getProperty(p[0]);
-                if (prop != null) st = with(st, prop, p[1]);
+                if (prop != null && prop.getValue(p[1]).isPresent()) st = with(st, prop, p[1]);
+                else if (rl.getNamespace().equals("minecraft")) UNKNOWN.add("bad property " + alt);
             }
             return st;
         }
+        UNKNOWN.add(s);
         return Blocks.STONE.defaultBlockState();
     }
     private static <T extends Comparable<T>> BlockState with(BlockState st, Property<T> prop, String v) {

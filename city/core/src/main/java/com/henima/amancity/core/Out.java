@@ -28,5 +28,12 @@ public abstract class Out {
         int ay = Math.max(Math.min(y0, y1), minY), by = Math.min(Math.max(y0, y1), maxY - 1);
         for (int x = ax; x <= bx; x++) for (int z = az; z <= bz; z++) for (int y = ay; y <= by; y++) put(x, y, z, s);
     }
+    /** ask for a city NPC standing with its feet at (x, y, z); roles: resident, shopkeeper, chef, office,
+     *  police, soldier, farmer, monk. Only positions inside this chunk are used, so each NPC appears once. */
+    public final void npc(int x, int y, int z, String role) {
+        if (x >= minX && x <= maxX && z >= minZ && z <= maxZ && y > minY && y < maxY - 2) spawn(x, y, z, role);
+    }
+    /** the game adapter creates the entity here; previews ignore it */
+    protected void spawn(int x, int y, int z, String role) {}
     public final void air(int x0, int y0, int z0, int x1, int y1, int z1) { box(x0, y0, z0, x1, y1, z1, "minecraft:air"); }
 }

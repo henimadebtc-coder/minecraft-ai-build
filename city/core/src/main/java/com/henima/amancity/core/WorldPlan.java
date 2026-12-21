@@ -96,6 +96,21 @@ public final class WorldPlan {
         }
     }
 
+    /** is (x, z) inside a city or village (where monsters must not spawn)? */
+    public boolean protectedAt(int x, int z) {
+        int ci = Math.floorDiv(x, CITY_CELL), cj = Math.floorDiv(z, CITY_CELL);
+        for (int a = ci - 1; a <= ci + 1; a++) for (int b = cj - 1; b <= cj + 1; b++) {
+            Optional<City> c = city(a, b);
+            if (c.isPresent() && c.get().dist(x - c.get().cx, z - c.get().cz) <= c.get().R + 16) return true;
+        }
+        int vi = Math.floorDiv(x, VILLAGE_CELL), vj = Math.floorDiv(z, VILLAGE_CELL);
+        for (int a = vi - 1; a <= vi + 1; a++) for (int b = vj - 1; b <= vj + 1; b++) {
+            Optional<Village> v = village(a, b);
+            if (v.isPresent() && Math.hypot(x - v.get().cx, z - v.get().cz) <= v.get().R + 16) return true;
+        }
+        return false;
+    }
+
     /** nearest cities/villages to (x, z), for the locate command: each entry {x, z, radius, isCity} */
     public List<int[]> nearby(int x, int z, boolean cityWanted, int count) {
         List<int[]> out = new ArrayList<>();

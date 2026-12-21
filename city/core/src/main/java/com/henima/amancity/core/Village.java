@@ -85,6 +85,13 @@ public final class Village {
                 default: Houses.japanese(o, l, r);
             }
         }
+        // farmers out in the paddies
+        Rand fr = new Rand(Rand.hash(seed, 77));
+        for (int k = 0; k < 4; k++) {
+            double a = fr.d() * Math.PI * 2, rr = R * (0.6 + 0.3 * fr.d());
+            int x = cx + (int) (Math.cos(a) * rr), z = cz + (int) (Math.sin(a) * rr);
+            if (!inLot(x, z, 2)) o.npc(x, G + 1, z, "farmer");
+        }
         // a few cherry and pine trees along the lane, utility poles
         for (int k = -R + 6; k < R - 6; k += 11) {
             long h = Rand.hash(seed, k);

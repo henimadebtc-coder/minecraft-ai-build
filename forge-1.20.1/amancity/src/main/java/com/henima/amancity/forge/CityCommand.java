@@ -28,6 +28,10 @@ public final class CityCommand {
         d.register(Commands.literal("amancity")
                 .then(Commands.literal("city").executes(c -> list(c.getSource(), true)))
                 .then(Commands.literal("village").executes(c -> list(c.getSource(), false)))
+                .then(Commands.literal("npc").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("role", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(Role.values()).map(r -> r.id), b))
+                                .executes(c -> npc(c.getSource(), StringArgumentType.getString(c, "role")))))
                 .then(Commands.literal("build").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("building", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(Registry.ALL.keySet(), b))
@@ -59,6 +63,15 @@ public final class CityCommand {
         }
         return found.size();
     }
+    private static int npc(CommandSourceStack src, String role) {
+        ServerLevel level = src.getLevel();
+        Vec3 p = src.getPosition();
+        int x = (int) Math.floor(p.x), y = (int) Math.floor(p.y), z = (int) Math.floor(p.z);
+        LevelOut out = new LevelOut(level, x - 1, z - 1, x + 1, z + 1);
+        out.npc(x, y, z, Role.of(role).id);
+        src.sendSuccess(() -> Component.literal("已召唤 " + Role.of(role).zh), true);
+        return 1;
+    }
     private static int build(CommandSourceStack src, String name) {
         int[] size = Registry.SIZE.get(name);
         if (size == null) { src.sendFailure(Component.literal("没有这个建筑: " + name + "  可选: " + String.join(", ", Registry.ALL.keySet()))); return 0; }
@@ -79,8 +92,8 @@ public final class CityCommand {
         Lot lot = new Lot(x0, z0, x1, z1, gy, look.opp());
         for (int x = lot.x0; x <= lot.x1; x++) for (int z = lot.z0; z <= lot.z1; z++) out.clearAbove(x, z, gy, true);
         Registry.draw(name, out, lot, new Rand(level.getRandom().nextLong()));
-        int n = out.count;
-        src.sendSuccess(() -> Component.literal("已建造 " + name + "（" + n + " 个方块）"), true);
+        int n = out.count, people = out.npcs;
+        src.sendSuccess(() -> Component.literal("已建造 " + name + "（" + n + " 个方块，" + people + " 个居民）"), true);
         return 1;
     }
 }

@@ -83,6 +83,7 @@ public final class Modern {
         }
         f.set(u1 + 1, 1, v1 - 1, Parts.ac(f.dir(Frame.LEFT)));
         Parts.tree(o, f.x(W - 2, D - 2), lot.y, f.z(W - 2, D - 2), r, "maple");
+        if (r.chance(0.5)) f.npc(u0 + 2, 1, 2, "resident");
     }
 
     /** stacked metal volumes: silver corrugated box, black tower with a slit window, cantilevered black boxes on a concrete podium */
@@ -124,6 +125,7 @@ public final class Modern {
         }
         f.set(1, 3, v1 + 1, Parts.ac(f.dir(Frame.FRONT)));
         Parts.tree(o, f.x(W - 2, 1), lot.y, f.z(W - 2, 1), r, "birch");
+        if (r.chance(0.5)) f.npc(mid, 3, v0 - 1, "resident");
     }
 
     /** three-storey exposed concrete-block grid with olive siding, open balconies and slab edges that run past the facade */
@@ -180,6 +182,7 @@ public final class Modern {
         f.box(u0 + 3, 13, v0 + 3, u0 + 4, 13, v0 + 4, GLASS);
         f.set(u1 + 1, 1, v1 - 1, Parts.ac(f.dir(Frame.LEFT)));
         Parts.tree(o, f.x(u0 + 1, v0 - 3), lot.y, f.z(u0 + 1, v0 - 3), r, "small");
+        if (r.chance(0.5)) f.npc(u0 + 3, 1, v0 - 2, "resident");
     }
 
     /** white villa of stacked cantilevered slabs, glass railings, dark slat screen, carport under the first slab */
@@ -226,6 +229,7 @@ public final class Modern {
         Parts.door(f, "minecraft:dark_oak_door", cu + 3, 1, v0 + 1, Frame.BACK);
         Parts.tree(o, f.x(1, D - 2), lot.y, f.z(1, D - 2), r, "pine");
         Parts.tree(o, f.x(W - 2, 2), lot.y, f.z(W - 2, 2), r, "small");
+        if (r.chance(0.6)) f.npc(cu + 3, 1, v0 - 2, "resident");
     }
 
     /** white chapel / concert hall: long white volume with a rising shed roof, warm timber-fin facade, slender bell tower */
@@ -281,6 +285,7 @@ public final class Modern {
         f.box(tu, th + 1, tv, tu + 3, th + 1, tv + 3, white);
         Parts.tree(o, f.x(1, 2), lot.y, f.z(1, 2), r, "birch");
         Parts.tree(o, f.x(W - 2, D - 3), lot.y, f.z(W - 2, D - 3), r, "birch");
+        f.npc(eu + 1, 1, v0 + 3, "monk"); f.npc(u0 + 8, 1, v0 - 3, "resident"); f.npc(u0 + 14, 1, v0 - 4, "resident");
     }
 
     /** timber pavilion on stilts with diagonal braces, a glazed grid box, roof deck and a slatted canopy */
@@ -338,5 +343,6 @@ public final class Modern {
         Parts.tree(o, f.x(u0 - 2, v1 + 2), lot.y, f.z(u0 - 2, v1 + 2), r, "maple");
         Parts.tree(o, f.x(u1 + 2, v1 + 1), lot.y, f.z(u1 + 2, v1 + 1), r, "oak");
         Parts.tree(o, f.x(u0 + 4, 1), lot.y, f.z(u0 + 4, 1), r, "maple");
+        f.npc(u0 + 6, deck + 8, (v0 + v1) / 2, "resident"); f.npc(u0 + 8, 1, 2, "resident");
     }
 }

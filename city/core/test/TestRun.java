@@ -19,6 +19,7 @@ public class TestRun {
     }
     static double rnd(long s, int x, int z) { return (Rand.hash(s, x, z) >>> 11) * 0x1.0p-53 * 2 - 1; }
     static long SEED;
+    static final Map<String, Integer> NPC = new TreeMap<>();
     static double AMP = 1;
     static int natural(int x, int z) {
         return (int) (72 + AMP * (14 * vnoise(SEED, x / 260.0, z / 260.0) + 6 * vnoise(SEED + 1, x / 70.0, z / 70.0)) + 2 * vnoise(SEED + 2, x / 17.0, z / 17.0));
@@ -43,6 +44,7 @@ public class TestRun {
         }
         int i(int x, int y, int z) { return ((y - MINY) * 16 + z) * 16 + x; }
         protected void put(int x, int y, int z, String s) { v[i(x - minX, y, z - minZ)] = id(s); }
+        @Override protected void spawn(int x, int y, int z, String role) { NPC.merge(role, 1, Integer::sum); }
         String get(int x, int y, int z) { return pal.get(v[i(x - minX, y, z - minZ)]); }
         public int ground(int x, int z) {
             for (int y = MINY + H - 1; y > MINY; y--) if (!soft(get(x, y, z))) return y;
@@ -110,6 +112,7 @@ public class TestRun {
                 }
             }
         for (DataOutputStream d : vox.values()) d.close();
+        System.out.println("npcs " + NPC);
         System.out.println("chunks " + n + " in " + (System.currentTimeMillis() - t0) + " ms");
         try (DataOutputStream d = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(out + "/top.bin")))) {
             d.writeInt(x0); d.writeInt(z0); d.writeInt(W); d.writeInt(L);

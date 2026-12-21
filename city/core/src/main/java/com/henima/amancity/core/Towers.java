@@ -60,6 +60,8 @@ public final class Towers {
         int mid = (u0 + u1) / 2;
         f.box(mid - 1, 1, v0, mid + 1, 3, v0, Parts.AIR);
         f.box(mid - 2, 4, v0 - 2, mid + 2, 4, v0 - 1, frame);           // canopy
+        f.npc(mid, 1, v0 + 3, "office");
+        if (r.chance(0.5)) f.npc(mid + 2, 1, v0 - 2, "office");
         if (crownType.equals("pagoda")) pagodaCrown(f, (u0 + u1) / 2, (v0 + v1) / 2, Math.min(u1 - u0, v1 - v0) / 2 - 1, h + 2, r);
         else if (crownType.equals("flat")) helipad(f, (u0 + u1) / 2, (v0 + v1) / 2, Math.min(u1 - u0, v1 - v0) / 2 - 1, h + 1, r);
         else crown(f, (u0 + u1) / 2, (v0 + v1) / 2, h, r, false);
@@ -191,6 +193,8 @@ public final class Towers {
         for (int i = 0; i < 3; i++) f.set(r.range(u0 + 2, u1 - 2), top + 2, r.range(v0 + 2, v1 - 2), "minecraft:smoker[facing=" + f.f(Frame.FRONT) + "]");
         // entrance and shop awnings
         int mid = (u0 + u1) / 2;
+        if (shops) { f.npc(u0 + 3, 1, v0 + 2, r.chance(0.3) ? "chef" : "shopkeeper"); if (r.chance(0.4)) f.npc(u1 - 3, 1, v0 + 2, "shopkeeper"); }
+        f.npc(mid, base + 1, v1 - 2, office ? "office" : "resident");
         if (shops) {
             String aw = r.pick(AWNING);
             for (int u = u0; u <= u1; u++) f.set(u, 4, v0 - 1, aw);
@@ -223,6 +227,7 @@ public final class Towers {
         f.box(u0 + 2, 1, v0 + 1, u0 + 2, 1, v0 + 1, Parts.AIR);
         int mid = (u0 + u1) / 2;
         f.box(mid, 1, v0, mid + 1, 2, v0, Parts.AIR);
+        f.npc(u0 + 2, 1, v0 + 2, "shopkeeper");
     }
 
     /** small plaza with benches and a fountain */
@@ -239,6 +244,7 @@ public final class Towers {
             }
         }
         f.box(cu, 1, cv, cu, 3, cv, "minecraft:quartz_pillar[axis=y]");
+        f.npc(2, 1, cv, "resident"); f.npc(f.W - 3, 1, cv + 2, "resident");
         for (int[] t : new int[][]{{2, 2}, {f.W - 3, 2}, {2, f.D - 3}, {f.W - 3, f.D - 3}}) {
             f.set(t[0], 0, t[1], "minecraft:grass_block");
             Parts.tree(o, f.x(t[0], t[1]), lot.y, f.z(t[0], t[1]), r, r.pick("cherry", "oak", "birch"));

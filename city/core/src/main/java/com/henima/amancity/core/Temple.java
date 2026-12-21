@@ -105,6 +105,7 @@ public final class Temple {
                 if ((v - va) % 10 == 3) f.set(streetRight ? us + 1 : us - 1, 7, v, Parts.hanzi(r.nextInt(16), towardWall));
             }
             f.set(streetRight ? us + 1 : us - 1, 5, v, "minecraft:deepslate_tile_slab[type=bottom]");
+            if ((v - va) % 5 == 2) f.npc(streetRight ? us - 2 : us + 2, 1, v, (v - va) % 15 == 2 ? "chef" : "shopkeeper");
         }
         Parts.tileGable(f, ua, ub, va, vb, 9, false, "dark", 1, WHITE);
     }
@@ -178,6 +179,10 @@ public final class Temple {
         f.box(b0 - 2, pt + 1, c0 - 2, b1 + 2, pt + 1, c1 + 2, WOOD);
         int top = Parts.tileHip(f, hu0 - 4, hv0 - 4, hu1 + 4, hv1 + 3, pt + 2, "dark");
         f.set(cu - 12, top, (hv0 + hv1) / 2, "minecraft:gold_block"); f.set(cu + 12, top, (hv0 + hv1) / 2, "minecraft:gold_block");
+        f.npc(cu - 2, py, c1 - 6, "monk"); f.npc(cu + 2, py, c1 - 6, "monk"); f.npc(cu + 4, 1, iv + 3, "monk");
+        f.npc(cu + 6, 1, kv + 9, "police");
+        for (int k = 0; k < 8; k++) f.npc(cu + (k % 2 == 0 ? -1 : 1) * (1 + k % 3), 1, n0 + 6 + k * (n1 - n0) / 8, "resident");
+        for (int k = 0; k < 4; k++) f.npc(cu + (k - 2) * 5, 1, iv - 6 + (k % 2) * 12, "resident");
         // trees: ginkgo and pines around the courtyard and behind the hall
         for (int i = 0; i < 14; i++) {
             int u = r.chance(0.5) ? r.range(2, cu - 20) : r.range(cu + 20, W - 3), v = r.range(hzv + 12, D - 4);

@@ -11,6 +11,8 @@ minecraft {
         server {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'info'
+            if (project.hasProperty('selftest')) property "${mod_id}.selftest", 'true'
+            args '--nogui'
             mods { "${mod_id}" { source sourceSets.main } }
         }
     }

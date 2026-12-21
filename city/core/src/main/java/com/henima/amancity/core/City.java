@@ -139,7 +139,7 @@ public final class City {
     static int[] interior(int bi0, int bj0, int bi1, int bj1) {
         return new int[]{bi0 * P + hw(bi0), bj0 * P + hw(bj0), (bi1 + 1) * P - hw(bi1 + 1) - 1, (bj1 + 1) * P - hw(bj1 + 1) - 1};
     }
-    double dist(double lx, double lz) { return layout == Layout.SQUARE ? Math.max(Math.abs(lx), Math.abs(lz)) : Math.hypot(lx, lz); }
+    public double dist(double lx, double lz) { return layout == Layout.SQUARE ? Math.max(Math.abs(lx), Math.abs(lz)) : Math.hypot(lx, lz); }
     /** the edge of the built-up area (streets stop here) */
     double edge() { return layout == Layout.RING ? ring - 6 : R - 8; }
     boolean inside(int[] rc) {
@@ -331,6 +331,9 @@ public final class City {
         boolean onV = dx >= -hx && dx < hx, onH = dz >= -hz && dz < hz;
         boolean old = oldTown(lx, lz);
         if (onV && onH) {
+            int pv0 = dx + hx, ph0 = dz + hz;
+            if (pv0 == 2 && ph0 == 2 && Math.floorMod(Rand.hash(seed, kx, kz, 41), hx == 8 && hz == 8 ? 2 : 5) == 0)
+                o.npc(x, (int) Math.floor(column(lx, lz).h) + 1, z, old ? "soldier" : "police");
             // traffic lights at avenue crossings
             if (!old && hx == 8 && hz == 8 && layout != Layout.TERRAIN) {
                 int pv = dx + hx, ph = dz + hz;
@@ -424,6 +427,10 @@ public final class City {
             int x0 = gx - (alongX ? hu : hv), x1 = gx + (alongX ? hu : hv), z0 = gz - (alongX ? hv : hu), z1 = gz + (alongX ? hv : hu);
             if (!o.touches(x0 - 6, z0 - 6, x1 + 6, z1 + 6)) continue;
             gateTower(o, x0, z0, x1, z1, top + 1);
+            int ox = alongX ? 0 : (g[0] > 0 ? 10 : -10), oz = alongX ? (g[1] > 0 ? 10 : -10) : 0;
+            o.npc(gx + ox + (alongX ? -2 : 0), G + 1, gz + oz + (alongX ? 0 : -2), "soldier");
+            o.npc(gx + ox + (alongX ? 2 : 0), G + 1, gz + oz + (alongX ? 0 : 2), "soldier");
+            o.npc(gx + (alongX ? hu + 3 : 0), top + 1, gz + (alongX ? 0 : hu + 3), "soldier");
         }
         for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) {
             int gx = cx + sx * (L - 4), gz = cz + sz * (L - 4);

@@ -73,6 +73,7 @@ public final class Houses {
             f.box(u0, 0, v1 + 2, u1 - 2, 0, v1 + 2, "minecraft:moss_block");
         }
         f.set(u1 + 1, 1, v0 + 1, "minecraft:smoker[facing=" + f.f(Frame.RIGHT) + "]");               // AC outdoor unit
+        if (r.chance(0.45)) f.npc(gate + 1, 2, v0 + 2, "resident");
     }
 
     /** Kyoto machiya: narrow two-storey wooden town house with lattice front, built to the street */
@@ -97,6 +98,7 @@ public final class Houses {
         // first-floor eave (hisashi) along the street
         for (int u = u0 - 0; u <= u1; u++) f.set(u, 5, v0 - 1, "minecraft:deepslate_tile_stairs[facing=" + f.f(Frame.BACK) + "]");
         f.set(u1 - 1, 2, v0 - 1, "minecraft:potted_bamboo");
+        if (r.chance(0.5)) f.npc(u0 + 2, 2, v0 + 3, r.chance(0.5) ? "shopkeeper" : "resident");
         Parts.gentle(f, u0, u1, v0, v1, 9, true, Parts.TILE, plaster, 1);
         // small courtyard garden behind
         if (f.D - v1 > 2) { f.box(u0, 0, v1 + 1, u1, 0, f.D - 1, "minecraft:moss_block"); Parts.stoneLantern(o, f.x(u0 + 1, v1 + 2), lot.y, f.z(u0 + 1, v1 + 2)); }
@@ -123,6 +125,7 @@ public final class Houses {
         for (int v = v0; v <= v1; v++) for (int u : new int[]{u0, u1}) f.set(u, 6, v, trim);
         f.set(u0 + 2, 5, v0 + 2, "minecraft:glowstone");
         Parts.door(f, "minecraft:spruce_door", u0 + hw / 2, 2, v0, Frame.BACK);
+        if (r.chance(0.45)) f.npc(u0 + 2, 2, v0 + 2, "resident");
         boolean gableToStreet = r.chance(0.5);
         Parts.gable(f, u0, u1, v0, v1, 7, !gableToStreet, roof, wall, 1, true);
         // window in the gable
@@ -154,6 +157,7 @@ public final class Houses {
             for (int y = 5; y <= top; y += 4) f.box(u + 1, y, v0 + 1, u1 - 1, y, v1 - 1, "minecraft:spruce_planks");
             f.set(u + 1, 4, v0 + 2, "minecraft:glowstone");
             Parts.door(f, "minecraft:spruce_door", u + w / 2, 2, v0, Frame.BACK);
+            if (r.chance(0.35)) f.npc(u + 2, 2, v0 + 3, r.chance(0.4) ? "shopkeeper" : "resident");
             Parts.gable(f, u, u1, v0, v1, top + 1, false, r.pick(Parts.BLACK, Parts.DARK, Parts.TILE), wall, 0, true);
             f.set(u + w / 2, top + 3, v0, "minecraft:glass");
             u += w;
@@ -203,6 +207,8 @@ public final class Houses {
         for (int u = pu0; u <= pu1; u += 4) f.set(u, -2, pv0, "minecraft:sea_lantern");
         for (int u = pu1 + 2; u < W - 2; u++) f.box(u, 0, pv0, u, 0, pv1, "minecraft:birch_planks");
         Parts.tree(o, f.x(W - 4, 4), lot.y, f.z(W - 4, 4), r, r.pick("birch", "oak", "cherry"));
+        f.npc(u0 + 4, 2, v0 + 3, "resident");
+        if (r.chance(0.5)) f.npc(pu1 + 2 > W - 2 ? 3 : pu1 + 2, 1, pv0 - 2, "resident");
         Parts.tree(o, f.x(2, D - 3), lot.y, f.z(2, D - 3), r, r.pick("birch", "pine"));
     }
 
@@ -240,6 +246,8 @@ public final class Houses {
             if (p == q) { for (int u = u0 - 1; u <= u1 + 1; u++) f.set(u, y + 2, p, "minecraft:dark_oak_log[axis=" + (f.right.alongX() ? "x" : "z") + "]"); break; }
         }
         f.set(u1 + 1, 1, v1 - 1, "minecraft:composter");
+        f.npc(u0 + 3, 2, v0 + 3, "resident");
+        f.npc(u1 + 2 < f.W ? u1 + 1 : u0 - 1, 1, v0 + 2, "farmer");
         f.box(u0 - 1, 1, v1 + 1, u0 + 1, 1, v1 + 1, "minecraft:oak_log[axis=" + (f.right.alongX() ? "x" : "z") + "]");                    // woodpile
     }
 }

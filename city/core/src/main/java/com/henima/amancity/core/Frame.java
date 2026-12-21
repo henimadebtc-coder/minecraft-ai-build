@@ -23,6 +23,7 @@ public final class Frame {
     public void box(int u0, int y0_, int v0, int u1, int y1, int v1, String s) {
         o.box(x(u0, v0), y0 + y0_, z(u0, v0), x(u1, v1), y0 + y1, z(u1, v1), s);
     }
+    public void npc(int u, int y, int v, String role) { o.npc(x(u, v), y0 + y, z(u, v), role); }
     public boolean touches(int u0, int v0, int u1, int v1) { return o.touches(x(u0, v0), z(u0, v0), x(u1, v1), z(u1, v1)); }
     public static final int FRONT = 0, RIGHT = 1, BACK = 2, LEFT = 3;
     /** local direction -> world direction */

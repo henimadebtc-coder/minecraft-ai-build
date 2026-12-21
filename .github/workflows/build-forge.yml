@@ -33,6 +33,25 @@ jobs:
             echo "::endgroup::"
           done
           mkdir -p /tmp/dist && cp amanbuild/build/libs/*.jar amancity/build/libs/*.jar /tmp/dist/ && ls -la /tmp/dist
+      - name: Self-test amancity on a real 1.20.1 server
+        working-directory: forge-1.20.1/amancity
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          printf 'level-seed=amancity\nonline-mode=false\nview-distance=4\nsimulation-distance=4\nspawn-protection=0\nmax-tick-time=-1\nsync-chunk-writes=false\n' > run/server.properties
+          timeout 1500 ./gradlew runServer -Pselftest=1 -Pforge_version="$FORGE" > /tmp/server.log 2>&1 < /dev/null || true
+          grep -a "\[selftest\]" /tmp/server.log | sed -E 's/^.*\[selftest\]/[selftest]/' | cut -c1-2000 || true
+          if ! grep -aq "\[selftest\] RESULT PASS" /tmp/server.log; then
+            echo "--- self-test did not pass; errors and end of log:"
+            grep -aiE "exception|error|caused by" /tmp/server.log | grep -v "DEBUG" | head -60 | cut -c1-400
+            tail -80 /tmp/server.log | cut -c1-400
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-log
+          path: /tmp/server.log
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: forge-1.20.1-jars

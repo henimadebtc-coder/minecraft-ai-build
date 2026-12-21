@@ -26,6 +26,8 @@ public final class HongKong {
         int mid = (u0 + u1) / 2;
         f.box(mid - 1, 1, v0, mid + 1, 3, v0, Parts.AIR);
         f.set(mid, 4, v0 - 1, Parts.hanzi(r.nextInt(16), f.dir(Frame.BACK)));
+        f.npc(u0 + 3, 1, v0 + 3, "shopkeeper"); f.npc(u1 - 3, 1, v0 + 3, r.chance(0.5) ? "chef" : "shopkeeper");
+        f.npc(mid, 1, v0 - 2, "resident"); f.npc(mid + 4, top + 2, (v0 + v1) / 2, "resident");
     }
 
     static boolean plus(int du, int dv, int arm, int core) {
@@ -110,6 +112,8 @@ public final class HongKong {
             f.set(u + 1, 3, v0 + 1, "minecraft:glowstone");
             // shop: rolled-up shutter look, goods, a lit sign over the door
             f.box(u + 2, 1, v0, u + 3, 2, v0, Parts.AIR);
+            if (r.chance(0.6)) f.npc(u + 2, 1, v0 + 2, r.chance(0.35) ? "chef" : "shopkeeper");
+            if (r.chance(0.3)) f.npc(u + 3, 1, v0 - 2, "resident");
             // verandah balconies with railings on alternate floors
             for (int fl = 1; fl < floors; fl += 2) {
                 int y = 4 + fl * 3;
@@ -165,6 +169,7 @@ public final class HongKong {
                 f.set(u, 0, v, u == cu0 || u == cu1 || v == c0 || v == c1 || v == (c0 + c1) / 2 ? "minecraft:white_concrete" : "minecraft:green_terracotta");
             for (int v : new int[]{c0 + 1, c1 - 1}) { f.box(W / 2, 1, v, W / 2, 4, v, "minecraft:iron_bars"); f.set(W / 2, 4, v, "minecraft:white_concrete"); }
             for (int u = 2; u < W - 2; u += 7) for (int v : new int[]{c0 - 1, c1 + 1}) Parts.tree(o, f.x(u, v), lot.y, f.z(u, v), r, "small");
+            f.npc(W / 2 - 3, 1, (c0 + c1) / 2 - 3, "resident"); f.npc(W / 2 + 3, 1, (c0 + c1) / 2 + 3, "resident"); f.npc(cu0 - 2, 1, c0 + 2, "resident");
         }
     }
 }

@@ -82,6 +82,9 @@ public final class Civic {
                 f.box(u - 1, 0, v - 1, u + 1, 0, v + 1, "minecraft:grass_block");
                 Parts.tree(o, f.x(u, v), lot.y, f.z(u, v), r, "oak");
             }
+        f.npc(cu - 9, 1, fv, "police"); f.npc(cu + 9, 1, fv, "police"); f.npc(cu, 1, fv - 10, "police");
+        f.npc(cu - 4, 3, v0 - 2, "soldier"); f.npc(cu + 4, 3, v0 - 2, "soldier");
+        f.npc(cu - 6, 1, fv + 10, "office"); f.npc(cu + 6, 1, fv + 12, "office"); f.npc(cu + 14, 1, fv - 4, "resident"); f.npc(cu - 14, 1, fv - 6, "resident");
         for (int i = -2; i <= 2; i++) {
             int u = cu + i * 4, v = v0 - 8;
             f.box(u, 1, v, u, 12, v, "minecraft:iron_bars");
@@ -130,6 +133,8 @@ public final class Civic {
                 // roof canopy over the upper stands
                 if (s >= 7 && s < 22.5) o.set(x, y + 29, z, (Math.floorMod((int) (Math.atan2(dz, dx) * 30), 4) == 0) ? "minecraft:white_concrete" : "minecraft:white_stained_glass");
             }
+        for (int i = 0; i < 4; i++) o.npc(cx - 10 + i * 6, y + 1, cz + (i % 2 == 0 ? 4 : -4), "resident");
+        o.npc(cx + (longX ? A0 + 30 : 0), y + 1, cz + (longX ? 0 : A0 + 30), "police");
         // floodlight masts
         for (int[] q : new int[][]{{1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) {
             int mx = cx + q[0] * (int) ((A0 + 19) * 0.72), mz = cz + q[1] * (int) ((B0 + 19 * B0 / (double) A0) * 0.72);
@@ -173,6 +178,7 @@ public final class Civic {
             if (a < D - 4) f.set(W / 2 + 2, 1, a, "minecraft:oak_stairs[facing=" + f.f(Frame.RIGHT) + "]");
         }
         if (japanese) for (int[] p : new int[][]{{W / 2 - 3, 3}, {W / 2 + 3, 3}}) Parts.stoneLantern(o, f.x(p[0], p[1]), lot.y, f.z(p[0], p[1]));
+        f.npc(W / 2, 1, D / 2 - 4, "resident"); f.npc(W / 2 + 6, 1, D / 2, "resident"); if (r.chance(0.5)) f.npc(4, 1, D / 2, "resident");
     }
 
     /** Shinto shrine: torii, stone path, lanterns, hall with copper roof, sacred tree */
@@ -206,6 +212,7 @@ public final class Civic {
         f.box(cu - 1, 3, v0, cu + 1, 5, v0, Parts.AIR);
         f.set(cu, 5, v0 - 1, "minecraft:bell[attachment=ceiling,facing=" + f.f(Frame.FRONT) + "]");
         Parts.gable(f, cu - hw, cu + hw, v0, v1, 7, true, Parts.COPPER, "minecraft:dark_oak_planks", 2, false);
+        f.npc(cu, 3, (v0 + v1) / 2, "monk"); f.npc(cu + 2, 1, v0 - 4, "resident");
         // sacred tree
         Parts.tree(o, f.x(W - 4, D - 6), lot.y, f.z(W - 4, D - 6), r, "oak");
         Parts.tree(o, f.x(3, D - 6), lot.y, f.z(3, D - 6), r, "cherry");

@@ -65,6 +65,7 @@ public final class China {
         Parts.tree(o, f.x(cu - 3, cv), lot.y, f.z(cu - 3, cv), r, r.pick("oak", "sakura", "small"));
         f.set(cu + 3, 1, cv, "minecraft:cauldron");
         f.set(cu + 3, 1, cv + 2, "minecraft:potted_bamboo"); f.set(cu - 1, 1, mv0 - 1, "minecraft:potted_red_tulip");
+        if (r.chance(0.6)) f.npc(cu + 1, 1, cv - 2, "resident");
     }
 
     /** a Chinese temple compound: red walls, gate hall, tall brick pagoda, main hall with orange-tile hip roof */
@@ -80,6 +81,7 @@ public final class China {
         hall(f, cu - 10, cu + 10, D - 14, D - 3, 9, Frame.FRONT, "orange", true);
         for (int i = 0; i < 6; i++) { int u = r.chance(0.5) ? 3 : W - 4, v = r.range(8, D - 16); Parts.tree(o, f.x(u, v), lot.y, f.z(u, v), r, "pine"); }
         f.set(cu, 1, D / 2 + 8, "minecraft:cauldron"); f.set(cu, 2, D / 2 + 8, "minecraft:campfire[lit=true]");
+        f.npc(cu - 2, 1, D / 2 + 10, "monk"); f.npc(cu + 3, 1, D - 17, "monk"); f.npc(cu + 1, 1, 9, "resident");
     }
 
     /** square brick pagoda (Big Wild Goose style): stepped storeys with corbelled eaves, arched windows */
@@ -138,6 +140,7 @@ public final class China {
             g.set(u, y, v, edge ? ((u - u0) % 3 == 2 || (v - v0) % 3 == 2 || y == y2 + 6 ? RED : LATTICE) : Parts.AIR);
         }
         g.set(cu, y2 + 2, cv, "minecraft:note_block");
+        f.npc(cu - 4, 1, cv - hd - 2, "soldier"); f.npc(cu + 4, 1, cv - hd - 2, "soldier"); f.npc(cu, bh + 2, cv, "resident");
         Parts.tileHip(g, u0 - 1, v0 - 1, u1 + 1, v1 + 1, y2 + 7, "gray");
     }
 
@@ -188,6 +191,7 @@ public final class China {
         // bamboo groves and trees
         for (int i = 0; i < 25; i++) { int u = r.range(2, W - 3), v = r.range(2, 6); f.box(u, 1, v, u, r.range(4, 7), v, "minecraft:bamboo[age=1,leaves=large,stage=0]"); }
         for (int i = 0; i < 6; i++) { int u = r.range(3, W - 4), v = r.range(8, D - 8); Parts.tree(o, f.x(u, v), lot.y, f.z(u, v), r, r.pick("pine", "sakura", "maple")); }
+        f.npc(au, 2, av, "resident"); f.npc(cu + 3, 1, 4, "resident"); f.npc(4, 1, D - 6, "resident");
     }
 
     /** imperial palace in a 2x3 superblock: red walls, Meridian Gate, golden-water stream with bridges,
@@ -276,6 +280,10 @@ public final class China {
             hall(f, cu - 22, cu - 15, rv + 2, rv + 10, 6, Frame.RIGHT, roof, false);
             hall(f, cu + 15, cu + 22, rv + 2, rv + 10, 6, Frame.LEFT, roof, false);
         }
+        for (int du : new int[]{-10, -4, 4, 10}) f.npc(cu + du, 1, 3, "soldier");
+        f.npc(cu - 5, 1, g2 - 3, "soldier"); f.npc(cu + 5, 1, g2 - 3, "soldier");
+        f.npc(cu - 8, 7, tv0 + 8, "soldier"); f.npc(cu + 8, 7, tv0 + 8, "soldier");
+        f.npc(cu - 3, 1, sv + 8, "office"); f.npc(cu + 3, 1, sv + 10, "office"); f.npc(cu, 7, hv + 9, "monk");
         // bronze cauldrons and pines in the outer courts
         for (int du : new int[]{-24, 24}) { f.set(cu + du, 1, tv0 - 4, "minecraft:cauldron"); }
         for (int i = 0; i < 8; i++) { int u = r.chance(0.5) ? r.range(10, 18) : r.range(W - 19, W - 11), v = r.range(30, 54); Parts.tree(o, f.x(u, v), lot.y, f.z(u, v), r, "pine"); }
