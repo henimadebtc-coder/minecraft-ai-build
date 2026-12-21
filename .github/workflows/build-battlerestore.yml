@@ -145,11 +145,15 @@ jobs:
           用法：放一个「战场复原核心」，右键它，选圈多大，开打。停火 5 分钟后自动复原。
 
           0.2.0 新增「气象站」：给一片区域单独定天气（雨、雷暴、雪、浓雾、沙尘暴、强制晴天）和季节（秋天树叶变黄变红、飘落）。
+
+          0.3.0 新增「防刷怪装置」：圈起来的区域里不再自然刷怪，可选挡住动物、停用刷怪笼、清掉闯进来的怪。
           [完整说明](https://github.com/${GITHUB_REPOSITORY}/blob/battlerestore/battlerestore/README.md)（先看「一定要知道的几件事」）
 
           ![效果](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/battlerestore/battlerestore/docs/preview.jpg)
 
           ![气象站](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/battlerestore/battlerestore/docs/weather.jpg)
+
+          ![防刷怪装置](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/battlerestore/battlerestore/docs/guard.jpg)
 
           本次构建：${GITHUB_SHA::7}
           NOTES
