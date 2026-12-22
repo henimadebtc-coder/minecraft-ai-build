@@ -9,8 +9,10 @@ public final class Parts {
     public static final String MAPLE2 = "yuushya:average_maple_leaves[facing=east]|minecraft:acacia_leaves[persistent=true]";
 
     /** tree standing on ground block (x, y, z) */
-    public static void tree(Out o, int x, int y, int z, Rand r, String kind) {
-        if (!o.touches(x - 6, z - 6, x + 6, z + 6)) { r.next(); return; }
+    public static void tree(Out o, int x, int y, int z, Rand parent, String kind) {
+        // always take exactly one number from the caller, or buildings would differ between chunks
+        Rand r = new Rand(parent.next());
+        if (!o.touches(x - 6, z - 6, x + 6, z + 6)) return;
         String log, leaf, leaf2;
         int h, rad;
         switch (kind) {

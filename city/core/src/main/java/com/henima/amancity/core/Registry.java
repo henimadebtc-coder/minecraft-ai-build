@@ -40,6 +40,20 @@ public final class Registry {
         add("palace", 102, 158, China::palace);
         add("hk_estate", 44, 44, (o, l, r) -> HongKong.estate(o, l, r, 120));
         add("tong_lau", 40, 18, HongKong::tongLau);
+        add("tv_tower", 44, 44, Landmarks::tvTower);
+        add("funfair", 100, 46, Landmarks::funfair);
+        add("mall", 46, 46, Landmarks::mall);
+        add("school", 48, 46, Landmarks::school);
+        add("hospital", 46, 46, Landmarks::hospital);
+        add("block_nordic", 50, 46, (o, l, r) -> Fabric.lot(o, l, r, "nordic", 3, 5, false));
+        add("block_neon", 50, 46, (o, l, r) -> Fabric.lot(o, l, r, "jp", 4, 10, true));
+        add("block_hongkong", 50, 46, (o, l, r) -> Fabric.lot(o, l, r, "hk", 5, 9, true));
+        add("block_china", 50, 46, (o, l, r) -> Fabric.lot(o, l, r, "cn", 3, 5, false));
+        for (String k : Sky.SHAPES) add("tower_" + k, 44, 44, (o, l, r) -> Sky.tower(o, l, r, 150, k, "spire"));
+        add("windmill", 21, 25, Rural::windmill);
+        add("barn", 16, 15, Rural::barn);
+        add("stilt_house", 16, 15, Rural::stilt);
+        add("village_pagoda", 21, 25, Rural::pagoda);
         add("rainbow_estate", 44, 44, HongKong::rainbow);
     }
     public static boolean draw(String name, Out o, Lot lot, Rand r) {

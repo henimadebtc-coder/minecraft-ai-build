@@ -1,1 +1,5 @@
-{ "entity.amancity.citizen": "市民" }
+{
+  "entity.amancity.citizen": "市民",
+  "block.amancity.elevator": "电梯",
+  "amancity.elevator.hint": "电梯 %s / %s 层　跳跃 = 上楼　潜行 = 下楼"
+}

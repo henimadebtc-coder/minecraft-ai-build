@@ -23,6 +23,9 @@ jobs:
               | grep -o '<version>1\.20\.1-47\.[^<]*</version>' | sed 's/<[^>]*>//g; s/^1\.20\.1-//' | sort -V | tail -1)
           echo "Forge for 1.20.1: $V"
           echo "FORGE=$V" >> $GITHUB_ENV
+      - name: Check that no building or city breaks at chunk borders
+        run: |
+          mkdir -p /tmp/cc && javac -d /tmp/cc city/core/src/main/java/com/henima/amancity/core/*.java && javac -cp /tmp/cc -d /tmp/cc city/core/test/SeamTest.java && java -Xmx5g -cp /tmp/cc SeamTest
       - uses: gradle/actions/setup-gradle@v4
       - name: Build
         working-directory: forge-1.20.1
@@ -75,10 +78,11 @@ jobs:
             TAG="$MOD-forge-1.20.1-v$V"
             if [ "$MOD" = "amancity" ]; then
               TITLE="安缦都市 Aman City $V（MC 1.20.1 Forge）"
-              BODY="自动生成大型城市（摩天楼 CBD、市政中心、体育场、日式/北欧街区、富人区别墅）和带稻田的乡村。
+              BODY="自动生成能走进去的大型城市：日式/北欧/港式/中式，环形、方形、依山三种布局；异形摩天楼（楼梯+电梯通到每一层）、连续街墙、河流与桥、林荫大道、地铁、内外环高架和匝道、电视塔、游乐园、商场、学校、医院、市民 NPC，以及各文化的乡村。
 
           安装：把 \`$(basename "$JAR")\` 放进 1.20.1 Forge 的 \`mods\` 文件夹。只在**新生成的区块**里出现，旧地图要往没去过的地方走。
           命令：\`/amancity city\` 列出最近的城市，\`/amancity village\` 列出最近的村庄，点坐标会填好传送命令。
+          **电梯**：踩在电梯方块上，跳跃上楼、潜行下楼。**地铁**：站台箱子里有矿车，放到停车轨上，按黄线上的按钮发车。
           装了方块小镇会自动用它的沥青、做旧混凝土和枫叶，没装也能用。"
             else
               TITLE="安缦建材 Aman Build $V（MC 1.20.1 Forge）"

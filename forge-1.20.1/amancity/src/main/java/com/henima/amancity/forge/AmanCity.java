@@ -1,6 +1,14 @@
 package com.henima.amancity.forge;
 
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Enemy;
@@ -27,6 +35,11 @@ public class AmanCity {
     public static final String MOD_ID = "amancity";
     static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(ForgeRegistries.FEATURES, MOD_ID);
     static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
+    static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
+    static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
+    public static final RegistryObject<Block> ELEVATOR = BLOCKS.register("elevator",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(s -> 9)));
+    public static final RegistryObject<Item> ELEVATOR_ITEM = ITEMS.register("elevator", () -> new BlockItem(ELEVATOR.get(), new Item.Properties()));
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> CITY = FEATURES.register("city", () -> new CityFeature(NoneFeatureConfiguration.CODEC));
     public static final RegistryObject<EntityType<Citizen>> CITIZEN = ENTITIES.register("citizen",
             () -> EntityType.Builder.<Citizen>of(Citizen::new, MobCategory.CREATURE).sized(0.6f, 1.8f).clientTrackingRange(10).build("amancity:citizen"));
@@ -35,6 +48,11 @@ public class AmanCity {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         FEATURES.register(bus);
         ENTITIES.register(bus);
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        bus.addListener((BuildCreativeModeTabContentsEvent e) -> { if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) e.accept(ELEVATOR_ITEM.get()); });
+        MinecraftForge.EVENT_BUS.addListener(Elevator::onJump);
+        MinecraftForge.EVENT_BUS.addListener(Elevator::onTick);
         bus.addListener((EntityAttributeCreationEvent e) -> e.put(CITIZEN.get(), Citizen.attributes().build()));
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> CityCommand.register(e.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener(AmanCity::onFinalizeSpawn);

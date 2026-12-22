@@ -142,6 +142,8 @@ public class Citizen extends PathfinderMob implements Merchant, RangedAttackMob 
         if (tickCount % 40 == 0 && getHealth() < getMaxHealth() && getTarget() == null) heal(1f);
         if (tradingPlayer != null && (!tradingPlayer.isAlive() || tradingPlayer.distanceToSqr(this) > 64)) tradingPlayer = null;
         if (tradingPlayer != null) { getNavigation().stop(); getLookControl().setLookAt(tradingPlayer, 30f, 30f); }
+        // people go home after dark and stay in; the guards keep walking their beat
+        if (home != null && !role().guard && tickCount % 40 == 5) restrictTo(home, level().isNight() ? 4 : role().radius);
         long day = level().getDayTime() / 24000L;
         if (offers != null && day != lastRestock) { lastRestock = day; for (MerchantOffer o : offers) o.resetUses(); }
     }
@@ -159,7 +161,7 @@ public class Citizen extends PathfinderMob implements Merchant, RangedAttackMob 
 
     private static final String[][] LINES = {
             {"今天天气不错。", "这条街晚上也很安全。", "听说城东新开了一家店。", "你是新来的吗？欢迎！"},
-            {}, {}, {"加班中……", "下午还有个会。", "地铁又晚点了。"},
+            {}, {}, {"加班中……", "下午还有个会。", "地铁又晚点了。", "坐电梯：踩在上面，跳一下上楼，蹲一下下楼。"},
             {"城市治安良好，有事找我。", "夜里请注意安全，怪物交给我们。", "需要帮忙吗？"},
             {"阵地稳固。", "城墙上一切正常。", "我们负责城市的安全。"}, {}, {}};
 
@@ -172,6 +174,7 @@ public class Citizen extends PathfinderMob implements Merchant, RangedAttackMob 
             openTradingScreen(player, Component.literal(r.zh), 1);
             return InteractionResult.CONSUME;
         }
+        if (!r.guard && level().isNight() && getRandom().nextInt(3) > 0) { player.sendSystemMessage(Component.literal("<" + r.zh + "> 这么晚了，早点休息吧。")); return InteractionResult.CONSUME; }
         String[] ls = LINES[r.ordinal()];
         if (ls.length > 0) player.sendSystemMessage(Component.literal("<" + r.zh + "> " + ls[getRandom().nextInt(ls.length)]));
         return InteractionResult.CONSUME;

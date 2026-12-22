@@ -79,7 +79,10 @@ public final class WorldPlan {
         int[] s = h.clone();
         java.util.Arrays.sort(s);
         if (s[0] < sea + 1 || s[8] - s[0] > 12) return null;
-        return new Village(cx, cz, R, s[4], Rand.hash(seed, 4004, vi, vj));
+        // the countryside shares the culture of the nearest city
+        String cul = "jp"; double best = 1e18;
+        for (int a = ci - 1; a <= ci + 1; a++) for (int b = cj - 1; b <= cj + 1; b++) { Optional<City> c = city(a, b); if (c.isPresent()) { double d = Math.hypot(c.get().cx - cx, c.get().cz - cz); if (d < best) { best = d; cul = c.get().culture; } } }
+        return new Village(cx, cz, R, s[4], Rand.hash(seed, 4004, vi, vj), cul);
     }
 
     /** draw everything that touches this chunk column */

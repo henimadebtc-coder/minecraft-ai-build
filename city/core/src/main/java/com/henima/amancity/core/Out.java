@@ -35,5 +35,10 @@ public abstract class Out {
     }
     /** the game adapter creates the entity here; previews ignore it */
     protected void spawn(int x, int y, int z, String role) {}
+    /** a chest with random loot: home, shop, office, metro, temple */
+    public final void chest(int x, int y, int z, Dir front, String table) {
+        if (x >= minX && x <= maxX && z >= minZ && z <= maxZ && y > minY && y < maxY - 1) { put(x, y, z, "minecraft:chest[facing=" + front.id + "]"); loot(x, y, z, table); }
+    }
+    protected void loot(int x, int y, int z, String table) {}
     public final void air(int x0, int y0, int z0, int x1, int y1, int z1) { box(x0, y0, z0, x1, y1, z1, "minecraft:air"); }
 }

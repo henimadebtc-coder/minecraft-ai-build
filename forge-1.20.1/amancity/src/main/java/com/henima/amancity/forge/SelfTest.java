@@ -49,6 +49,22 @@ final class SelfTest {
                 for (Dir d : Dir.values()) Registry.draw(b.getKey(), probe, new Lot(0, 0, b.getValue()[0] - 1, b.getValue()[1] - 1, 64, d), new Rand(7));
             }
             log("buildings drawn: " + Registry.SIZE.size());
+            // 1b) the lift finds its next stop, and every chest table exists
+            BlockPos lp = new BlockPos(0, 250, 0);
+            level.setBlock(lp, AmanCity.ELEVATOR.get().defaultBlockState(), 2); level.setBlock(lp.above(5), AmanCity.ELEVATOR.get().defaultBlockState(), 2);
+            boolean lift = lp.above(5).equals(Elevator.next(level, lp, 1)) && lp.equals(Elevator.next(level, lp.above(5), -1)) && Elevator.next(level, lp, -1) == null;
+            log("lift: " + lift); if (!lift) fails++;
+            for (String n : new String[]{"home", "shop", "office", "metro", "temple"}) {
+                net.minecraft.world.level.storage.loot.LootTable lt = server.getLootData().getLootTable(new net.minecraft.resources.ResourceLocation("amancity", "chests/" + n));
+                int items = lt == net.minecraft.world.level.storage.loot.LootTable.EMPTY ? 0 : lt.getRandomItems(new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.ZERO).create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST)).size();
+                log("chest table " + n + ": " + items + " stacks"); if (items == 0) fails++;
+            }
+            // 1c) one chunk ring of every kind of city, so that streets, metro, river and boats are parsed too
+            for (String c : new String[]{"jp", "nordic", "hk", "cn"}) for (com.henima.amancity.core.City.Layout l : com.henima.amancity.core.City.Layout.values()) {
+                com.henima.amancity.core.Sampler flat = new com.henima.amancity.core.Sampler() { public int height(int x, int z) { return 70 + (int) (8 * Math.sin(x / 90.0)); } public int seaLevel() { return 63; } };
+                new com.henima.amancity.core.City(0, 0, 330, 70, 4L, c, l, flat).generate(probe);
+            }
+            log("cities drawn: 12, unknown blocks: " + ForgeOut.UNKNOWN.size());
             // 2) the nearest city
             WorldPlan plan = Plans.get(level, level.getChunkSource().getGenerator());
             List<int[]> cities = plan.nearby(0, 0, true, 1);
@@ -80,6 +96,10 @@ final class SelfTest {
                 Map<String, Integer> count = new TreeMap<>();
                 for (Citizen c : all) count.merge(c.role().id, 1, Integer::sum);
                 log("citizens in the 9x9 chunks: " + all.size() + " " + count);
+                int chests = 0, lifts = 0;
+                for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) for (net.minecraft.world.level.block.entity.BlockEntity be : level.getChunk((cx >> 4) + dx, (cz >> 4) + dz).getBlockEntities().values()) if (be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity) chests++;
+                for (int x = cx - 64; x < cx + 64; x++) for (int z = cz - 64; z < cz + 64; z++) for (int y = 40; y < 200; y++) if (Elevator.isLift(level, new BlockPos(x, y, z))) lifts++;
+                log("chests: " + chests + ", lift stops: " + lifts);
                 if (all.isEmpty()) { log("FAIL no citizens"); fails++; }
                 Citizen guard = all.stream().filter(c -> c.role().guard).findFirst().orElse(null);
                 if (guard == null) { log("no guard close by; spawning a police officer"); BlockPos p = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(cx, 0, cz));

@@ -127,14 +127,35 @@ public final class Civic {
                         o.set(x, yy, z, gate ? Parts.AIR : lat || yy > y + 25 ? "minecraft:white_concrete" : "minecraft:light_blue_stained_glass");
                     }
                     o.set(x, y, z, "minecraft:polished_andesite");
-                } else {
-                    o.set(x, y, z, "minecraft:polished_andesite");
+                } else {                                       // fan plaza: paving in rays, planters with trees, flags, kiosks
+                    double an = Math.atan2(dz, dx); int ray = Math.floorMod((int) Math.floor(an * 14 / Math.PI + 28), 2);
+                    boolean ringLine = Math.floorMod((int) s, 9) == 4;
+                    o.set(x, y, z, ringLine ? "minecraft:smooth_quartz" : ray == 0 ? "minecraft:polished_andesite" : "minecraft:light_gray_concrete");
                 }
+                if (s >= 7 && s < 22 && Math.floorMod((int) (an(dx, dz) * 24), 6) == 0 && (int) s % 5 == 2) o.set(x, y + 28, z, "minecraft:sea_lantern");
+                if (s >= -1 && s < 0 && Math.floorMod((int) (an(dx, dz) * 30), 7) == 0 && !(Math.abs(dx) <= 3 || Math.abs(dz) <= 3)) o.set(x, y, z, "minecraft:sea_lantern");
                 // roof canopy over the upper stands
                 if (s >= 7 && s < 22.5) o.set(x, y + 29, z, (Math.floorMod((int) (Math.atan2(dz, dx) * 30), 4) == 0) ? "minecraft:white_concrete" : "minecraft:white_stained_glass");
             }
         for (int i = 0; i < 4; i++) o.npc(cx - 10 + i * 6, y + 1, cz + (i % 2 == 0 ? 4 : -4), "resident");
         o.npc(cx + (longX ? A0 + 30 : 0), y + 1, cz + (longX ? 0 : A0 + 30), "police");
+        // the grounds: trees in planters, lamps, food stalls, flags by the main gate
+        for (int x = lot.x0 + 5; x <= lot.x1 - 5; x += 11) for (int z = lot.z0 + 5; z <= lot.z1 - 5; z += 11) {
+            int dx = x - cx, dz = z - cz; double s = Math.sqrt(dx * dx + (dz * (double) A0 / B0) * (dz * (double) A0 / B0)) - A0;
+            if (s < 31 || Math.abs(dx) < 6 || Math.abs(dz) < 6 || !o.touches(x - 5, z - 5, x + 5, z + 5)) continue;
+            long k = Rand.hash(x, z, 21);
+            switch ((int) Math.floorMod(k, 6)) {
+                case 0: Parts.lamp(o, x, y, z); break;
+                case 1: {
+                    String c = "minecraft:" + new String[]{"red", "blue", "orange"}[(int) Math.floorMod(k >> 6, 3)];
+                    o.box(x - 1, y + 1, z - 1, x + 1, y + 1, z + 1, "minecraft:spruce_planks"); o.box(x, y + 1, z, x, y + 1, z + 1, Parts.AIR);
+                    for (int i = 0; i < 4; i++) o.box(x + (i < 2 ? -1 : 1), y + 2, z + (i % 2 == 0 ? -1 : 1), x + (i < 2 ? -1 : 1), y + 3, z + (i % 2 == 0 ? -1 : 1), "minecraft:spruce_fence");
+                    for (int a = -2; a <= 2; a++) o.box(x + a, y + 4, z - 2, x + a, y + 4, z + 2, a % 2 == 0 ? c + "_wool" : "minecraft:white_wool");
+                    o.npc(x, y + 1, z, "chef"); break; }
+                default: o.box(x - 1, y + 1, z - 1, x + 1, y + 1, z + 1, "minecraft:polished_andesite_slab[type=bottom]"); o.set(x, y, z, "minecraft:grass_block"); o.set(x, y + 1, z, Parts.AIR); Parts.tree(o, x, y, z, new Rand(k), "small");
+            }
+        }
+        for (int i = -6; i <= 6; i += 2) { int fx = longX ? lot.x0 + 3 : cx + i * 2, fz = longX ? cz + i * 2 : lot.z0 + 3; o.box(fx, y + 1, fz, fx, y + 8, fz, "minecraft:iron_bars"); o.box(fx, y + 7, fz, fx, y + 8, fz + 1, Math.abs(i) % 4 == 0 ? "minecraft:red_wool" : "minecraft:white_wool"); }
         // floodlight masts
         for (int[] q : new int[][]{{1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) {
             int mx = cx + q[0] * (int) ((A0 + 19) * 0.72), mz = cz + q[1] * (int) ((B0 + 19 * B0 / (double) A0) * 0.72);
@@ -143,6 +164,7 @@ public final class Civic {
         }
     }
 
+    private static double an(int dx, int dz) { return Math.atan2(dz, dx); }
     /** park: lawn, cross paths, pond, trees, benches, lamps */
     public static void park(Out o, Lot lot, Rand r, boolean japanese) {
         Frame f = new Frame(o, lot);

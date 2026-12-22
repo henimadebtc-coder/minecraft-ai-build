@@ -19,6 +19,9 @@ public final class Frame {
     }
     public int x(int u, int v) { return ox + u * right.dx + v * in.dx; }
     public int z(int u, int v) { return oz + u * right.dz + v * in.dz; }
+    /** world -> lot coordinates */
+    public int u(int x, int z) { return (x - ox) * right.dx + (z - oz) * right.dz; }
+    public int v(int x, int z) { return (x - ox) * in.dx + (z - oz) * in.dz; }
     public void set(int u, int y, int v, String s) { o.set(x(u, v), y0 + y, z(u, v), s); }
     public void box(int u0, int y0_, int v0, int u1, int y1, int v1, String s) {
         o.box(x(u0, v0), y0 + y0_, z(u0, v0), x(u1, v1), y0 + y1, z(u1, v1), s);

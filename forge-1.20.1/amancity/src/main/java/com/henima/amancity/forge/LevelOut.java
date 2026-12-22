@@ -19,6 +19,10 @@ public final class LevelOut extends Out {
         this.level = level;
     }
     @Override protected void put(int x, int y, int z, String s) { level.setBlock(pos.set(x, y, z), ForgeOut.state(s), 2); count++; }
+    @Override protected void loot(int x, int y, int z, String table) {
+        net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity.setLootTable(level, level.getRandom(), new BlockPos(x, y, z), new net.minecraft.resources.ResourceLocation(AmanCity.MOD_ID, "chests/" + table));
+    }
+
     @Override protected void spawn(int x, int y, int z, String role) {
         Citizen c = AmanCity.CITIZEN.get().create(level);
         if (c == null) return;

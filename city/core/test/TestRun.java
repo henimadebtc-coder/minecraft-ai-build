@@ -77,12 +77,17 @@ public class TestRun {
         int ext = c.R + City.BLEND + 60, ccx = c.cx, ccz = c.cz;
         if (a.length > 2 && a[2].equals("at")) { ccx = Integer.parseInt(a[3]); ccz = Integer.parseInt(a[4]); ext = Integer.parseInt(a[5]); first = 6; }
         int x0 = ccx - ext, z0 = ccz - ext, x1 = ccx + ext, z1 = ccz + ext;
-        System.out.println("city " + c.cx + "," + c.cz + " R=" + c.R + " G=" + c.G + " " + c.label());
+        System.out.println("city " + c.cx + "," + c.cz + " R=" + c.R + " G=" + c.G + " " + c.label() + " " + c.features());
         for (int[] lm : c.landmarks()) System.out.println("landmark " + lm[4] + " " + lm[0] + "," + lm[1] + " .. " + lm[2] + "," + lm[3]);
         for (int[] v : plan.nearby(c.cx, c.cz, false, 6)) System.out.println("village " + v[0] + "," + v[1] + " R=" + v[2]);
         List<int[]> areas = new ArrayList<>();
         for (int k = first; k + 3 < a.length; k += 4) areas.add(new int[]{Integer.parseInt(a[k]), Integer.parseInt(a[k + 1]), Integer.parseInt(a[k + 2]), Integer.parseInt(a[k + 3])});
         int W = x1 - x0 + 1, L = z1 - z0 + 1;
+        // whole volume for vox.c: header, then for every column (z, x) its blocks from the bottom up
+        java.nio.channels.FileChannel fch = new RandomAccessFile(out + "/volume.bin", "rw").getChannel();
+        fch.truncate(0);
+        java.nio.ByteBuffer vb = fch.map(java.nio.channels.FileChannel.MapMode.READ_WRITE, 0, 24L + 2L * W * L * H).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        for (int v : new int[]{x0, MINY, z0, W, H, L}) vb.putInt(v);
         short[] topId = new short[W * L], topY = new short[W * L];
         Map<Integer, DataOutputStream> vox = new HashMap<>();
         for (int k = 0; k < areas.size(); k++) vox.put(k, new DataOutputStream(new BufferedOutputStream(new FileOutputStream(out + "/area" + k + ".bin"))));
@@ -96,6 +101,8 @@ public class TestRun {
                 for (int x = o.minX; x <= o.maxX; x++) for (int z = o.minZ; z <= o.maxZ; z++) {
                     if (x < x0 || x > x1 || z < z0 || z > z1) continue;
                     int ty = o.top(x - o.minX, z - o.minZ);
+                    int vo = 24 + 2 * (((z - z0) * W + (x - x0)) * H);
+                    for (int y = MINY; y <= ty; y++) vb.putShort(vo + 2 * (y - MINY), o.v[o.i(x - o.minX, y, z - o.minZ)]);
                     topY[(z - z0) * W + (x - x0)] = (short) ty;
                     topId[(z - z0) * W + (x - x0)] = o.v[o.i(x - o.minX, ty, z - o.minZ)];
                 }

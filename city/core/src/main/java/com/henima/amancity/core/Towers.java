@@ -189,19 +189,25 @@ public final class Towers {
         }
         Parts.flatRoof(f, u0, u1, v0, v1, top + 1, trim, trim);
         // roof clutter: water tank, AC units
-        if (r.chance(0.7)) { int u = r.range(u0 + 2, Math.max(u0 + 2, u1 - 4)); f.box(u, top + 2, v1 - 4, u + 2, top + 4, v1 - 2, "minecraft:spruce_planks"); }
+        if (r.chance(0.7)) { int u = r.range(u0 + 2, Math.max(u0 + 2, u1 - 4)); f.box(u, top + 2, v0 + 2, u + 2, top + 4, v0 + 4, "minecraft:spruce_planks"); }
         for (int i = 0; i < 3; i++) f.set(r.range(u0 + 2, u1 - 2), top + 2, r.range(v0 + 2, v1 - 2), "minecraft:smoker[facing=" + f.f(Frame.FRONT) + "]");
         // entrance and shop awnings
         int mid = (u0 + u1) / 2;
         if (shops) { f.npc(u0 + 3, 1, v0 + 2, r.chance(0.3) ? "chef" : "shopkeeper"); if (r.chance(0.4)) f.npc(u1 - 3, 1, v0 + 2, "shopkeeper"); }
-        f.npc(mid, base + 1, v1 - 2, office ? "office" : "resident");
+        f.npc(mid, base + 1, v0 + 3, office ? "office" : "resident");
+        {   // stairs, lift and furniture
+            int[] ys = new int[floors + 3]; int n = 0; if (shops) ys[n++] = 0; for (int y = base; y <= top - 2; y += FH) ys[n++] = y; ys[n++] = top + 1; int run = 3; for (int i = 1; i < n; i++) run = Math.max(run, ys[i] - ys[i - 1]);
+            int ku = mid - 1, kv = v1 - run - 4; long ks = Rand.hash(lot.x0, lot.z0, floors); final int kw = kv;
+            for (int i = 0; i < n - 1; i++) Interior.fit(f, u0 + 1, v0 + 1, u1 - 1, v1 - 1, ys[i], FH - 1, shops && i == 0 ? "shop" : office ? "office" : "home", Rand.hash(ks, i), (u, v) -> u > u0 && u < u1 && v > v0 + 1 && v < v1 && !(u >= ku - 1 && u <= ku + 4 && v >= kw - 2));
+            Interior.core(f, ku, kv, java.util.Arrays.copyOf(ys, n), run, "minecraft:light_gray_concrete", true, 5);
+        }
         if (shops) {
             String aw = r.pick(AWNING);
             for (int u = u0; u <= u1; u++) f.set(u, 4, v0 - 1, aw);
             for (int u = u0 + 2; u < u1 - 1; u += 6) { f.box(u, 1, v0, u + 1, 2, v0, Parts.AIR); }
         } else {
-            f.box(mid, 1, v0, mid + 1, 2, v0, Parts.AIR);
-            f.box(mid - 1, 3, v0 - 2, mid + 2, 3, v0 - 1, trim);
+            f.box(mid, 1, v0, mid + 1, 3, v0, Parts.AIR); f.box(mid, 1, v0, mid + 1, 1, v0, "minecraft:stone_brick_stairs[facing=" + f.f(Frame.BACK) + "]");
+            f.box(mid - 1, 4, v0 - 2, mid + 2, 4, v0 - 1, trim);
         }
     }
 

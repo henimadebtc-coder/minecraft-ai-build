@@ -67,11 +67,35 @@ public final class HongKong {
             Dir toward = side == 0 ? f.dir(Frame.RIGHT) : side == 1 ? f.dir(Frame.LEFT) : side == 2 ? f.dir(Frame.BACK) : f.dir(Frame.FRONT);
             f.set(cu + du + ou, y, cv + dv + ov, Parts.ac(toward));
         }
+        // stairs and lift from the street through the podium to the top flat, a door to the roof garden, one flat in each arm
+        int n = h / 3; int[] ys = new int[n + 4]; ys[0] = 0; ys[1] = 4; ys[2] = 8; for (int i = 0; i <= n; i++) ys[3 + i] = y0 + 3 * i;
+        for (int i = 0; i <= n; i++) if (y0 + 3 * i + 2 < y0 + h) for (int a = 0; a < 4; a++) flat(f, cu, cv, y0 + 3 * i, a, Rand.hash(cu, cv, i, a) ^ h);
+        Interior.core(f, cu - 2, cv - 4, java.util.Arrays.copyOf(ys, y0 + h - ys[n + 3] >= 3 ? n + 4 : n + 3), 5, body, false, 19);
+        f.box(cu, y0 + 1, cv - arm, cu, y0 + 2, cv - arm, Parts.AIR); f.box(cu, y0 + 1, cv + arm, cu, y0 + 2, cv + arm, Parts.AIR);
         // crown: plant room, water tank, beacon
         f.box(cu - 3, y0 + h + 1, cv - 3, cu + 3, y0 + h + 4, cv + 3, body);
         f.box(cu - 2, y0 + h + 5, cv - 2, cu + 2, y0 + h + 7, cv + 2, "minecraft:light_gray_concrete");
         f.set(cu, y0 + h + 8, cv, "minecraft:lightning_rod");
         f.set(cu + 3, y0 + h + 3, cv - 4, Parts.sign(q.nextInt(29), f.dir(Frame.BACK)));
+    }
+
+    /** furniture in arm a (0 front, 1 right, 2 back, 3 left) of one storey */
+    private static void flat(Frame f, int cu, int cv, int y, int a, long k) {
+        int su = a == 1 ? 1 : a == 3 ? -1 : 0, sv = a == 0 ? -1 : a == 2 ? 1 : 0; Dir out = f.dir(a == 0 ? Frame.FRONT : a == 1 ? Frame.RIGHT : a == 2 ? Frame.BACK : Frame.LEFT);
+        if (!f.touches(cu - 8, cv - 8, cu + 8, cv + 8)) return;
+        String c = "minecraft:" + new String[]{"white", "cyan", "light_gray", "brown", "pink"}[(int) Math.floorMod(k, 5)];
+        for (int s = -1; s <= 1; s += 2) {
+            int pu = su == 0 ? s : 0, pv = sv == 0 ? s : 0;
+            for (int d = 5; d <= 7; d++) {
+                int u = cu + su * d + pu, v = cv + sv * d + pv; String b;
+                if (s < 0) b = d == 7 ? "minecraft:snow[layers=6]" : d == 6 ? c + "_wool" : null;                                    // bed
+                else switch ((int) Math.floorMod(k >> 4, 3)) { case 0: b = d == 7 ? Props.fridge(out, false) : d == 6 ? "minecraft:smooth_quartz_slab[type=top]" : null; break; case 1: b = d == 7 ? "minecraft:bookshelf" : d == 6 ? "minecraft:spruce_slab[type=top]" : null; break; default: b = d == 7 ? Props.plant(out) : d == 6 ? "minecraft:quartz_stairs[facing=" + out.id + "]" : null; }
+                if (b != null) f.set(u, y + 1, v, b);
+                if (s > 0 && d == 7 && Math.floorMod(k >> 4, 3) == 0) f.set(u, y + 2, v, Props.fridge(out, true));
+            }
+        }
+        if (Math.floorMod(k >> 9, 23) == 0) f.npc(cu + su * 4, y + 1, cv + sv * 4 + (sv == 0 ? 1 : 0), "resident");
+        if (Math.floorMod(k >> 15, 37) == 0) f.o.chest(f.x(cu + su * 5 + (su == 0 ? 1 : 0), cv + sv * 5 + (sv == 0 ? 1 : 0)), f.y0 + y + 1, f.z(cu + su * 5 + (su == 0 ? 1 : 0), cv + sv * 5 + (sv == 0 ? 1 : 0)), out.opp(), "home");
     }
 
     /** estate: podium with one to four cruciform towers */
@@ -80,11 +104,17 @@ public final class HongKong {
         int W = f.W, D = f.D;
         for (int u = 0; u < W; u++) for (int v = 0; v < D; v++) if (f.touches(u, v, u, v)) f.set(u, 0, v, "minecraft:smooth_stone");
         int top = 12;
-        podium(f, 1, W - 2, 2, D - 2, top, r);
+        podium(f, 1, W - 2, 2, D - 2, top, r); long ps = r.next();
+        for (int fl = 0; fl < 3; fl++) { final int py = fl * 4; Interior.fit(f, 3, 4, W - 4, D - 4, py, 3, fl == 2 ? "restaurant" : "shop", Rand.hash(ps, fl), (u, v) -> {
+            for (int[] q : at0(W, D)) if (Math.abs(u - q[0]) < 5 && Math.abs(v - q[1]) < 7) return false; return Math.abs(u - (W - 1) / 2) > 2 && u < W - 3 && v < D - 3; }); }
         int n = W >= 40 && D >= 40 ? 4 : W >= 40 ? 2 : 1;
-        int[][] at = n == 4 ? new int[][]{{W / 4, D / 4 + 1}, {3 * W / 4, D / 4 + 1}, {W / 4, 3 * D / 4}, {3 * W / 4, 3 * D / 4}}
+        int[][] at = at0(W, D);
+        for (int i = 0; i < n; i++) tower(f, at[i][0], at[i][1], top + 1, h - r.nextInt(Math.max(1, h / 5)), new Rand(r.next()));
+    }
+    private static int[][] at0(int W, int D) {
+        int n = W >= 40 && D >= 40 ? 4 : W >= 40 ? 2 : 1;
+        return n == 4 ? new int[][]{{W / 4, D / 4 + 1}, {3 * W / 4, D / 4 + 1}, {W / 4, 3 * D / 4}, {3 * W / 4, 3 * D / 4}}
                 : n == 2 ? new int[][]{{W / 4 + 1, D / 2}, {3 * W / 4 - 1, D / 2}} : new int[][]{{W / 2, D / 2}};
-        for (int i = 0; i < n; i++) tower(f, at[i][0], at[i][1], top + 2, h - r.nextInt(Math.max(1, h / 5)), new Rand(r.next()));
     }
 
     /** a row of tong lau shophouses with verandahs, vertical neon signs, banners, AC units */
@@ -143,7 +173,7 @@ public final class HongKong {
         for (int u = 0; u < W; u++) for (int v = 0; v < D; v++) if (f.touches(u, v, u, v)) f.set(u, 0, v, "minecraft:smooth_stone");
         int off = r.nextInt(7);
         for (int blk = 0; blk < 2; blk++) {
-            int v0 = blk == 0 ? 2 : D - 10, v1 = v0 + 7;
+            int v0 = blk == 0 ? 2 : D - 11, v1 = v0 + 8;
             for (int u = 1; u < W - 1; u++) {
                 String col = RAINBOW[(off + (u - 1) / 6) % RAINBOW.length];
                 for (int v = v0; v <= v1; v++) for (int y = 1; y <= top; y++) {
@@ -160,7 +190,11 @@ public final class HongKong {
             }
             f.box(1, top + 1, v0, W - 2, top + 1, v1, "minecraft:white_concrete");
             f.box(W / 2 - 2, top + 2, v0 + 2, W / 2 + 2, top + 4, v1 - 2, "minecraft:light_gray_concrete");
-            for (int y = 3; y < top; y += 3) for (int u = 4; u < W - 3; u += 9) f.set(u, y + 1, blk == 0 ? v1 - 1 : v0 + 1, "minecraft:glowstone");
+            int ka = W / 2 - 2, kb = blk == 0 ? v0 : v1 - 6, g = blk == 0 ? v1 : v0, in = blk == 0 ? v0 : v0 + 1; int[] ys = new int[floors]; for (int i = 0; i < floors; i++) ys[i] = i * 3;
+            for (int i = 0; i < floors; i++) { final int fy = i * 3; Interior.fit(f, 2, in + 1, W - 3, in + 7, fy, 2, "home", Rand.hash(off, blk, i, W), (u, v) -> u > 1 && u < W - 2 && v > in && v < in + 6 && Math.abs(u - W / 2) > 3); if (i % 3 == 1) f.npc(5 + (i * 7) % (W - 10), fy + 1, blk == 0 ? v1 - 1 : v0 + 1, "resident"); }
+            Interior.core(f, ka, kb, ys, 3, "minecraft:white_concrete", false, 28);
+            for (int u : new int[]{ka - 2, ka + 6}) f.box(u, 1, g, u, 2, g, Parts.AIR);
+            for (int y = 3; y < top; y += 3) for (int u = 4; u < W - 3; u += 9) f.set(u, y, blk == 0 ? v1 - 1 : v0 + 1, "minecraft:glowstone");
         }
         // basketball court in the courtyard
         int c0 = 13, c1 = D - 14, cu0 = W / 2 - 8, cu1 = W / 2 + 8;

@@ -33,6 +33,10 @@ public final class ForgeOut extends Out {
         changed = true;
     }
 
+    @Override protected void loot(int x, int y, int z, String table) {
+        net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity.setLootTable(level, level.getRandom(), new BlockPos(x, y, z), new net.minecraft.resources.ResourceLocation(AmanCity.MOD_ID, "chests/" + table));
+    }
+
     /** create a citizen NPC during world generation (like village villagers) */
     @Override protected void spawn(int x, int y, int z, String role) {
         Citizen c = AmanCity.CITIZEN.get().create(level.getLevel());

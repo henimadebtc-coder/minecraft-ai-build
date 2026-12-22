@@ -1,1 +1,5 @@
-{ "entity.amancity.citizen": "Citizen" }
+{
+  "entity.amancity.citizen": "Citizen",
+  "block.amancity.elevator": "Lift",
+  "amancity.elevator.hint": "Lift: floor %s of %s - jump to go up, sneak to go down"
+}

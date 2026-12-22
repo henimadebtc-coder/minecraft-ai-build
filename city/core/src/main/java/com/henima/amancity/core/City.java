@@ -26,12 +26,20 @@ public final class City {
     final int nOff;
     final String[] sector = new String[8];
     final List<int[]> supers = new ArrayList<>();     // {bi0, bj0, bi1, bj1, kind}
+    // irregular street grid, river, boulevard, sub-centres
+    final int[] px = new int[66], pz = new int[66];                 // position of street line k (index k + 32) on each axis
+    final boolean river, riverX; static final int RW = 13; private double rc0, ra1, rw1, rp1, ra2, rw2, rp2;
+    final boolean diag; private double dgx, dgz, dux, duz, dlen;
+    final List<double[]> centres = new ArrayList<>();               // {x, z, weight}
+    final Metro metro;
+    static final int TVTOWER = 9, FUNFAIR = 10;
     static final int CIVIC = 0, STADIUM = 1, PARK = 2, SENSOJI = 3, PALACE = 4, CHAPEL = 5, CNTEMPLE = 6, DRUM = 7, GARDEN = 8;
 
     public City(int cx, int cz, int R, int G, long seed, String culture, Layout layout, Sampler smp) {
         this.cx = cx; this.cz = cz; this.R = R; this.G = G; this.seed = seed; this.culture = culture; this.layout = layout;
         ring = R - 14;
         Rand r = new Rand(Rand.hash(seed, 77));
+        for (int i = 0; i < 66; i++) px[i] = pz[i] = (i - 32) * P;
         for (int i = 0; i < 8; i++) sector[i] = culture;
         if (!culture.equals("cn")) sector[r.nextInt(8)] = "villa";
         if (culture.equals("jp") && r.chance(0.5)) sector[r.nextInt(8)] = "kyoto";
@@ -61,6 +69,21 @@ public final class City {
                 }
             for (int i = 0; i <= 2 * n; i++) for (int j = 0; j <= 2 * n; j++) node[i][j] = Math.max(sea + 1, G + node[i][j]);
         } else { node = null; nOff = 0; }
+        // river and boulevard first: landmarks keep clear of them
+        boolean flat = layout != Layout.TERRAIN && !(culture.equals("cn") && layout == Layout.SQUARE);
+        river = flat && R >= 270 && r.chance(.85); riverX = r.chance(.5);
+        int rs = r.chance(.5) ? 1 : -1;
+        ra1 = r.range(14, 24); rw1 = r.range(95, 130); rp1 = r.d() * 6.28; ra2 = r.range(4, 9); rw2 = r.range(38, 52); rp2 = r.d() * 6.28;
+        rc0 = rs * r.range(56 + 34 + (int) (ra1 + ra2), Math.max(150, (int) (R * .52)));
+        diag = flat && r.chance(.75);
+        {   // from the civic square to the edge, on the side away from the river
+            double q = riverX ? (rs > 0 ? -1 : 1) : (r.chance(.5) ? 1 : -1), w = riverX ? (r.chance(.5) ? 1 : -1) : (rs > 0 ? -1 : 1), an = Math.toRadians(r.range(33, 57));
+            dux = Math.cos(an) * w; duz = Math.sin(an) * q; dgx = 52 * w; dgz = 52 * q;
+            double len = 0; while (dist(dgx + dux * (len + 4), dgz + duz * (len + 4)) < edge() - 12) len += 4; dlen = len;
+        }
+        centres.add(new double[]{0, 0, 1});
+        int subs = flat || culture.equals("cn") ? r.range(1, 2) : 0;
+        for (int i = 0; i < subs; i++) { double an = r.d() * 6.28, rr = R * (.55 + .12 * r.d()); centres.add(new double[]{Math.cos(an) * rr, Math.sin(an) * rr, .55}); }
         // landmark superblocks
         double a = r.d() * Math.PI * 2;
         if (culture.equals("cn")) {
@@ -88,6 +111,105 @@ public final class City {
             if (culture.equals("hk")) place(CNTEMPLE, 1, 2, 0.45, a + 2.4);
             place(PARK, 2, 2, 0.38, a + 1.2);
         }
+        place(TVTOWER, 1, 1, .42, a + 5.0);
+        if (!culture.equals("cn") || layout != Layout.TERRAIN) place(FUNFAIR, 2, 1, .7, a + 2.9);
+        // bend the grid: every line that no landmark, wall or expressway depends on moves a little
+        if (layout != Layout.TERRAIN) for (int ax = 0; ax < 2; ax++) for (int k = -30; k <= 30; k++) {
+            boolean fixed = Math.abs(k) == kOut && kOut > 0 || Math.abs(k) == kIn && kIn > 0 || kOut > 0 && (Math.abs(k) == kOut - 1 || Math.abs(k) == kIn - 1);
+            for (int[] u : supers) fixed |= k >= u[ax] && k <= u[ax + 2] + 1;
+            if (!fixed) (ax == 0 ? px : pz)[k + 32] += (int) Math.floorMod(Rand.hash(seed, 88, ax, k), 15) - 7;
+        }
+        if (layout == Layout.TERRAIN) metro = null;
+        else if (culture.equals("cn") && layout == Layout.SQUARE) { int k = Math.floorDiv(kIn, 3) * 3 + 3; metro = k < kOut + 1 && k > kIn ? new Metro(this, r.chance(.5) ? k : -k, r.chance(.5) ? k : -k) : null; }
+        else {      // the avenue nearest to the centre on each axis that the river does not swallow
+            int m1 = 3, m2 = 3; if (river) { if (riverX) m2 = rs > 0 ? -3 : 3; else m1 = rs > 0 ? -3 : 3; }
+            if (!river || riverX) m1 = r.chance(.5) ? 3 : -3; if (!river || !riverX) m2 = r.chance(.5) ? 3 : -3;
+            metro = new Metro(this, m1, m2);
+        }
+    }
+
+    // ------------------------------------------------------------------ grid, river, boulevard geometry (local coordinates)
+    int line(int k, boolean xAxis) { return (xAxis ? px : pz)[Math.max(0, Math.min(65, k + 32))]; }
+    /** index of the block that holds coordinate l */
+    int blk(int l, boolean xAxis) { int k = Math.floorDiv(l, P); while (l < line(k, xAxis)) k--; while (l >= line(k + 1, xAxis)) k++; return k; }
+    int near(int l, boolean xAxis) { int k = blk(l, xAxis); return l - line(k, xAxis) < line(k + 1, xAxis) - l ? k : k + 1; }
+    double riverC(double t) { return rc0 + ra1 * Math.sin(t / rw1 + rp1) + ra2 * Math.sin(t / rw2 + rp2); }
+    /** signed offset from mid-river */
+    double riverT(int lx, int lz) {
+        double t = riverX ? lx : lz, a = riverX ? lz : lx, sl = ra1 / rw1 * Math.cos(t / rw1 + rp1) + ra2 / rw2 * Math.cos(t / rw2 + rp2);
+        return (a - riverC(t)) / Math.sqrt(1 + sl * sl);
+    }
+    int riverEnd() { return R - 14; }
+    double lakeSD(double lx, double lz) { double t = riverX ? lx : lz, a = riverX ? lz : lx, e = t > 0 ? riverEnd() : -riverEnd(); return Math.hypot((t - e) * 1.15, a - riverC(e)) - 25; }
+    /** distance to the water's edge: negative on the water */
+    double riverSD(int lx, int lz) {
+        if (!river) return 999;
+        double t = Math.abs(riverX ? lx : lz), d = Math.abs(riverT(lx, lz)) - RW;
+        if (t > riverEnd()) d = Math.max(d, t - riverEnd());
+        return Math.min(d, lakeSD(lx, lz));
+    }
+    static final int DHW = 9;
+    /** distance to the edge of the diagonal boulevard: negative on it */
+    double diagSD(int lx, int lz) {
+        if (!diag) return 999;
+        double x = lx - dgx, z = lz - dgz, t = Math.max(0, Math.min(dlen, x * dux + z * duz));
+        return Math.hypot(x - dux * t, z - duz * t) - DHW;
+    }
+    double diagAlong(int lx, int lz) { return (lx - dgx) * dux + (lz - dgz) * duz; }
+    double diagAcross(int lx, int lz) { return -(lx - dgx) * duz + (lz - dgz) * dux; }
+    boolean leftHand() { return culture.equals("jp") || culture.equals("hk"); }
+    boolean isExpress(int k) { for (int e : expressLines()) if (Math.abs(k) == e) return true; return false; }
+    /** does street line k (running across the river) have a bridge? */
+    boolean bridged(int k) { return hw(k) == 8 || Math.floorMod(Rand.hash(seed, 61, k), 100) < 45; }
+    int bridgeType(int k) { int t = (int) Math.floorMod(Rand.hash(seed, 62, k), 3); return hw(k) == 8 ? (t == 2 ? 1 : t) : 2; }
+    /** is this side-street segment a pedestrian shopping street? */
+    boolean ped(boolean v, int k, int j) {
+        if (node != null || hw(k) == 8) return false;
+        int L = line(k, v), m = (line(j, !v) + line(j + 1, !v)) / 2; double e = eff(v ? L : m, v ? m : L);
+        return e > .2 && e < .52 && Math.floorMod(Rand.hash(seed, 63, v ? 1 : 0, k, j), 100) < 24;
+    }
+    /** 0 at a centre, 1 at the edge of town; sub-centres pull it down around them */
+    double eff(double lx, double lz) {
+        double b = 9;
+        for (double[] q : centres) b = Math.min(b, (q[2] == 1 ? dist(lx, lz) / edge() : .16 + Math.hypot(lx - q[0], lz - q[1]) / edge() * 1.7));
+        return b;
+    }
+    /** ramps climb from the avenues at +-3 to the elevated rings; returns {position across, steps from the foot} or null */
+    int[] rampAt(int lx, int lz) {
+        for (int k : expressLines()) {
+            int foot = k * P - hw(k) - Street.RAMP - 1;
+            for (int ax = 0; ax < 2; ax++) {
+                int al = ax == 0 ? lz : lx, ac = ax == 0 ? lx : lz, i = Math.abs(al) - foot;
+                if (i < 0 || i > Street.RAMP) continue;
+                for (int m : rampAves(k)) {
+                    int L = line(m, ax == 0), p = ac - L + 8;
+                    if (p < 0 || p > 15) continue;
+                    int mid = (al > 0 ? 1 : -1) * (foot + 18), qx = ax == 0 ? L : mid, qz = ax == 0 ? mid : L; boolean free = true;
+                    for (int s = -1; s <= 1; s += 2) free &= superAt(blk(ax == 0 ? L + s * 14 : mid, true), blk(ax == 0 ? mid : L + s * 14, false)) == null;
+                    for (int s = -20; s <= 20; s += 10) free &= riverSD(ax == 0 ? L : mid + s, ax == 0 ? mid + s : L) > 12 && diagSD(ax == 0 ? L : mid + s, ax == 0 ? mid + s : L) > 9;
+                    if (free) return new int[]{p, i, ax};
+                }
+            }
+        }
+        return null;
+    }
+    /** the avenues that get ramps up to ring k: the inner ring is met by the central avenue, the outer one by those at +-3 */
+    static int[] rampAves(int k) { return k <= 3 ? new int[]{0} : new int[]{-3, 3}; }
+    boolean onRamp(int lx, int lz) { return rampAt(lx, lz) != null; }
+    /** distance from public space inside the block with interior rc */
+    double landSD(int[] rc, int lx, int lz) {
+        double s = Math.min(Math.min(lx - rc[0], rc[2] - lx), Math.min(lz - rc[1], rc[3] - lz));
+        if (river) s = Math.min(s, riverSD(lx, lz) - 7.5);
+        if (diag) s = Math.min(s, diagSD(lx, lz) - .5);
+        return Math.min(s, edge() - 2 - dist(lx, lz));
+    }
+    /** 0 whole, 1 cut by river, boulevard or the edge of town, 2 almost nothing left */
+    int cut(int[] rc) {
+        int in = 0, n = 0; boolean c = false;
+        for (int x = rc[0]; x <= rc[2]; x += Math.max(1, (rc[2] - rc[0]) / 8)) for (int z = rc[1]; z <= rc[3]; z += Math.max(1, (rc[3] - rc[1]) / 8)) {
+            n++; if (riverSD(x, z) < 7.5 || diagSD(x, z) < .5) c = true; if (landSD(rc, x, z) > 5) in++;
+        }
+        return !c ? 0 : in < 5 ? 2 : 1;
     }
     /** try a landmark at the preferred distance/angle, then nearby positions, until one fits */
     private void place(int kind, int w, int d, double f, double a) {
@@ -110,6 +232,8 @@ public final class City {
     private static int[] sb(int bi, int bj, int w, int d, int kind) { return new int[]{bi, bj, bi + w - 1, bj + d - 1, kind}; }
     private void add(int[] s) { if (fits(s)) supers.add(s); }
     private boolean fits(int[] s) {
+        int[] rr = interior(s[0], s[1], s[2], s[3]);
+        for (int x = rr[0]; x <= rr[2]; x += 6) for (int z = rr[1]; z <= rr[3]; z += 6) if (riverSD(x, z) < 11 || diagSD(x, z) < 3) return false;
         for (int[] o : supers) if (s[0] <= o[2] + 1 && s[2] >= o[0] - 1 && s[1] <= o[3] + 1 && s[3] >= o[1] - 1) return false;
         if (layout == Layout.SQUARE && kIn > 0 && culture.equals("cn") && s[4] != PALACE && s[4] != STADIUM) {
             // landmarks of the old town stay inside the wall, the stadium outside
@@ -136,8 +260,8 @@ public final class City {
         return false;
     }
     static int hw(int k) { return Math.floorMod(k, 3) == 0 ? 8 : 5; }
-    static int[] interior(int bi0, int bj0, int bi1, int bj1) {
-        return new int[]{bi0 * P + hw(bi0), bj0 * P + hw(bj0), (bi1 + 1) * P - hw(bi1 + 1) - 1, (bj1 + 1) * P - hw(bj1 + 1) - 1};
+    int[] interior(int bi0, int bj0, int bi1, int bj1) {
+        return new int[]{line(bi0, true) + hw(bi0), line(bj0, false) + hw(bj0), line(bi1 + 1, true) - hw(bi1 + 1) - 1, line(bj1 + 1, false) - hw(bj1 + 1) - 1};
     }
     public double dist(double lx, double lz) { return layout == Layout.SQUARE ? Math.max(Math.abs(lx), Math.abs(lz)) : Math.hypot(lx, lz); }
     /** the edge of the built-up area (streets stop here) */
@@ -151,9 +275,11 @@ public final class City {
         return null;
     }
     public boolean covers(int minX, int minZ, int maxX, int maxZ) {
-        int ex = R + BLEND + 2;
+        int ex = R + BLEND + (river ? 26 : 2);
         return maxX >= cx - ex && minX <= cx + ex && maxZ >= cz - ex && minZ <= cz + ex;
     }
+    /** for previews: what this city has */
+    public String features() { return (river ? "river " + (riverX ? "x " : "z ") + (int) rc0 : "no river") + (diag ? ", boulevard " + (int) (dux * 100) + "/" + (int) (duz * 100) : "") + (metro != null ? ", metro x=" + line(metro.kx, true) + " z=" + line(metro.kz, false) : "") + ", centres " + centres.size(); }
     public String label() {
         String c = culture.equals("jp") ? "日式" : culture.equals("nordic") ? "北欧" : culture.equals("hk") ? "港式" : "中式";
         String l = layout == Layout.RING ? "环形城" : layout == Layout.SQUARE ? (culture.equals("cn") ? "方城(城墙+外环高架)" : "方城(内外环高架)") : "依山城";
@@ -179,12 +305,11 @@ public final class City {
     /** height along a street line k (the line's own coordinate is `along`) */
     double lineY(int k, int along, boolean vertical) {
         if (node == null) return G;
-        int j0 = Math.floorDiv(along, P), s = along - j0 * P, h0 = hw(j0), h1 = hw(j0 + 1);
-        double t = Math.max(0, Math.min(1, (s - h0) / (double) (P - h0 - h1)));
+        int j0 = blk(along, !vertical), s = along - line(j0, !vertical), h0 = hw(j0), h1 = hw(j0 + 1);
+        double t = Math.max(0, Math.min(1, (s - h0) / (double) (line(j0 + 1, !vertical) - line(j0, !vertical) - h0 - h1)));
         double a = vertical ? nodeY(k, j0) : nodeY(j0, k), b = vertical ? nodeY(k, j0 + 1) : nodeY(j0 + 1, k);
         return a + (b - a) * t;
     }
-    private static int near(int l) { return Math.floorDiv(l + P / 2, P); }
     boolean modernStreets() { return !(culture.equals("cn") && (layout == Layout.TERRAIN)); }
     boolean oldTown(int lx, int lz) {
         return culture.equals("cn") && (layout == Layout.TERRAIN || (layout == Layout.SQUARE && Math.max(Math.abs(lx), Math.abs(lz)) < kIn * P - 4));
@@ -196,7 +321,7 @@ public final class City {
         Col c = new Col();
         double d = dist(lx, lz);
         c.h = G; c.kind = 0; c.top = "minecraft:grass_block";
-        if (layout == Layout.TERRAIN) c.h = blockY(Math.floorDiv(lx, P), Math.floorDiv(lz, P));
+        if (layout == Layout.TERRAIN) c.h = blockY(blk(lx, true), blk(lz, false));
         if (d > edge()) {
             if (layout == Layout.RING && Math.abs(Math.hypot(lx, lz) - ring) <= 6) {
                 double e = Math.abs(Math.hypot(lx, lz) - ring);
@@ -205,16 +330,31 @@ public final class City {
             }
             return c;
         }
-        int bi = Math.floorDiv(lx, P), bj = Math.floorDiv(lz, P);
+        int bi = blk(lx, true), bj = blk(lz, false);
         int[] s = superAt(bi, bj);
         if (s != null) {
             int[] rc = interior(s[0], s[1], s[2], s[3]);
             if (lx >= rc[0] && lx <= rc[2] && lz >= rc[1] && lz <= rc[3]) { c.kind = 3; c.h = superY(s); c.top = "minecraft:polished_andesite"; return c; }
         }
-        int kx = near(lx), kz = near(lz);
-        int hx = hw(kx), hz = hw(kz), dx = lx - kx * P, dz = lz - kz * P;
+        int kx = near(lx, true), kz = near(lz, false);
+        int hx = hw(kx), hz = hw(kz), dx = lx - line(kx, true), dz = lz - line(kz, false);
         boolean onV = dx >= -hx && dx < hx, onH = dz >= -hz && dz < hz;
         boolean old = oldTown(lx, lz);
+        if (river && riverSD(lx, lz) < 7) {                       // the river and its banks; only bridges carry streets across
+            int k = riverX ? kx : kz; boolean across = riverX ? onV : onH;
+            if (!(across && bridged(k) && Math.abs(line(k, riverX)) < riverEnd() - 34)) { c.kind = 5; return c; }
+            c.kind = 6; int w = 2 * hw(k), p = (riverX ? dx : dz) + hw(k); c.top = road(p, w, riverX ? lz : lx, 99); if (w == 16 && (p == 7 || p == 8)) c.top = "minecraft:yellow_concrete"; return c;
+        }
+        if (diag && diagSD(lx, lz) < 0) {                         // boulevard: pavements, two lanes each way, tram tracks on grass
+            double ac = Math.abs(diagAcross(lx, lz)); int al = (int) Math.floor(diagAlong(lx, lz));
+            c.kind = 7;
+            c.top = onV || onH ? (onV && Math.min(dx + hx, hx - 1 - dx) < 3 && onH && Math.min(dz + hz, hz - 1 - dz) < 3 ? WALK : ASPHALT) : ac > 6.6 ? (((lx + lz) & 1) == 0 ? "minecraft:bricks" : "minecraft:stone_bricks") : ac > 5.6 ? CURB : ac > 2.2 ? (ac > 3.8 && ac < 4.4 && Math.floorMod(al, 8) < 4 ? "minecraft:white_concrete" : ASPHALT) : "minecraft:grass_block";
+            return c;
+        }
+        if (onV != onH && ped(onV, onV ? kx : kz, onV ? blk(lz, false) : blk(lx, true))) {
+            c.kind = 1; int p = onV ? dx + hx : dz + hz, q = onV ? lz : lx;
+            c.top = p == 0 || p == 9 ? "minecraft:polished_andesite" : old && (Math.floorMod(q + p, 6) == 0 || Math.floorMod(q - p, 6) == 0) ? BRICK : Math.floorMod(q + p, 6) == 0 || Math.floorMod(q - p, 6) == 0 ? "minecraft:smooth_quartz" : old ? "minecraft:stone_bricks" : culture.equals("jp") ? "minecraft:polished_granite" : "minecraft:bricks"; return c;
+        }
         if (onV || onH) {
             c.kind = 1;
             if (onV && onH) c.h = nodeY(kx, kz);
@@ -231,7 +371,7 @@ public final class City {
         }
         c.kind = 2;
         int[] rc = interior(bi, bj, bi, bj);
-        c.top = inside(rc) || layout == Layout.TERRAIN ? (old ? BRICK : WALK) : "minecraft:grass_block";
+        c.top = inside(rc) ? (old ? BRICK : WALK) : "minecraft:grass_block";
         return c;
     }
     private static String road(int p, int w, int along, int e) {
@@ -265,8 +405,10 @@ public final class City {
         for (int x = o.minX; x <= o.maxX; x++) for (int z = o.minZ; z <= o.maxZ; z++) {
             int lx = x - cx, lz = z - cz;
             double d = dist(lx, lz);
-            if (d > R + BLEND) continue;
+            double lk = river ? lakeSD(lx, lz) : 999;
+            if (d > R + BLEND && lk > BLEND + 3) continue;
             int g = o.ground(x, z);
+            if (river && (d <= R && riverSD(lx, lz) < 7 || lk < 7)) { bank(o, x, z, lx, lz, g); continue; }
             if (d <= R) {
                 Col c = column(lx, lz);
                 int t = (int) Math.floor(c.h);
@@ -277,7 +419,7 @@ public final class City {
                 o.set(x, t, z, c.top);
                 if (c.kind == 1 && c.h - t >= 0.5) { String sl = slabOf(c.top); if (sl != null) o.set(x, t + 1, z, sl); }
             } else {
-                double t = (d - R) / BLEND, s = t * t * (3 - 2 * t);
+                double t = Math.max(0, Math.min(1, Math.min(d - R, lk - 6) / BLEND)), s = t * t * (3 - 2 * t);
                 double edgeH = layout == Layout.TERRAIN ? column(clampToEdge(lx, lz, true), clampToEdge(lx, lz, false)).h : G;
                 int target = (int) Math.round(edgeH + (g - edgeH) * s);
                 o.clearAbove(x, z, Math.max(g, target), false);
@@ -293,10 +435,53 @@ public final class City {
         for (int x = o.minX - 4; x <= o.maxX + 4; x++) for (int z = o.minZ - 4; z <= o.maxZ + 4; z++) furniture(o, x, z);
         if (layout == Layout.SQUARE) for (int x = o.minX; x <= o.maxX; x++) for (int z = o.minZ; z <= o.maxZ; z++) expressway(o, x, z);
         // 4) buildings
-        int bi0 = Math.floorDiv(o.minX - cx - 8, P), bi1 = Math.floorDiv(o.maxX - cx + 8, P);
-        int bj0 = Math.floorDiv(o.minZ - cz - 8, P), bj1 = Math.floorDiv(o.maxZ - cz + 8, P);
+        int bi0 = blk(o.minX - cx - 8, true), bi1 = blk(o.maxX - cx + 8, true);
+        int bj0 = blk(o.minZ - cz - 8, false), bj1 = blk(o.maxZ - cz + 8, false);
         java.util.Set<int[]> drawn = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (int bi = bi0; bi <= bi1; bi++) for (int bj = bj0; bj <= bj1; bj++) block(o, bi, bj, drawn);
+        // 5) traffic, arcades, footbridges, boats; the underground last, so its stairs stay open
+        Street.draw(this, o);
+        if (metro != null) metro.draw(o);
+    }
+
+    /** river bed, quay walls, promenade, and the bridge deck where a street crosses */
+    private void bank(Out o, int x, int z, int lx, int lz, int g) {
+        double sd = riverSD(lx, lz), rt = riverT(lx, lz); int al = riverX ? lx : lz; boolean lake = lakeSD(lx, lz) < 1, city = dist(lx, lz) <= edge();
+        Col c = city ? column(lx, lz) : null; boolean deck = c != null && c.kind == 6;
+        o.clearAbove(x, z, G - 9, true);
+        if (g < G - 10) o.box(x, g + 1, z, x, G - 10, z, "minecraft:stone");
+        o.set(x, G - 9, z, "minecraft:gravel");
+        String wall = culture.equals("cn") ? BRICK : culture.equals("nordic") ? "minecraft:cobblestone" : "minecraft:stone_bricks";
+        boolean quay = !lake && rt > 0 && sd >= -4 && sd < 0 && Math.abs(al) < riverEnd() - 30; int m = Math.floorMod(al, 56);
+        if (sd < 0) {
+            if (quay && !deck) {                                   // low quay one block above the water, with steps down from the street
+                o.box(x, G - 9, z, x, G - 4, z, wall); o.set(x, G - 3, z, sd < -3 ? "minecraft:polished_andesite" : "minecraft:stone_bricks");
+                if (sd >= -1 && m >= 20 && m < 23) { int y = G - (m - 20); o.box(x, G - 3, z, x, y - 1, z, wall); o.set(x, y, z, "minecraft:stone_brick_stairs[facing=" + (riverX ? "west" : "north") + "]"); }
+                if (sd >= -1 && m == 19) o.box(x, G - 3, z, x, G, z, wall);
+                if (sd < -3 && m % 14 == 5) { o.set(x, G - 2, z, "minecraft:stone_brick_wall"); o.set(x, G - 1, z, "minecraft:lantern[hanging=false]"); }
+            } else o.box(x, G - 8, z, x, G - 4, z, "minecraft:water");
+        } else {
+            o.box(x, G - 9, z, x, G - 1, z, wall);
+            String top = sd < 1 ? CURB : sd < 6 ? (((lx / 2 + lz / 2) & 1) == 0 ? "minecraft:smooth_stone" : "minecraft:stone_bricks") : "minecraft:grass_block";
+            o.set(x, G, z, top);
+            if (!deck) {
+                if (sd < 1 && !(rt > 0 && !lake && m == 19)) o.set(x, G + 1, z, m % 8 == 0 ? "minecraft:andesite_wall" : "minecraft:iron_bars[" + (riverX ? "east=true,west=true" : "north=true,south=true") + "]");
+                if (sd >= 4 && sd < 5 && m % 9 == 4) o.set(x, G + 1, z, "minecraft:spruce_stairs[facing=" + (riverX ? (rt > 0 ? "south" : "north") : (rt > 0 ? "east" : "west")) + "]");
+                if (sd >= 1 && sd < 2 && m % 14 == 7) Parts.lamp(o, x, G, z);
+                if (sd >= 3 && sd < 4 && m == 40 && Math.floorMod(Rand.hash(seed, al, 5), 3) > 0) o.npc(x, G + 1, z, "resident");
+            }
+        }
+        double rd = layout == Layout.RING ? Math.hypot(lx, lz) - ring : 99;
+        if (Math.abs(rd) <= 6) {                                   // the ring road crosses the river mouth on a low bridge
+            double e = Math.abs(rd);
+            o.set(x, G, z, e > 5 ? WALK : e > 4 ? CURB : e < .5 && Math.floorMod((int) (Math.atan2(lz, lx) * ring), 8) < 4 ? "minecraft:yellow_concrete" : ASPHALT); o.set(x, G - 1, z, "minecraft:light_gray_concrete");
+            o.set(x, G + 1, z, e > 5 && sd < 1 ? "minecraft:stone_brick_wall" : Parts.AIR);
+            if (sd < 0 && Math.floorMod((int) Math.round(rt), 8) == 4 && e < 5) o.box(x, G - 9, z, x, G - 2, z, wall);
+        }
+        if (deck) {
+            o.set(x, G, z, c.top); int k = riverX ? near(lx, true) : near(lz, false), p = (riverX ? lx - line(k, true) : lz - line(k, false)) + hw(k);
+            Street.bridge(this, o, x, z, p, 2 * hw(k), rt, bridgeType(k), riverX);
+        }
     }
     private int clampToEdge(int lx, int lz, boolean xAxis) {
         double d = dist(lx, lz), k = d > 0 ? (R - 1) / d : 0;
@@ -326,10 +511,22 @@ public final class City {
                 Parts.tree(o, x, (int) Math.floor(column(lx, lz).h), z, new Rand(Rand.hash(seed, x, z, 3)), treeKind(x, z));
             return;
         }
-        if (superAt(Math.floorDiv(lx, P), Math.floorDiv(lz, P)) != null) return;
-        int kx = near(lx), kz = near(lz), hx = hw(kx), hz = hw(kz), dx = lx - kx * P, dz = lz - kz * P;
+        if (superAt(blk(lx, true), blk(lz, false)) != null) return;
+        int kx = near(lx, true), kz = near(lz, false), hx = hw(kx), hz = hw(kz), dx = lx - line(kx, true), dz = lz - line(kz, false);
         boolean onV = dx >= -hx && dx < hx, onH = dz >= -hz && dz < hz;
         boolean old = oldTown(lx, lz);
+        if (river && riverSD(lx, lz) < 7.5) {                      // trees along the promenade
+            if (riverSD(lx, lz) >= 6 && Math.floorMod(riverX ? lx : lz, 9) == 0 && !(riverX ? onV : onH)) Parts.tree(o, x, G, z, new Rand(Rand.hash(seed, x, z)), culture.equals("jp") ? "sakura" : culture.equals("cn") ? "ginkgo" : "birch");
+            return;
+        }
+        if (diag && diagSD(lx, lz) < 0) {                          // avenue trees, lamps and tram rails on the boulevard
+            if (onV || onH) return;
+            double ac = diagAcross(lx, lz); int al = (int) Math.floor(diagAlong(lx, lz));
+            if (Math.abs(Math.abs(ac) - 7.6) < .5 && Math.floorMod(al, 9) == 0 && Math.floorMod(lx, 2) == 0) Parts.tree(o, x, G, z, new Rand(Rand.hash(seed, x, z)), culture.equals("jp") ? "sakura" : "ginkgo");
+            else if (Math.abs(Math.abs(ac) - 5.9) < .4 && Math.floorMod(al, 18) == 4 && Math.floorMod(lx, 2) == 0) Parts.lamp(o, x, G, z);
+            return;
+        }
+        if (onV != onH && ped(onV, onV ? kx : kz, onV ? blk(lz, false) : blk(lx, true))) return;
         if (onV && onH) {
             int pv0 = dx + hx, ph0 = dz + hz;
             if (pv0 == 2 && ph0 == 2 && Math.floorMod(Rand.hash(seed, kx, kz, 41), hx == 8 && hz == 8 ? 2 : 5) == 0)
@@ -354,7 +551,7 @@ public final class City {
             return;
         }
         if ((p == 1 || p == w - 2) && e > 3 && Math.floorMod(along, 16) == 8) Parts.lamp(o, x, y, z);
-        if (w == 16 && p == 7 && e > 8 && Math.floorMod(along, 10) == 5 && !onExpressway(lx, lz))
+        if (w == 16 && p == 7 && e > 8 && Math.floorMod(along, 10) == 5 && !onExpressway(lx, lz) && !onRamp(lx, lz))
             Parts.tree(o, x, y, z, new Rand(Rand.hash(seed, x, z)), culture.equals("jp") ? "sakura" : "small");
     }
 
@@ -374,6 +571,8 @@ public final class City {
     }
     private void expressway(Out o, int x, int z) {
         int lx = x - cx, lz = z - cz;
+        int[] rp = Math.max(Math.abs(lx), Math.abs(lz)) > 100 ? rampAt(lx, lz) : null;
+        if (rp != null) Street.ramp(this, o, x, z, rp[0], rp[1], rp[2] == 0);
         for (int k : expressLines()) {
             int L = k * P, h = hw(k), w = 2 * h;
             for (int axis = 0; axis < 2; axis++) {
@@ -384,7 +583,10 @@ public final class City {
                 int yd = G + 9;
                 o.set(x, yd - 1, z, "minecraft:light_gray_concrete");
                 String top = ASPHALT;
-                if (p == 0 || p == w - 1) { top = "minecraft:light_gray_concrete"; o.set(x, yd + 1, z, "minecraft:light_gray_concrete"); }
+                boolean gap = (p == 0 || p == w - 1) && s < 0 && rampAt(axis == 0 ? (across > 0 ? L - h - 1 : -L + h) : along, axis == 0 ? along : (across > 0 ? L - h - 1 : -L + h)) != null
+                        && Math.abs(along - line(k <= 3 ? 0 : along > 0 ? 3 : -3, axis != 0)) < 3;
+                if (gap) top = ASPHALT;
+                else if (p == 0 || p == w - 1) { top = "minecraft:light_gray_concrete"; o.set(x, yd + 1, z, "minecraft:light_gray_concrete"); }
                 else if (w == 16 && (p == 7 || p == 8)) { top = "minecraft:light_gray_concrete"; o.set(x, yd + 1, z, "minecraft:smooth_stone_slab[type=bottom]"); }
                 else if ((p == 4 || p == w - 5) && Math.floorMod(along, 8) < 4) top = "minecraft:white_concrete";
                 o.set(x, yd, z, top);
@@ -478,6 +680,8 @@ public final class City {
                 case CNTEMPLE: China.temple(o, lot, r); break;
                 case DRUM: China.drumTower(o, lot, r); break;
                 case GARDEN: China.garden(o, lot, r); break;
+                case TVTOWER: Landmarks.tvTower(o, lot, r); break;
+                case FUNFAIR: Landmarks.funfair(o, lot, r); break;
                 default:
                     Civic.park(o, lot, r, !culture.equals("nordic"));
                     if (culture.equals("jp") || culture.equals("nordic")) {
@@ -490,8 +694,8 @@ public final class City {
         int[] rc = interior(bi, bj, bi, bj);
         if (!o.touches(cx + rc[0] - 8, cz + rc[1] - 8, cx + rc[2] + 8, cz + rc[3] + 8)) return;
         double mx = (rc[0] + rc[2]) / 2.0, mz = (rc[1] + rc[3]) / 2.0;
-        double d = dist(mx, mz) / edge();
-        if (d > 1.02) return;
+        double de = dist(mx, mz) / edge(), d = eff(mx, mz);
+        if (de > 1.02) return;
         int sec = (int) Math.floor((Math.atan2(mz, mx) + Math.PI) / (Math.PI * 2) * 8) & 7;
         String style = sector[sec];
         Rand r = new Rand(Rand.hash(seed, bi, bj));
@@ -499,34 +703,76 @@ public final class City {
         int x0 = rc[0], z0 = rc[1], x1 = rc[2], z1 = rc[3], zm = (z0 + z1) / 2, xm = (x0 + x1) / 2;
         boolean full = inside(rc);
         boolean old = oldTown((int) mx, (int) mz);
-        if (!full) {
-            if (d < 1.0) rows(o, r, x0, z0, x1, z1, y, old ? "siheyuan" : style);
+        int ct = node == null ? cut(rc) : 0;
+        if (ct == 2) grove(o, rc, y);
+        else if (ct == 1) fabric(o, rc, y, r.next(), d);
+        else if (!full) {
+            if (!old && !(cultureOld()) && !style.equals("villa") && r.chance(.6)) fabric(o, rc, y, r.next(), d);
+            else if (de < 1.0) rows(o, r, x0, z0, x1, z1, y, old ? "siheyuan" : style.equals("hk") ? "modern" : style);
         } else if (old) {
             if (r.chance(0.08)) China.garden(o, lot(x0, z0, x1, z1, y, Dir.S), r);
             else rows(o, r, x0, z0, x1, z1, y, "siheyuan");
-        } else switch (culture) {
-            case "jp": jpBlock(o, r, d, style, x0, z0, x1, z1, y, bi, bj); break;
-            case "nordic": nordicBlock(o, r, d, style, x0, z0, x1, z1, y, bi, bj); break;
-            case "hk": hkBlock(o, r, d, style, x0, z0, x1, z1, y, bi, bj); break;
-            default: cnBlock(o, r, d, style, x0, z0, x1, z1, y, bi, bj);
-        }
-        if (layout == Layout.TERRAIN) steps(o, bi, bj, rc, y);
+        } else modernBlock(o, r, d, style, rc, y, bi, bj);
+        if (layout == Layout.TERRAIN) steps(o, rc, y);
     }
-
-    private void towersOrPlaza(Out o, Rand r, double d, int x0, int z0, int x1, int z1, int y, double mult, String crown) {
-        int zm = (z0 + z1) / 2;
-        if (r.chance(0.1)) { Towers.plaza(o, lot(x0, z0, x1, z1, y, Dir.S), r); return; }
-        int hmax = (int) ((70 + 150 * Math.pow(Math.max(0, 1 - d / 0.38), 1.3)) * mult);
-        if (layout == Layout.TERRAIN) hmax = Math.min(hmax, 120);
-        if (r.chance(0.5)) Towers.skyscraper(o, lot(x0, z0, x1, z1, y, r.chance(0.5) ? Dir.N : Dir.S), r, r.range(hmax * 3 / 5, hmax), crown);
-        else {
-            Towers.skyscraper(o, lot(x0, z0, x1, zm, y, Dir.N), new Rand(r.next()), r.range(hmax / 2, hmax), crown);
-            Towers.skyscraper(o, lot(x0, zm + 1, x1, z1, y, Dir.S), new Rand(r.next()), r.range(hmax / 3, hmax * 4 / 5), crown);
+    private boolean cultureOld() { return culture.equals("cn") && layout == Layout.TERRAIN; }
+    /** joined houses along the real outline of the block */
+    private void fabric(Out o, int[] rc0, int y, long sd, double d) {
+        int lo = culture.equals("nordic") ? 2 : 3, hi = d < .36 ? 9 : d < .6 ? 6 : 4;
+        if (culture.equals("nordic")) hi = d < .5 ? 5 : 3; if (culture.equals("hk")) { lo++; hi += 2; }
+        final int[] rc = node == null ? rc0 : new int[]{rc0[0] + 2, rc0[1] + 2, rc0[2] - 2, rc0[3] - 2};      // on a hillside the steps need a wider pavement
+        Fabric.Edge e = (lx, lz) -> landSD(rc, lx, lz);
+        Fabric.block(o, cx, cz, rc, y, e, sd, culture, lo, hi, d < .58);
+        Fabric.courtTrees(o, cx, cz, rc, y, e, sd, culture.equals("jp") ? "maple" : culture.equals("nordic") ? "birch" : "oak");
+    }
+    /** a leftover corner: lawn and trees */
+    private void grove(Out o, int[] rc, int y) {
+        for (int x = Math.max(rc[0], o.minX - cx); x <= Math.min(rc[2], o.maxX - cx); x++) for (int z = Math.max(rc[1], o.minZ - cz); z <= Math.min(rc[3], o.maxZ - cz); z++) if (landSD(rc, x, z) >= 1) o.set(cx + x, y, cz + z, "minecraft:grass_block");
+        for (int x = rc[0] + 3; x <= rc[2] - 3; x += 6) for (int z = rc[1] + 3; z <= rc[3] - 3; z += 6) if (landSD(rc, x, z) >= 2.5) Parts.tree(o, cx + x, y, cz + z, new Rand(Rand.hash(seed, x, z, 6)), treeKind(x, z));
+    }
+    private int height(Rand r, double d, double mult) {
+        int h = (int) ((64 + 165 * Math.pow(Math.max(0, 1 - d / .40), 1.25)) * mult);
+        if (layout == Layout.TERRAIN) h = Math.min(h, 125);
+        return r.range(h * 3 / 5, Math.min(h, 290 - G));
+    }
+    /** a downtown block: one tower, two towers, a mall or a plaza */
+    private void downtown(Out o, Rand r, double d, int[] rc, int y, double mult, String crown) {
+        int x0 = rc[0], z0 = rc[1], x1 = rc[2], z1 = rc[3], zm = (z0 + z1) / 2, q = r.nextInt(100);
+        if (q < 6) Towers.plaza(o, lot(x0, z0, x1, z1, y, Dir.S), r);
+        else if (q < 15) Landmarks.mall(o, lot(x0, z0, x1, z1, y, Dir.S), r);
+        else if (q < 24) fabric(o, rc, y, r.next(), .2);
+        else if (q < 80 || z1 - z0 < 38) Sky.tower(o, lot(x0, z0, x1, z1, y, r.chance(.5) ? Dir.N : Dir.S), r, height(r, d, mult), null, crown);
+        else { Sky.tower(o, lot(x0, z0, x1, zm, y, Dir.N), new Rand(r.next()), height(r, d, mult * .8), null, crown); Sky.tower(o, lot(x0, zm + 1, x1, z1, y, Dir.S), new Rand(r.next()), height(r, d, mult * .65), null, crown); }
+    }
+    private void modernBlock(Out o, Rand r, double d, String style, int[] rc, int y, int bi, int bj) {
+        int x0 = rc[0], z0 = rc[1], x1 = rc[2], z1 = rc[3], zm = (z0 + z1) / 2; Lot all = lot(x0, z0, x1, z1, y, Dir.S); int q = r.nextInt(100);
+        boolean cn = culture.equals("cn"), jp = culture.equals("jp"), hk = culture.equals("hk"), nd = culture.equals("nordic");
+        if (cn && layout == Layout.TERRAIN) { if (q < 7) China.garden(o, all, r); else rows(o, r, x0, z0, x1, z1, y, "siheyuan"); return; }
+        if (cn && layout == Layout.SQUARE) {   // the new business district hugs one side of the old wall and thins out round the corners
+            double a0 = Math.floorMod(Rand.hash(seed, 71), 628) / 100.0, side = Math.cos(Math.atan2((z0 + z1) / 2.0, (x0 + x1) / 2.0) - a0);
+            d = Math.min(d < .34 ? .4 : d, Math.max(.1, Math.abs(dist((x0 + x1) / 2.0, (z0 + z1) / 2.0) / P - kIn - 1.2) * .15) + Math.max(0, .75 - side) * .45);
         }
+        if (d < (nd ? .22 : hk ? .33 : .34)) { downtown(o, r, d, rc, y, nd ? .62 : hk ? 1.12 : 1, cn ? "pagoda" : hk ? "flat" : "spire"); return; }
+        if (style.equals("villa") && d >= .5) { if (q < 45) Houses.villa(o, lot(x0, z0, x1, z1, y, r.chance(.5) ? Dir.N : Dir.S), r); else rows(o, r, x0, z0, x1, z1, y, "luxury"); return; }
+        if (q < 6) { if (cn) China.garden(o, all, r); else Civic.park(o, all, r, !nd); return; }
+        if (q < 10) { Landmarks.school(o, all, r); return; }
+        if (q < 13) { Landmarks.hospital(o, all, r); return; }
+        int k = r.nextInt(100);
+        if (d < .62) {                                             // inner city
+            if (nd) { if (k < 78) fabric(o, rc, y, r.next(), d); else if (k < 88) Landmarks.mall(o, all, r); else { Houses.nordicRow(o, lot(x0, z0, x1, zm, y, Dir.N), new Rand(r.next())); Houses.nordicRow(o, lot(x0, zm + 1, x1, z1, y, Dir.S), new Rand(r.next())); } }
+            else if (hk) { if (k < 45) fabric(o, rc, y, r.next(), d); else if (k < 72) HongKong.estate(o, all, r, r.range(80, 130)); else if (k < 82) HongKong.rainbow(o, all, r); else if (k < 90) Landmarks.mall(o, all, r); else quads(o, r, d, x0, z0, x1, z1, y, bi, bj); }
+            else if (cn) { if (k < 45) fabric(o, rc, y, r.next(), d); else if (k < 65) HongKong.estate(o, all, r, r.range(60, 100)); else if (k < 75) Landmarks.mall(o, all, r); else quads(o, r, d, x0, z0, x1, z1, y, bi, bj); }
+            else { if (style.equals("kyoto")) rows(o, r, x0, z0, x1, z1, y, "machiya"); else if (k < 50) fabric(o, rc, y, r.next(), d); else if (k < 62) rows(o, r, x0, z0, x1, z1, y, "machiya"); else if (k < 70) Landmarks.mall(o, all, r); else quads(o, r, d, x0, z0, x1, z1, y, bi, bj); }
+            return;
+        }
+        if (jp) { if (k < 6) Civic.shrine(o, lot(x0, z0, x1, z1, y, r.chance(.5) ? Dir.N : Dir.S), r); else if (style.equals("kyoto")) rows(o, r, x0, z0, x1, z1, y, k < 55 ? "machiya" : "jp"); else rows(o, r, x0, z0, x1, z1, y, k < 48 ? "modern" : "jp"); }
+        else if (nd) { if (k < 25) fabric(o, rc, y, r.next(), d); else rows(o, r, x0, z0, x1, z1, y, k < 45 ? "modern" : "nordic"); }
+        else if (hk) { if (k < 40) HongKong.estate(o, all, r, r.range(70, 110)); else if (k < 70) fabric(o, rc, y, r.next(), d); else if (k < 82) HongKong.rainbow(o, all, r); else rows(o, r, x0, z0, x1, z1, y, "luxury"); }
+        else { if (k < 45) HongKong.estate(o, all, r, r.range(50, 85)); else if (k < 80) fabric(o, rc, y, r.next(), d); else quads(o, r, d, x0, z0, x1, z1, y, bi, bj); }
     }
     private void quads(Out o, Rand r, double d, int x0, int z0, int x1, int z1, int y, int bi, int bj) {
         int xm = (x0 + x1) / 2, zm = (z0 + z1) / 2;
-        int fl = Math.max(3, (int) (r.range(4, 9) * (1.4 - d)));
+        int fl = Math.max(3, (int) (r.range(5, 10) * (1.4 - d)));
         boolean avenue = Math.floorMod(bi, 3) == 0 || Math.floorMod(bj, 3) == 0;
         Lot[] q = {lot(x0, z0, xm, zm, y, Dir.N), lot(xm + 1, z0, x1, zm, y, Dir.N), lot(x0, zm + 1, xm, z1, y, Dir.S), lot(xm + 1, zm + 1, x1, z1, y, Dir.S)};
         for (int i = 0; i < 4; i++) {
@@ -534,60 +780,6 @@ public final class City {
             if (i == 3 && ri.chance(0.25)) { Towers.konbini(o, q[i], ri); continue; }
             Towers.midrise(o, q[i], ri, fl + ri.range(-1, 2), ri.chance(0.4), avenue || ri.chance(0.3));
         }
-    }
-    private void jpBlock(Out o, Rand r, double d, String style, int x0, int z0, int x1, int z1, int y, int bi, int bj) {
-        int zm = (z0 + z1) / 2;
-        if (d < 0.36) { towersOrPlaza(o, r, d, x0, z0, x1, z1, y, 1.0, "spire"); return; }
-        if (style.equals("villa") && d >= 0.5) {
-            if (r.chance(0.5)) Houses.villa(o, lot(x0, z0, x1, z1, y, r.chance(0.5) ? Dir.N : Dir.S), r);
-            else rows(o, r, x0, z0, x1, z1, y, "luxury");
-            return;
-        }
-        if (r.chance(0.08)) { Civic.park(o, lot(x0, z0, x1, z1, y, Dir.S), r, true); return; }
-        if (style.equals("kyoto")) { if (r.chance(0.08)) Civic.shrine(o, lot(x0, z0, x1, z1, y, Dir.S), r); else rows(o, r, x0, z0, x1, z1, y, r.chance(0.5) ? "machiya" : "jp"); return; }
-        if (d < 0.62) {
-            double k = r.d();
-            if (k < 0.25) rows(o, r, x0, z0, x1, z1, y, "machiya");
-            else if (k < 0.4) rows(o, r, x0, z0, x1, z1, y, "modern");
-            else quads(o, r, d, x0, z0, x1, z1, y, bi, bj);
-            return;
-        }
-        if (r.chance(0.05)) { Civic.shrine(o, lot(x0, z0, x1, z1, y, r.chance(0.5) ? Dir.N : Dir.S), r); return; }
-        rows(o, r, x0, z0, x1, z1, y, r.chance(0.55) ? "modern" : "jp");
-    }
-    private void nordicBlock(Out o, Rand r, double d, String style, int x0, int z0, int x1, int z1, int y, int bi, int bj) {
-        int zm = (z0 + z1) / 2;
-        if (d < 0.3) { if (r.chance(0.35)) towersOrPlaza(o, r, d, x0, z0, x1, z1, y, 0.45, "flat"); else quads(o, r, d, x0, z0, x1, z1, y, bi, bj); return; }
-        if (style.equals("villa") && d >= 0.5) { Houses.villa(o, lot(x0, z0, x1, z1, y, r.chance(0.5) ? Dir.N : Dir.S), r); return; }
-        if (r.chance(0.08)) { Civic.park(o, lot(x0, z0, x1, z1, y, Dir.S), r, false); return; }
-        if (d < 0.62 && r.chance(0.6)) {
-            Houses.nordicRow(o, lot(x0, z0, x1, zm, y, Dir.N), new Rand(r.next()));
-            Houses.nordicRow(o, lot(x0, zm + 1, x1, z1, y, Dir.S), new Rand(r.next()));
-            return;
-        }
-        rows(o, r, x0, z0, x1, z1, y, r.chance(0.3) ? "modern" : "nordic");
-    }
-    private void hkBlock(Out o, Rand r, double d, String style, int x0, int z0, int x1, int z1, int y, int bi, int bj) {
-        int zm = (z0 + z1) / 2;
-        if (d < 0.32) { if (r.chance(0.7)) towersOrPlaza(o, r, d, x0, z0, x1, z1, y, 1.35, "flat"); else HongKong.estate(o, lot(x0, z0, x1, z1, y, Dir.S), r, r.range(110, 160)); return; }
-        if (style.equals("villa") && d >= 0.55) { rows(o, r, x0, z0, x1, z1, y, "luxury"); return; }
-        double k = r.d();
-        if (k < 0.07) { Civic.park(o, lot(x0, z0, x1, z1, y, Dir.S), r, false); return; }
-        if (k < 0.42) { HongKong.estate(o, lot(x0, z0, x1, z1, y, Dir.S), r, (int) (r.range(80, 140) * (1.2 - d * 0.5))); return; }
-        if (k < 0.55) { HongKong.rainbow(o, lot(x0, z0, x1, z1, y, Dir.S), r); return; }
-        HongKong.tongLau(o, lot(x0, z0, x1, zm, y, Dir.N), new Rand(r.next()));
-        HongKong.tongLau(o, lot(x0, zm + 1, x1, z1, y, Dir.S), new Rand(r.next()));
-    }
-    private void cnBlock(Out o, Rand r, double d, String style, int x0, int z0, int x1, int z1, int y, int bi, int bj) {
-        if (layout == Layout.TERRAIN) {                     // terraced old city
-            if (r.chance(0.07)) China.garden(o, lot(x0, z0, x1, z1, y, Dir.S), r);
-            else rows(o, r, x0, z0, x1, z1, y, "siheyuan");
-            return;
-        }
-        if (d < 0.75) { towersOrPlaza(o, r, Math.max(0, d - 0.4), x0, z0, x1, z1, y, 1.1, "pagoda"); return; }
-        if (r.chance(0.1)) { China.garden(o, lot(x0, z0, x1, z1, y, Dir.S), r); return; }
-        if (r.chance(0.4)) { HongKong.estate(o, lot(x0, z0, x1, z1, y, Dir.S), r, r.range(60, 100)); return; }
-        quads(o, r, d, x0, z0, x1, z1, y, bi, bj);
     }
 
     /** two rows of lots (north row faces the north street, south row the south street) */
@@ -628,28 +820,19 @@ public final class City {
         }
     }
 
-    /** TERRAIN: stair flights from the street up (or down) into the middle of each block side */
-    private void steps(Out o, int bi, int bj, int[] rc, int y) {
-        int[][] sides = {{(rc[0] + rc[2]) / 2, rc[1], 0, 1}, {(rc[0] + rc[2]) / 2, rc[3], 0, -1}, {rc[0], (rc[1] + rc[3]) / 2, 1, 0}, {rc[2], (rc[1] + rc[3]) / 2, -1, 0}};
-        for (int[] sd : sides) {
-            int lx = sd[0], lz = sd[1], ix = sd[2], iz = sd[3];
-            int sy = (int) Math.floor(column(lx - ix * 2, lz - iz * 2).h);
-            int diff = y - sy;
-            if (diff == 0 || Math.abs(diff) > 14) continue;
-            Dir inward = ix == 1 ? Dir.E : ix == -1 ? Dir.W : iz == 1 ? Dir.S : Dir.N;
-            int n = Math.abs(diff);
-            for (int k = 0; k < n; k++) for (int wdt = -1; wdt <= 1; wdt++) {
-                int x = cx + lx + ix * k + (iz != 0 ? wdt : 0), z = cz + lz + iz * k + (ix != 0 ? wdt : 0);
-                if (diff > 0) {
-                    int yy = sy + 1 + k;
-                    o.set(x, yy, z, "minecraft:stone_brick_stairs[facing=" + inward.id + "]");
-                    o.air(x, yy + 1, z, x, yy + 4, z);
-                } else {
-                    int yy = sy - k;
-                    o.box(x, y + 1, z, x, yy - 1, z, fillMat());
-                    o.set(x, yy, z, "minecraft:stone_brick_stairs[facing=" + inward.opp().id + "]");
-                    o.air(x, yy + 1, z, x, yy + 4, z);
-                }
+    /** TERRAIN: on every side of a block a flight of steps along the retaining wall, in the block's outermost row */
+    private void steps(Out o, int[] rc, int y) {
+        for (int sd = 0; sd < 4; sd++) {
+            boolean ax = sd < 2; int row = sd == 0 ? rc[1] : sd == 1 ? rc[3] : sd == 2 ? rc[0] : rc[2], out = sd % 2 == 0 ? -2 : 2, a0 = ((ax ? rc[0] + rc[2] : rc[1] + rc[3]) / 2) - 6, a1 = ax ? rc[2] : rc[3];
+            int a = a0, h = (int) Math.floor(column(ax ? a : row + out, ax ? row + out : a).h);
+            boolean up = y > h; int n = Math.abs(y - h);
+            if (n == 0 || n > 16) continue;
+            for (int k = 0; k < n && a + k < a1; k++) {
+                int lx = ax ? a + k : row, lz = ax ? row : a + k, x = cx + lx, z = cz + lz, yy = up ? h + 1 + k : h - k;
+                Dir f = ax ? Dir.E : Dir.S;
+                if (!up) { o.box(x, y + 1, z, x, yy - 1, z, fillMat()); }
+                o.set(x, yy, z, "minecraft:stone_brick_stairs[facing=" + (up ? f : f.opp()).id + "]");
+                o.air(x, yy + 1, z, x, yy + 3, z);
             }
         }
     }

@@ -39,6 +39,9 @@ COL.update({
     "polished_blackstone_wall": (53,48,56), "mossy_stone_brick_wall": (115,121,105), "spruce_fence": (115,85,49), "dark_oak_fence": (66,43,20), "birch_fence": (192,175,121), "oak_fence": (162,130,78),
     "spruce_door": (106,80,48), "dark_oak_door": (76,51,25), "iron_door": (200,200,200), "spruce_trapdoor": (106,80,48),
 })
+COL.update({"ochre_froglight": (250,238,180), "verdant_froglight": (216,242,214), "pearlescent_froglight": (246,226,238), "azalea": (100,125,47), "flowering_azalea": (130,120,80), "azalea_leaves": (90,125,45),
+    "flowering_azalea_leaves": (120,115,70), "fern": (90,130,60), "campfire": (230,140,50), "melon": (110,145,30), "pumpkin": (200,120,25), "powered_rail": (150,110,60), "rail": (125,112,95), "soul_lantern": (120,220,230),
+    "crafting_table": (130,90,55), "loom": (150,120,90), "ladder": (125,97,55), "chest": (160,115,50), "note_block": (90,60,42), "vine": (70,110,40), "seagrass": (50,110,60), "sugar_cane": (140,190,100), "piston": (110,105,95), "furnace": (110,110,110)})
 def lookup(base):
     b = base.replace("waxed_", "")
     if b in COL: return COL[b]
