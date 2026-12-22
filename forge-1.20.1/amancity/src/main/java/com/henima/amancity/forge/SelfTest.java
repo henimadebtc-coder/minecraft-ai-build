@@ -59,10 +59,15 @@ final class SelfTest {
                 int items = lt == net.minecraft.world.level.storage.loot.LootTable.EMPTY ? 0 : lt.getRandomItems(new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.ZERO).create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST)).size();
                 log("chest table " + n + ": " + items + " stacks"); if (items == 0) fails++;
             }
-            // 1c) one chunk ring of every kind of city, so that streets, metro, river and boats are parsed too
+            // 1c) every kind of city, so that streets, metro, river and boats are parsed too
+            Out near = new Out(-420, -420, 420, 420, -64, 320) {
+                @Override protected void put(int x, int y, int z, String q) { ForgeOut.state(q); }
+                @Override public int ground(int x, int z) { return 64; }
+                @Override public void clearAbove(int x, int z, int y, boolean all) {}
+            };
             for (String c : new String[]{"jp", "nordic", "hk", "cn"}) for (com.henima.amancity.core.City.Layout l : com.henima.amancity.core.City.Layout.values()) {
                 com.henima.amancity.core.Sampler flat = new com.henima.amancity.core.Sampler() { public int height(int x, int z) { return 70 + (int) (8 * Math.sin(x / 90.0)); } public int seaLevel() { return 63; } };
-                new com.henima.amancity.core.City(0, 0, 330, 70, 4L, c, l, flat).generate(probe);
+                new com.henima.amancity.core.City(0, 0, 330, 70, 4L, c, l, flat).generate(near);
             }
             log("cities drawn: 12, unknown blocks: " + ForgeOut.UNKNOWN.size());
             // 2) the nearest city
