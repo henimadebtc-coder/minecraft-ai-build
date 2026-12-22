@@ -24,9 +24,13 @@ public final class WorldPlan {
         Rand r = new Rand(Rand.hash(seed, 1001, ci, cj));
         boolean home = ci == 0 && cj == 0;
         if (!home && !r.chance(0.6)) return null;
+        for (int t = 0; t < (home ? 10 : 5); t++) { City c = tryCity(ci, cj, home, t, r); if (c != null) return c; }      // look for a site the terrain allows
+        return null;
+    }
+    private City tryCity(int ci, int cj, boolean home, int t, Rand r) {
         int cx = ci * CITY_CELL + r.range(CITY_MARGIN, CITY_CELL - CITY_MARGIN);
         int cz = cj * CITY_CELL + r.range(CITY_MARGIN, CITY_CELL - CITY_MARGIN);
-        if (home) { cx = r.range(500, 900); cz = r.range(500, 900); }
+        if (home) { cx = r.range(500, 850 + t * 100); cz = r.range(500, 850 + t * 100); }
         int R = r.range(280, 430);
         int[] h = new int[25];
         int n = 0;

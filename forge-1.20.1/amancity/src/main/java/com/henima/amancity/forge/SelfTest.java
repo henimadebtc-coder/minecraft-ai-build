@@ -79,11 +79,11 @@ final class SelfTest {
             log("monster ban at the centre: " + plan.protectedAt(cx, cz) + ", far outside: " + plan.protectedAt(cx + 5000, cz + 5000));
             if (!plan.protectedAt(cx, cz)) fails++;
             long t0 = System.currentTimeMillis();
-            for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            for (int dx = -4; dx <= 11; dx++) for (int dz = -4; dz <= 4; dz++) {
                 level.setChunkForced((cx >> 4) + dx, (cz >> 4) + dz, true);
                 level.getChunk((cx >> 4) + dx, (cz >> 4) + dz);
             }
-            log("generated 81 chunks in " + (System.currentTimeMillis() - t0) + " ms");
+            log("generated 144 chunks in " + (System.currentTimeMillis() - t0) + " ms");
             t = 0;
         } catch (Throwable ex) {
             log("FAIL exception " + ex);
@@ -102,9 +102,9 @@ final class SelfTest {
                 for (Citizen c : all) count.merge(c.role().id, 1, Integer::sum);
                 log("citizens in the 9x9 chunks: " + all.size() + " " + count);
                 int chests = 0, lifts = 0;
-                for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) for (net.minecraft.world.level.block.entity.BlockEntity be : level.getChunk((cx >> 4) + dx, (cz >> 4) + dz).getBlockEntities().values()) if (be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity) chests++;
-                for (int x = cx - 64; x < cx + 64; x++) for (int z = cz - 64; z < cz + 64; z++) for (int y = 40; y < 200; y++) if (Elevator.isLift(level, new BlockPos(x, y, z))) lifts++;
-                log("chests: " + chests + ", lift stops: " + lifts);
+                for (int dx = -4; dx <= 11; dx++) for (int dz = -4; dz <= 4; dz++) for (net.minecraft.world.level.block.entity.BlockEntity be : level.getChunk((cx >> 4) + dx, (cz >> 4) + dz).getBlockEntities().values()) if (be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity) chests++;
+                for (int x = cx - 64; x < cx + 176; x++) for (int z = cz - 64; z < cz + 64; z++) for (int y = 40; y < 200; y++) if (Elevator.isLift(level, new BlockPos(x, y, z))) lifts++;
+                log("chests: " + chests + ", lift stops: " + lifts); if (lifts == 0 || chests == 0) fails++;
                 if (all.isEmpty()) { log("FAIL no citizens"); fails++; }
                 Citizen guard = all.stream().filter(c -> c.role().guard).findFirst().orElse(null);
                 if (guard == null) { log("no guard close by; spawning a police officer"); BlockPos p = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(cx, 0, cz));
