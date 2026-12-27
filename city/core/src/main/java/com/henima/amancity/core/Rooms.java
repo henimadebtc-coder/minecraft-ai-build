@@ -172,15 +172,18 @@ public final class Rooms {
             boolean side = q.length > 6; int len = q[2] - q[0] + 1, n = Math.max(1, (int) Math.round((len + 1) / (double) (unit + 1)));
             if (side && c1 + 3 <= v1) for (int u = q[0]; u <= q[2]; u++) if (inside.in(u, c1)) f.box(u, y + 1, c1, u, y + head, c1, wall);
             for (int i = 0; i < n; i++) {
-                int a0 = q[0] + (len + 1) * i / n, a1 = q[0] + (len + 1) * (i + 1) / n - 2; int[] b = {a0, q[1], a1, q[3]}; boolean ok = true;
-                for (int it = 0; it < 60; it++) {                             // trim to the largest rectangle inside the facade
+                int a0 = q[0] + (len + 1) * i / n, a1 = q[0] + (len + 1) * (i + 1) / n - 2; if (!f.touches(a0 - 2, Math.min(q[1], q[4]) - 2, a1 + 2, Math.max(q[3], q[4]) + 2)) continue; int[] b = {a0, q[1], a1, q[3]}; boolean ok = true;
+                for (int it = 0; ; it++) {                             // trim to the largest rectangle inside the facade
                     int[] bad = new int[4]; int t = 0;
                     if (b[2] - b[0] < 3 || b[3] - b[1] < 2) { ok = false; break; }
                     for (int u = b[0]; u <= b[2]; u++) { if (!room.in(u, b[1])) { bad[1]++; t++; } if (!room.in(u, b[3])) { bad[3]++; t++; } }
                     for (int v = b[1]; v <= b[3]; v++) { if (!room.in(b[0], v)) { bad[0]++; t++; } if (!room.in(b[2], v)) { bad[2]++; t++; } }
                     if (t == 0) break;
                     int k = 0; double best = -1; for (int j = 0; j < 4; j++) { double s = bad[j] / (double) (j % 2 == 0 ? b[3] - b[1] + 1 : b[2] - b[0] + 1); if (s > best) { best = s; k = j; } }
-                    b[k] += k < 2 ? 1 : -1;
+                    int step = 1; if (best >= .999) for (int g = 8; g > 1; g /= 2) {               // a side far outside: move it in bigger steps
+                        boolean out = true; for (int e = 0; e <= 6 && out; e++) { int uu = k % 2 == 0 ? b[k] + (k < 2 ? g : -g) : b[0] + (b[2] - b[0]) * e / 6, vv = k % 2 == 0 ? b[1] + (b[3] - b[1]) * e / 6 : b[k] + (k < 2 ? g : -g); out = !room.in(uu, vv); }
+                        if (out) { step = g; break; } }
+                    b[k] += k < 2 ? step : -step;
                 }
                 long sd = Rand.hash(seed, q[1], i, q[0]);
                 if (ok) { int row = q[4], near = q[5] == Frame.FRONT ? b[3] : b[1]; if (Math.abs(near - row) > 3) ok = false; }

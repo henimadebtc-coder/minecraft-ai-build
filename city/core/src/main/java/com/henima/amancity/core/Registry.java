@@ -70,6 +70,35 @@ public final class Registry {
         add("depot", 100, 60, Industry::depot);
         add("wind_turbine", 40, 40, Industry::windTurbine);
         add("solar_field", 60, 60, Industry::solar);
+        add("police", 44, 44, Services::police);
+        add("fire_station", 44, 44, Services::fire);
+        add("court", 44, 44, Services::court);
+        add("bank", 44, 44, Services::bank);
+        add("library", 44, 44, Services::library);
+        add("museum", 44, 44, Services::museum);
+        add("cinema", 44, 44, Services::cinema);
+        add("theatre", 44, 44, Services::theatre);
+        add("sports_hall", 44, 44, Services::sports);
+        add("parking", 44, 44, Services::parking);
+        add("data_center", 44, 44, Services::data);
+        add("capsule_hotel", 44, 44, Services::capsule);
+        add("laboratory", 44, 44, Services::lab);
+        add("post_office", 44, 44, Services::post);
+        add("arcade", 44, 44, Services::arcade);
+        add("clinic", 44, 44, Services::clinic);
+        add("city_school", 44, 44, Services::school);
+        add("canteen", 44, 44, Services::canteen);
+        add("port", 44, 44, Services::port);
+        add("rocket", 44, 44, Services::rocket);
+        add("shuttle", 44, 44, Services::shuttle);
+        add("control_tower", 44, 44, Services::control);
+        add("geothermal", 44, 44, Services::geothermal);
+        add("university", 99, 99, Services::university);
+        add("station", 99, 99, Services::station);
+        add("incinerator", 99, 60, Services::incinerator);
+        add("waterworks", 99, 60, Services::waterworks);
+        for (String k : Sky.GIANTS) add("giant_" + k, 99, 99, (o, l, r) -> Sky.tower(o, l, r, 230, k, "spire"));
+        add("giant_flare", 214, 214, (o, l, r) -> Sky.tower(o, l, r, 230, "flare", "spire"));
         add("rainbow_estate", 44, 44, HongKong::rainbow);
     }
     public static boolean draw(String name, Out o, Lot lot, Rand r) {

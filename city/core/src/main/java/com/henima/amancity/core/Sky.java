@@ -43,11 +43,22 @@ public final class Sky {
             case "notch": { int seg = r.range(4, 6) * FH; int sh = r.nextInt(4);
                 return (p, q, y) -> { double e = Math.min(a - Math.abs(p), b - Math.abs(q)); if (y > LOBBY + seg) { int i = (y - LOBBY - 1) / seg, c = (i * 3 + sh) & 3; if ((y - LOBBY - 1) % seg < 2 * FH) { double cp = (c & 1) == 0 ? p : -p, cq = (c & 2) == 0 ? q : -q; e = Math.min(e, Math.max(a * .35 - cp, b * .35 - cq)); } } return e; }; }
             case "hex": return (p, q, y) -> { double k = y > h * .82 ? .82 : 1; p = Math.abs(p); q = Math.abs(q); return Math.min(m * k * .92 - q, (m * k * .92 - (p * .866 + q * .5))); };
+            // ---- forms for lots of 90 blocks and more, used by the megacity
+            case "flare": return (p, q, y) -> { double t = Math.max(0, y - 11) / (double) h, k = .27 + .73 * Math.exp(-t * 7.5), w = m * (t > .93 ? k * Math.max(.05, (1 - t) / .07 * .6 + .4) : k); double an = Math.atan2(q, p); return w * (1 - .09 * Math.pow(Math.sin(an * 4), 2)) - Math.hypot(p, q); };      // the great axis: a mountain that becomes a needle
+            case "vase": return (p, q, y) -> { double t = y / (double) h, k = .80 + .20 * Math.pow(Math.abs(t - .60) / .60, 1.7); p = Math.abs(p); q = Math.abs(q); return Math.min(Math.min(a * k - p, b * k - q), (a * k * 1.72 - p - q) * .7); };
+            case "empire": return (p, q, y) -> { double t = y / (double) h, k = t < .10 ? 1 : t < .26 ? .84 : t < .62 ? .62 : t < .80 ? .50 : t < .92 ? .36 : .24; p = Math.abs(p); q = Math.abs(q); double e = Math.min(a * k - p, b * k * .92 - q); return t > .10 && t < .80 ? Math.min(e, Math.max(a * k - 5 - p, b * k * .92 - 5 - q)) : e; };
+            case "pagodas": { int seg = Math.max(8, h / 9 / FH) * FH; return (p, q, y) -> { double t = Math.max(0, y - 11) / (double) h, w = t < .18 ? 1 - .30 * t / .18 : .60 + .16 * (((y - (int) (.18 * h)) % seg) / (double) seg); p = Math.abs(p); q = Math.abs(q); return Math.min(Math.min(a * w - p, b * w - q), (a * w * 1.80 - p - q) * .7); }; }
+            case "arch": { int y0 = LOBBY + (int) ((h * .70 - LOBBY) / FH) * FH; return (p, q, y) -> { double ap = Math.abs(p), t = y / (double) h, e = Math.min(a * (1 - .12 * t) - ap, b * (.80 - .25 * t) - Math.abs(q)); if (y <= y0) { double g = a * .50 * Math.sqrt(Math.max(0, 1 - Math.pow(y / (double) y0, 2.4))); e = Math.min(e, ap - g); } return e; }; }
+            case "loop": { int y0 = LOBBY + (int) ((h * .66 - LOBBY) / FH) * FH, y1 = LOBBY + (int) ((h * .16 - LOBBY) / FH) * FH; return (p, q, y) -> { double lean = 10.0 * y / h, w = a * .36, e1 = Math.min(w - Math.abs(p + a - w - lean), w - Math.abs(q + b - w - lean)), e2 = Math.min(w - Math.abs(p - a + w + lean), w - Math.abs(q - b + w + lean)), e = Math.max(e1, e2);
+                    if (y > y0) e = Math.max(e, Math.max(Math.min(Math.min(a - lean - p, p + a - lean), w * .9 - Math.abs(q + b - w - lean)), Math.min(w * .9 - Math.abs(p - a + w + lean), Math.min(b - lean - q, q + b - lean)))); if (y <= y1) e = Math.max(e, Math.max(Math.min(a - Math.abs(p), w * .9 - Math.abs(q - b + w)), Math.min(w * .9 - Math.abs(p + a - w), b - Math.abs(q)))); return e; }; }
+            case "drum": { int st = 9 * FH; return (p, q, y) -> { double d = Math.hypot(p, q), k = 1 - .18 * y / h, e = m * k - d; if (y > LOBBY + 2 * FH) { e = Math.min(e, Math.max(d - m * .40, Math.max(9 - Math.max(Math.abs(p), Math.abs(q)), 3.4 - Math.min(Math.abs(p), Math.abs(q))))); int i = (y - LOBBY - 1) / st; double an = Math.atan2(q, p) + i * .9; if ((y - LOBBY - 1) % st < 3 * FH && Math.cos(an) > .80 && d > m * .40) e = Math.min(e, m * k * .62 - d); } return e; }; }
+            case "ziggurat": { int st = Math.max(6, (h - LOBBY) / FH / 9) * FH; return (p, q, y) -> { int i = y <= LOBBY ? 0 : Math.min(9, (y - LOBBY - 1) / st); double k = 1 - i * .088; return Math.min(a * k - Math.abs(p), b * k - Math.abs(q)); }; }
             default: { double ph = r.d() * 6.28;                    // wave: balcony edges that ripple up the facade
                 return (p, q, y) -> { int fl = y < LOBBY ? 0 : (y - LOBBY) / FH; double e1 = 2.2 * Math.sin(p * .22 + fl * .35 + ph), e2 = 2.2 * Math.sin(q * .22 - fl * .35 + ph); return Math.min(a - 2.4 + e2 - Math.abs(p), b - 2.4 + e1 - Math.abs(q)); }; }
         }
     }
 
+    public static final String[] GIANTS = {"vase", "empire", "pagodas", "arch", "loop", "drum", "ziggurat", "twist", "shard", "gherkin", "bundle", "stack", "twin", "notch"};
     public static void tower(Out o, Lot lot, Rand r, int h, String kind, String crown) {
         Frame f = new Frame(o, lot);
         int W = f.W, D = f.D;
@@ -68,6 +79,8 @@ public final class Sky {
         // cores: wherever the plan is deep enough all the way up
         int run = LOBBY, cd = run + 4;
         int[][] cores = kind.equals("twin") ? new int[][]{{(int) Math.round(cu - a * .65 - 3), (int) Math.round(cv - cd / 2.0)}, {(int) Math.round(cu + a * .65 - 3), (int) Math.round(cv - cd / 2.0)}}
+                : kind.equals("arch") ? new int[][]{{(int) Math.round(cu - a * .70 - 3), (int) Math.round(cv - cd / 2.0)}, {(int) Math.round(cu + a * .70 - 3), (int) Math.round(cv - cd / 2.0)}}
+                : kind.equals("loop") ? new int[][]{{(int) Math.round(cu - a * .60 - 3), (int) Math.round(cv - b * .60 - cd / 2.0)}, {(int) Math.round(cu + a * .60 - 3), (int) Math.round(cv + b * .60 - cd / 2.0)}}
                 : kind.equals("portal") ? new int[][]{{(int) Math.round(cu - a * .71 - 3), (int) Math.round(cv - cd / 2.0)}} : new int[][]{{(int) Math.round(cu - 3), (int) Math.round(cv - cd / 2.0) + (kind.equals("sail") ? (int) (b * .25) : 0)}};
         int[][] ys = new int[cores.length][];
         for (int c = 0; c < cores.length; c++) {
@@ -82,7 +95,7 @@ public final class Sky {
             ys[c] = new int[n];
             for (int i = 1; i < n; i++) ys[c][i] = LOBBY + (i - 1) * FH;
         }
-        final int[][] cor = cores;
+        final int[][] cor = cores; final double leg = kind.equals("arch") ? a * .70 : 0;
         // plaza around the tower: light paving with planting strips
         for (int x = Math.max(lot.x0, o.minX); x <= Math.min(lot.x1, o.maxX); x++) for (int z = Math.max(lot.z0, o.minZ); z <= Math.min(lot.z1, o.maxZ); z++) {
             int u = f.u(x, z), v = f.v(x, z);
@@ -114,7 +127,7 @@ public final class Sky {
                     continue;
                 }
                 int al = (e3 || e4) ? u : v; boolean corner = (e1 || e2) && (e3 || e4);
-                if (y <= 3 && (e3 || e4) && Math.abs(p) <= 1.6) continue;                                   // open entrances, front and back
+                if (y <= 3 && (e3 || e4) && (Math.abs(p) <= 1.6 || leg > 0 && Math.abs(Math.abs(p) - leg) <= 1.6)) continue;                                   // open entrances, front and back
                 String s;
                 if (y < LOBBY) s = corner || Math.floorMod(al, pitch * 2) == 0 ? fr : "minecraft:glass";
                 else if (y == LOBBY) s = ac;
@@ -157,8 +170,8 @@ public final class Sky {
         if (r.chance(.6)) f.npc((int) cu + 6, 1, 1, "resident");
         // crown
         int ci = (int) Math.round(cu), cj = (int) Math.round(cv);
-        if (kind.equals("shard") || kind.equals("gherkin") || kind.equals("twist") || kind.equals("hex") || kind.equals("bundle")) {
-            int sp = kind.equals("shard") ? 26 : 14;
+        if (kind.equals("shard") || kind.equals("gherkin") || kind.equals("twist") || kind.equals("hex") || kind.equals("bundle") || kind.equals("vase") || kind.equals("empire") || kind.equals("pagodas")) {
+            int sp = (kind.equals("shard") ? 26 : 14) + (h > 300 ? h / 14 : 0);
             for (int i = 1; i <= sp; i++) f.set(ci + 3, H + i, cj, i < sp / 2 ? "minecraft:iron_block" : i == sp ? "minecraft:redstone_block" : "minecraft:iron_bars");
         } else if (crown.equals("pagoda") && (kind.equals("stack") || kind.equals("notch") || kind.equals("wave"))) Towers.pagodaCrown(f, ci, cj, (int) Math.min(a, b) - 6, H + 5, r);
         for (int[] t : new int[][]{{1, 1}, {W - 2, 1}, {1, D - 2}, {W - 2, D - 2}}) { f.set(t[0], 0, t[1], "minecraft:grass_block"); Parts.tree(o, f.x(t[0], t[1]), lot.y, f.z(t[0], t[1]), r, "small"); }
