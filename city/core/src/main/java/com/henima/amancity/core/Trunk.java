@@ -49,7 +49,7 @@ final class Trunk {
             if (roof && w) f.set(u, full + 1, v, "minecraft:smooth_quartz_slab[type=bottom]"); else if (roof && d == 5 && (u + v) % 3 == 0) f.set(u, full, v, LAMP);
         }
         int[][] box = {{CORE_A, CV, CORE_B + 6, CV + RUN + 3}}; Interior.Room inside = (u, v) -> in(u, v) >= 1, room = (u, v) -> in(u, v) >= 1;
-        for (int i = 0; i + (roof ? 1 : 0) < nf; i++) { int y = ys[i], head = i + 1 < nf ? ys[i + 1] - y - 1 : 3; boolean open = y <= 0 || street && (y == 14 || y == 22); String us = USE[Math.min(kind, USE.length - 1)][(int) Math.floorMod(Rand.hash(s, 3, i / 8), 4L)];
+        for (int i = 0; i + (roof ? 1 : 0) < nf; i++) { int y = ys[i], head = i + 1 < nf ? ys[i + 1] - y - 1 : 3; boolean open = y <= 0 || street && (y == 14 || y == 22) || kind == 3 && (y == 330 || y == 298); String us = USE[Math.min(kind, USE.length - 1)][(int) Math.floorMod(Rand.hash(s, 3, i / 8), 4L)];
             if (y < 0) us = new String[]{"lobby", "shop", "restaurant", "shop", "arcade"}[(int) Math.floorMod(Rand.hash(s, 5, i), 5L)]; else if (open) us = "lobby"; head = Math.min(head, open ? 6 : 4);
             long q = Rand.hash(s, 9, i); final boolean gnd = y == 0;
             if (us.equals("home") || us.equals("hotel")) Rooms.storey(f, 2, 2, 40, 40, box, y, 3, us.equals("hotel") ? 8 : 11, q, inside, room);
@@ -57,6 +57,7 @@ final class Trunk {
         }
         Interior.core(f, CORE_A, CV, ys, RUN, LG, roof, 1); Interior.core(f, CORE_B, CV, ys, RUN, LG, roof, 1);
         if (street) for (int y : new int[]{-40, 14, 22}) { boolean ns = y != 14; if (ns) f.box(1, y + 1, 21, 1, y + 3, 22, AIR); }      // doors to the stations on the line west of the tower
+        if (kind == 3) for (int y : new int[]{330, 298}) { f.box(41, y + 1, 21, 41, y + 3, 22, AIR); f.sign(29, y + 3, CV - 1, Frame.FRONT, "倒挂塔", "往东过桥"); }      // bridge to the hanging towers
         if (street) { for (int y : new int[]{-24, 14}) f.box(10, y + 1, 41, 12, y + 3, 41, AIR); f.sign(4, -21, 23 - 1, Frame.FRONT, "B3 地铁", "东西线 北门"); f.sign(4, -37, 22, Frame.FRONT, "B5 地铁", "南北线 西门"); }
         // a tower that ends here wears a helipad and a mast
         if (roof) { for (int a = -6; a <= 6; a++) for (int b = -6; b <= 6; b++) { double d = Math.hypot(a, b); if (d < 6.4) f.set(21 + a, full, 12 + b, d > 5.2 ? "minecraft:yellow_concrete" : Math.abs(a) == 2 && Math.abs(b) < 4 || b == 0 && Math.abs(a) < 2 ? "minecraft:white_concrete" : "minecraft:gray_concrete"); } f.box(21, full + 6, CV + 2, 21, full + 26, CV + 2, "minecraft:iron_block"); f.set(21, full + 27, CV + 2, "minecraft:redstone_block"); }

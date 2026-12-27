@@ -127,7 +127,7 @@ final class PlayTest {
     }
     // ---- 0.7: the megacity. Each stop waits until the client has drawn the chunks.
     private static final Object[][] STOPS = {      // name, x, y, z, yaw, pitch, ticks to wait
-        {"50_arrival", 29.5, 65d, 52.5, 0f, -12f, 700}, {"51_axis_tower", 30.5, 66d, 58.5, -45f, -38f, 200}, {"52_street", 58.5, 66d, 30.5, -90f, -10f, 300}, {"53_from_300", 0.5, 330d, 0.5, -45f, 28f, 400},
+        {"50_arrival", 29.5, 66d, 56.5, -90f, -8f, 700}, {"51_axis_tower", 56.5, 68d, 56.5, -45f, -40f, 200}, {"52_street", 56.5, 69d, 20.5, 0f, -6f, 200}, {"53_from_300", 0.5, 330d, 0.5, -45f, 28f, 400},
         {"54_sky_deck", 29.5, 562d, 60.5, -30f, 4f, 400}, {"55_above_sky", -40.5, 640d, -40.5, -45f, 25f, 400}, {"56_clouds", 29.5, 1083d, 60.5, -30f, 0f, 400}, {"57_port", 20.5, 1625d, 70.5, -40f, 18f, 400},
         {"58_under", 29.5, -398d, 60.5, -30f, -8f, 400}, {"59_works", 29.5, -850d, 60.5, -30f, 12f, 400}, {"60_farms", 29.5, -1310d, 60.5, -30f, 14f, 400}, {"61_root", 29.5, -1898d, 60.5, -30f, -8f, 400},
         {"62_pit", 420.5, 90d, 420.5, -45f, 50f, 700}, {"63_tree_of_life", 460.5, -1840d, 460.5, -45f, 0f, 400}, {"64_neon", -640.5, 90d, 60.5, 60f, 8f, 700}, {"65_pyramid", 520.5, 260d, 1140.5, -30f, 0f, 900}};
@@ -139,7 +139,7 @@ final class PlayTest {
         if (stop < STOPS.length) {
             Object[] q = STOPS[stop];
             if (phase == 0) { view(p, (Double) q[1], (Double) q[2], (Double) q[3], (Float) q[4], (Float) q[5]); until = k + (Integer) q[6]; phase = 1; }
-            else if (k >= until) { shot((String) q[0]); SelfTest.log(q[0] + ": mspt " + String.format("%.1f", s.getAverageTickTime()) + ", memory " + (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory() >> 20) + " MB"); phase = 2; until = k + 30; }
+            else if (phase == 1 && k >= until) { shot((String) q[0]); SelfTest.log(q[0] + ": mspt " + String.format("%.1f", s.getAverageTickTime()) + ", memory " + (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory() >> 20) + " MB"); phase = 2; until = k + 30; }
             if (phase == 2 && k >= until) { phase = 0; stop++; } return;
         }
         // the conductor's list, then a ride on the express lift

@@ -21,7 +21,7 @@ printf 'lang:zh_cn\nguiScale:2\nrenderDistance:9\nonboardAccessibility:false\nsk
 for i in $(seq 150); do grep -q "Done (" ../server.log && break; sleep 2; done
 cd "$W"
 portablemc --main-dir "$W/mc" --work-dir "$W/game" start --jvm "$(which java)" --jvm-args="-Xmx6G" --resolution 1280x720 -u Player -s localhost -p 25565 "forge:1.20.1-$FORGE" > client.log 2>&1 < /dev/null &
-( for i in $(seq 300); do grep -q "Player joined the game" server.log && break; sleep 2; done; sleep 4; xdotool mousemove 640 360 key F1 ) &
+( for i in $(seq 300); do grep -q "Player joined the game" server.log && break; sleep 2; done; sleep 30; xdotool mousemove 640 360 key F1 ) &
 timeout 2400 tail -n +1 -F server.log 2>/dev/null | grep --line-buffered -a "\[selftest\]" | while read -r line; do
 	echo "${line##*\[selftest\]}"
 	case "$line" in

@@ -34,7 +34,7 @@ final class MegaTest {
     private final int X, Z;
     boolean tick() {
         if (lift != null) { if (!lift.tick()) return false; lift = null; SelfTest.log("mspt with the city loaded: " + String.format("%.1f", l.getServer().getAverageTickTime())); return true; }
-        if (++t < 200) return false; if (tried) return true; tried = true;
+        if (++t < (R > 4 ? 900 : 200)) return false; if (tried) return true; tried = true;
         Map<String, Integer> who = new TreeMap<>(), layers = new TreeMap<>(); int chests = 0, signs = 0, other = 0, max = 0, maxAt = 0; Map<String, int[]> plants = new TreeMap<>();
         for (Entity e : l.getAllEntities()) if (e instanceof Citizen c) { who.merge(c.role().id, 1, Integer::sum); layers.merge(Mega.stratum(c.getBlockY()), 1, Integer::sum); }
         for (int x = X - R; x <= X + R; x++) for (int z = Z - R; z <= Z + R; z++) {

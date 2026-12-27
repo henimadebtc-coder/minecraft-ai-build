@@ -25,8 +25,8 @@ public class Walk {
             else cls[i] = 1;
         }
         FileChannel c = FileChannel.open(Paths.get(a[0], "volume.bin")); ByteBuffer bb = c.map(FileChannel.MapMode.READ_ONLY, 0, c.size()).order(ByteOrder.LITTLE_ENDIAN);
-        X0 = bb.getInt(); Y0 = bb.getInt(); Z0 = bb.getInt(); W = bb.getInt(); H = bb.getInt(); L = bb.getInt(); v = bb.slice().order(ByteOrder.LITTLE_ENDIAN).asShortBuffer();
-        int G = Integer.parseInt(a[3]); boolean lifts = !a[a.length - 1].equals("nolift"); BitSet seen = new BitSet(W * L * H); int[] q = new int[1 << 26]; int h = 0, t = 0;
+        X0 = bb.getInt(); Y0 = bb.getInt(); Z0 = bb.getInt(); W = bb.getInt(); H = bb.getInt(); L = bb.getInt(); if (H > 1000) Y0 = -2032; v = bb.slice().order(ByteOrder.LITTLE_ENDIAN).asShortBuffer();
+        int G = Integer.parseInt(a[3]), reach = H > 1000 ? H : 64; boolean lifts = !a[a.length - 1].equals("nolift"); BitSet seen = new BitSet(W * L * H); int[] q = new int[1 << 26]; int h = 0, t = 0;
         int sx = Integer.parseInt(a[1]) - X0, sz = Integer.parseInt(a[2]) - Z0, sy = G + 1 - Y0; int y0 = sy; out: for (; ; sx++) { for (int d = 0; d < 40; d++) for (int g = -1; g <= 1; g += 2) if (stand(sx, y0 + d * g, sz)) { sy = y0 + d * g; break out; } }
         q[t++] = (sz * W + sx) * H + sy; seen.set(q[0]);
         while (h < t) {
@@ -35,7 +35,14 @@ public class Walk {
                 int ny = y + dy; if (dy == 1 && (!free(x, y + 2, z) || cls[id(nx, y, nz)] == 2)) continue; if (dy < 0) { boolean ok = true; for (int j = ny; j <= y + 1; j++) ok &= free(nx, j, nz); if (!ok) break; }
                 if (nx < 0 || nz < 0 || nx >= W || nz >= L || ny < 1 || ny + 1 >= H || !stand(nx, ny, nz)) continue;
                 int m = (nz * W + nx) * H + ny; if (!seen.get(m)) { seen.set(m); q[t++] = m; } break; } }
-            if (lifts) for (int[] d : D) if (lift[id(x + d[0], y, z + d[1])]) for (int s = -1; s <= 1; s += 2) for (int yy = y + s, n = 0; n < 64 && yy > 0 && yy < H - 2; yy += s, n++) if (lift[id(x + d[0], yy, z + d[1])]) { int m = (z * W + x) * H + yy; if (stand(x, yy, z) && !seen.get(m)) { seen.set(m); q[t++] = m; } break; }
+            if (lifts) for (int[] d : D) if (lift[id(x + d[0], y, z + d[1])]) for (int s = -1; s <= 1; s += 2) for (int yy = y + s, n = 0; n < reach && yy > 0 && yy < H - 2; yy += s, n++) if (lift[id(x + d[0], yy, z + d[1])]) { int m = (z * W + x) * H + yy; if (stand(x, yy, z) && !seen.get(m)) { seen.set(m); q[t++] = m; } break; }
+        }
+        if (H > 1000) {                                    // the megacity: beds, chests and lift stops reached on every level
+            int[] at = {-2032, -1370, -910, -450, 40, 300, 700, 1300, 2032}; String[] nm = {"root", "farms", "works", "under", "ground", "sky", "cloud", "port"};
+            for (int b = 0; b < 8; b++) { int[] n = new int[8]; List<String> miss = new ArrayList<>(); for (int z = 1; z < L - 1; z++) for (int x = 1; x < W - 1; x++) for (int y = Math.max(2, at[b] - Y0); y < Math.min(H - 3, at[b + 1] - Y0); y++) { int i = id(x, y, z); if (i == 0) { if (stand(x, y, z)) { n[6]++; if (seen.get((z * W + x) * H + y)) n[7]++; } continue; }
+                String q0 = pal.get(i); int k = lift[i] ? 0 : q0.contains("_bed[") && q0.contains("part=foot") ? 2 : q0.contains("chest[") ? 4 : -1; if (k < 0) continue; n[k]++; boolean r = false; for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = -1; dy <= 1; dy++) r |= seen.get(((z + dz) * W + x + dx) * H + y + dy); if (r) n[k + 1]++; else if (k > 0 || n[0] % 7 == 0) miss.add((x + X0) + "," + (y + Y0) + "," + (z + Z0)); }
+                Collections.shuffle(miss, new Random(3)); System.out.println(nm[b] + ": lift stops " + n[1] + "/" + n[0] + ", beds " + n[3] + "/" + n[2] + ", chests " + n[5] + "/" + n[4] + ", floor " + n[7] + "/" + n[6] + "  missed " + miss.subList(0, Math.min(6, miss.size()))); }
+            return;
         }
         int stops = 0, got = 0, plat = 0, pg = 0, deck = 0, dg = 0; Map<Integer, Integer> miss = new TreeMap<>(); List<String> ex = new ArrayList<>(); int red = 0;
         for (int z = 0; z < L; z++) for (int x = 0; x < W; x++) for (int y = 1; y < H - 2; y++) {
