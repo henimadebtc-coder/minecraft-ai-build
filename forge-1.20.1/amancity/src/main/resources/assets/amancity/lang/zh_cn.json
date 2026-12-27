@@ -12,5 +12,6 @@
   "amancity.lift.at": "当前楼层  %s",
   "amancity.lift.up": "▲  %s 层  →  %s 层",
   "amancity.lift.down": "▼  %s 层  →  %s 层",
-  "amancity.lift.here": "%s 层到了"
+  "amancity.lift.here": "%s 层到了",
+  "generator.amancity.megacity": "安缦超一线城市"
 }

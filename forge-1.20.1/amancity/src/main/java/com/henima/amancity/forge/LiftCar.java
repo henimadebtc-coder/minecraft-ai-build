@@ -39,7 +39,11 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
  *  the landing doors only where it stands, and carries the players inside as standing passengers, so nobody can fall through
  *  or be left behind when the server lags. */
 public class LiftCar extends Entity {
-    static final double PLATE = 0.0625, VMAX = 0.9, ACC = 0.03;
+    static final double PLATE = 0.0625;
+    /** ordinary lifts do 18 m/s; the express lifts of the megacity, whose floors are hundreds of blocks apart, 80 */
+    private double vmax() { return express() ? 4 : 0.9; }
+    private double acc() { return express() ? 0.055 : 0.03; }
+    private boolean express() { return floors.length > 1 && floors[floors.length - 1] - floors[0] > 700; }
     private static final EntityDataAccessor<Integer> FLOOR = SynchedEntityData.defineId(LiftCar.class, EntityDataSerializers.INT), COUNT = SynchedEntityData.defineId(LiftCar.class, EntityDataSerializers.INT),
             GROUND = SynchedEntityData.defineId(LiftCar.class, EntityDataSerializers.INT), TARGET = SynchedEntityData.defineId(LiftCar.class, EntityDataSerializers.INT), FACE = SynchedEntityData.defineId(LiftCar.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> OPEN = SynchedEntityData.defineId(LiftCar.class, EntityDataSerializers.BOOLEAN);
@@ -58,7 +62,7 @@ public class LiftCar extends Entity {
     public int floor() { return entityData.get(FLOOR); }
     public int count() { return entityData.get(COUNT); }
     /** 1, 2, 3 ... from the entrance floor up, B1, B2 ... below it */
-    public String label(int i) { int g = i - entityData.get(GROUND); return g >= 0 ? String.valueOf(g + 1) : "B" + -g; }
+    public String label(int i) { if (express() && i >= 0 && i < floors.length && Megas.is(level())) { int y = floors[i] - 1; for (int k = 0; k < STRATA.length; k++) if (STRATA[k] == y) return com.henima.amancity.core.Mega.stratum(y) + "  " + y; return "Y " + y; } int g = i - entityData.get(GROUND); return g >= 0 ? String.valueOf(g + 1) : "B" + -g; }
     public boolean isMoving() { return entityData.get(TARGET) >= 0; }
 
     // ------------------------------------------------------------------ shaft geometry
@@ -92,7 +96,9 @@ public class LiftCar extends Entity {
         if (car == null) {
             car = AmanCity.LIFT_CAR.get().create(l); if (car == null) return null;
             Direction f = l.getBlockState(base).getValue(LiftBlocks.FACING); Vec3 c = centre(base, f); int from = at > 0 ? Math.max(0, at - 2) : Math.min(fl.length - 1, 2);
-            car.base = base; car.entityData.set(FACE, f.get2DDataValue()); car.entityData.set(FLOOR, from); car.setPos(c.x, fl[from] - PLATE, c.z); car.rescan(); l.addFreshEntity(car);
+            car.base = base; car.entityData.set(FACE, f.get2DDataValue()); car.entityData.set(FLOOR, from); car.setPos(c.x, fl[from] - PLATE, c.z); car.rescan();
+            if (Math.abs(fl[at] - fl[from]) > 60) { car.dir = fl[from] < fl[at] ? 1 : -1; car.setPos(c.x, fl[at] - car.dir * 50 - PLATE, c.z); car.moving = true; car.target = at; car.calls.add(at); car.entityData.set(TARGET, at); }      // a long way off: it is already coming
+            l.addFreshEntity(car);
         }
         car.request(at); return car;
     }
@@ -113,7 +119,8 @@ public class LiftCar extends Entity {
     boolean holds(Entity e) { return e.getVehicle() == this || cabin().contains(e.getX(), e.getY() + .2, e.getZ()); }
     boolean openAt(int y) { return !moving && entityData.get(OPEN) && floors.length > floor() && floors[floor()] == y; }
     private List<Player> inside() { return level().getEntitiesOfClass(Player.class, cabin(), p -> !p.isSpectator() && holds(p)); }
-    void panel(Player p) { if (p instanceof ServerPlayer s) Net.openPanel(s, getId()); }
+    private static final int[] STRATA = {com.henima.amancity.core.Mega.ROOT, com.henima.amancity.core.Mega.FARMS, com.henima.amancity.core.Mega.WORKS, com.henima.amancity.core.Mega.UNDER, com.henima.amancity.core.Mega.G, com.henima.amancity.core.Mega.SKY, com.henima.amancity.core.Mega.CLOUD, com.henima.amancity.core.Mega.PORT};
+    void panel(Player p) { if (p instanceof ServerPlayer s) { List<String> n = new ArrayList<>(); for (int i = 0; i < floors.length; i++) n.add(label(i)); Net.openPanel(s, getId(), n); } }
     /** ask for a floor, from the landing or from the panel inside */
     public void request(int i) {
         if (i < 0 || i >= floors.length) return;
@@ -163,8 +170,8 @@ public class LiftCar extends Entity {
     private void show(Player p) { p.displayClientMessage(Component.translatable(dir > 0 ? "amancity.lift.up" : "amancity.lift.down", label(floor()), label(target)), true); }
     private void travel() {
         double y = getY();
-        for (int c : calls) { double d = (floors[c] - PLATE - y) * dir; if (d >= speed * speed / (2 * ACC) && d < (floors[target] - PLATE - y) * dir) { target = c; entityData.set(TARGET, c); } }      // somebody on the way
-        double d = (floors[target] - PLATE - y) * dir; speed = Math.max(.012, Math.min(VMAX, Math.min(speed + ACC, Math.sqrt(2 * ACC * Math.max(0, d))))); boolean there = speed >= d; double ny = there ? floors[target] - PLATE : y + dir * speed;
+        for (int c : calls) { double d = (floors[c] - PLATE - y) * dir; if (d >= speed * speed / (2 * acc()) && d < (floors[target] - PLATE - y) * dir) { target = c; entityData.set(TARGET, c); } }      // somebody on the way
+        double d = (floors[target] - PLATE - y) * dir; speed = Math.max(.012, Math.min(vmax(), Math.min(speed + acc(), Math.sqrt(2 * acc() * Math.max(0, d))))); boolean there = speed >= d; double ny = there ? floors[target] - PLATE : y + dir * speed;
         List<Entity> others = level().getEntities(this, cabin(), e -> !(e instanceof LiftCar) && !e.isPassenger() && !e.isSpectator());
         setPos(getX(), ny, getZ());
         for (Entity e : others) if (e instanceof Player p) board(p); else { e.setPos(e.getX(), ny + PLATE, e.getZ()); e.setDeltaMovement(e.getDeltaMovement().multiply(1, 0, 1)); e.resetFallDistance(); }      // mobs and dropped items just stand on the floor

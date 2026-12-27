@@ -53,7 +53,7 @@ final class CityLife {
         }
         void add(City c, Level l, int n) { int[] v = at(c, l); v[0] = Math.max(0, Math.min(FULL * 2, v[0] + n)); setDirty(); }
     }
-    static Optional<City> city(ServerLevel l, double x, double z) { return l.dimension() == Level.OVERWORLD ? Plans.get(l, l.getChunkSource().getGenerator()).cityNear((int) x, (int) z) : Optional.empty(); }
+    static Optional<City> city(ServerLevel l, double x, double z) { return l.dimension() == Level.OVERWORLD && !Megas.is(l) ? Plans.get(l, l.getChunkSource().getGenerator()).cityNear((int) x, (int) z) : Optional.empty(); }
     static void harvest(Citizen c, int n) { if (c.level() instanceof ServerLevel l) city(l, c.getX(), c.getZ()).ifPresent(k -> Stock.of(l).add(k, l, n)); }
 
     /** a volunteer is asked for food. Holding food while sneaking gives it to the food bank instead */
@@ -74,7 +74,7 @@ final class CityLife {
     static void say(Citizen c, Player p, String s) { p.sendSystemMessage(Component.literal("<" + c.role().zh + "> " + s)); }
 
     private static void tick(TickEvent.PlayerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 100 != 50 || p.serverLevel().dimension() != Level.OVERWORLD) return;
+        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 100 != 50 || p.serverLevel().dimension() != Level.OVERWORLD || Megas.is(p.serverLevel())) return;
         WorldPlan plan = Plans.get(p.serverLevel(), p.serverLevel().getChunkSource().getGenerator()); int x = p.getBlockX(), z = p.getBlockZ();
         Optional<City> c = plan.cityNear(x, z); if (c.isEmpty()) return; City k = c.get();
         if (k.dist(x - k.cx, z - k.cz) > k.R && !plan.siteOf(k).map(s -> s.contains(x, z, 0)).orElse(false)) return;
@@ -100,8 +100,10 @@ final class CityLife {
     /** the four lines of a sign the generator just placed. Goes through NBT because during world generation the block
      *  entity has no level yet */
     static void sign(net.minecraft.world.level.block.entity.BlockEntity be, String[] lines) {
-        if (!(be instanceof net.minecraft.world.level.block.entity.SignBlockEntity)) return;
+        if (be instanceof net.minecraft.world.level.block.entity.SignBlockEntity) be.load(signTag(lines));
+    }
+    static CompoundTag signTag(String[] lines) {
         net.minecraft.nbt.ListTag m = new net.minecraft.nbt.ListTag(); for (int i = 0; i < 4; i++) m.add(net.minecraft.nbt.StringTag.valueOf(Component.Serializer.toJson(Component.literal(i < lines.length ? lines[i] : ""))));
-        CompoundTag f = new CompoundTag(); f.put("messages", m); f.putString("color", "white"); f.putBoolean("has_glowing_text", true); CompoundTag t = new CompoundTag(); t.put("front_text", f); t.putBoolean("is_waxed", true); be.load(t);
+        CompoundTag f = new CompoundTag(); f.put("messages", m); f.putString("color", "white"); f.putBoolean("has_glowing_text", true); CompoundTag t = new CompoundTag(); t.put("front_text", f); t.putBoolean("is_waxed", true); return t;
     }
 }

@@ -1,5 +1,6 @@
 #!/bin/bash
-# TOUR= ./test-client.sh starts with the gun pictures of 0.5; by default only the 0.6 tour (lift, food bank, flat, plants) is taken.
+# TOUR=-Damancity.tour=mega takes the megacity (default); -Damancity.tour=true lift, food bank, flat, plants of 0.6.
+# TOUR= ./test-client.sh starts with the gun pictures of 0.5; 
 # A Forge server and a real client on a virtual screen, both with TaCZ. The server says what to do ("[act] shot name"), this script takes the picture.
 set -u
 JAR=$(ls "$PWD"/build/libs/amancity-forge-*.jar | grep -v sources | head -1)
@@ -12,16 +13,16 @@ for m in mekanism mekanism-generators; do curl -fsSLo "mods/$m.jar" "$(curl -fsS
 cp "$JAR" mods/; cp mods/*.jar ../game/mods/
 echo "eula=true" > eula.txt
 printf 'level-type=minecraft\\:flat\ngenerate-structures=false\nonline-mode=false\nspawn-monsters=false\nspawn-protection=0\nview-distance=9\nmax-tick-time=-1\nallow-flight=true\n' > server.properties
-echo "-Xmx3G -Damancity.selftest=play ${TOUR--Damancity.tour=true}" > user_jvm_args.txt
+echo "-Xmx5G -Damancity.selftest=play ${TOUR--Damancity.tour=mega}" > user_jvm_args.txt
 bash run.sh --nogui > ../server.log 2>&1 < /dev/null &
 export DISPLAY=:99
 Xvfb :99 -screen 0 1280x720x24 >/dev/null 2>&1 &
 printf 'lang:zh_cn\nguiScale:2\nrenderDistance:9\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nfullscreen:false\nsoundCategory_master:0.0\nfov:-0.25\n' > ../game/options.txt
 for i in $(seq 150); do grep -q "Done (" ../server.log && break; sleep 2; done
 cd "$W"
-portablemc --main-dir "$W/mc" --work-dir "$W/game" start --jvm "$(which java)" --jvm-args="-Xmx3G" --resolution 1280x720 -u Player -s localhost -p 25565 "forge:1.20.1-$FORGE" > client.log 2>&1 < /dev/null &
+portablemc --main-dir "$W/mc" --work-dir "$W/game" start --jvm "$(which java)" --jvm-args="-Xmx6G" --resolution 1280x720 -u Player -s localhost -p 25565 "forge:1.20.1-$FORGE" > client.log 2>&1 < /dev/null &
 ( for i in $(seq 300); do grep -q "Player joined the game" server.log && break; sleep 2; done; sleep 4; xdotool mousemove 640 360 key F1 ) &
-timeout 1500 tail -n +1 -F server.log 2>/dev/null | grep --line-buffered -a "\[selftest\]" | while read -r line; do
+timeout 2400 tail -n +1 -F server.log 2>/dev/null | grep --line-buffered -a "\[selftest\]" | while read -r line; do
 	echo "${line##*\[selftest\]}"
 	case "$line" in
 	*"[act] shot "*) import -window root -quality 90 "shots/${line##*shot }.jpg" ;;

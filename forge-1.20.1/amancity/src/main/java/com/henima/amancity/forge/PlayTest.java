@@ -22,6 +22,7 @@ final class PlayTest {
         ServerPlayer p = server.getPlayerList().getPlayers().get(0);
         ServerLevel level = server.overworld();
         t++;
+        if ("mega".equals(System.getProperty("amancity.tour"))) { mega(server, p, t); return; }
         if (t == 2 && Boolean.getBoolean("amancity.tour")) t = 1101;                  // skip the guns
         if (t == 1) {
             for (String c : new String[]{"time set 5000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "weather clear", "gamerule sendCommandFeedback false"}) run(server, c);
@@ -123,6 +124,40 @@ final class PlayTest {
         if (k == 1780) shot("42_ring");
         if (k == 1785) look(p, 40, 30, -30, 105, 5, 84);
         if (k == 1850) { shot("43_base"); SelfTest.log("[act] done"); SelfTest.finish(); }
+    }
+    // ---- 0.7: the megacity. Each stop waits until the client has drawn the chunks.
+    private static final Object[][] STOPS = {      // name, x, y, z, yaw, pitch, ticks to wait
+        {"50_arrival", 29.5, 65d, 52.5, 0f, -12f, 700}, {"51_axis_tower", 30.5, 66d, 58.5, -45f, -38f, 200}, {"52_street", 58.5, 66d, 30.5, -90f, -10f, 300}, {"53_from_300", 0.5, 330d, 0.5, -45f, 28f, 400},
+        {"54_sky_deck", 29.5, 562d, 60.5, -30f, 4f, 400}, {"55_above_sky", -40.5, 640d, -40.5, -45f, 25f, 400}, {"56_clouds", 29.5, 1083d, 60.5, -30f, 0f, 400}, {"57_port", 20.5, 1625d, 70.5, -40f, 18f, 400},
+        {"58_under", 29.5, -398d, 60.5, -30f, -8f, 400}, {"59_works", 29.5, -850d, 60.5, -30f, 12f, 400}, {"60_farms", 29.5, -1310d, 60.5, -30f, 14f, 400}, {"61_root", 29.5, -1898d, 60.5, -30f, -8f, 400},
+        {"62_pit", 420.5, 90d, 420.5, -45f, 50f, 700}, {"63_tree_of_life", 460.5, -1840d, 460.5, -45f, 0f, 400}, {"64_neon", -640.5, 90d, 60.5, 60f, 8f, 700}, {"65_pyramid", 520.5, 260d, 1140.5, -30f, 0f, 900}};
+    private static int stop = 0, until = 0, phase = 0; private static LiftCar express; private static BlockPos call; private static double from;
+    private static void mega(MinecraftServer s, ServerPlayer p, int k) {
+        if (k == 1) { for (String c : new String[]{"time set 5000", "gamerule doDaylightCycle false", "weather clear", "gamerule sendCommandFeedback false"}) run(s, c); return; }
+        if (k == 40) { if (!Megas.enter(p)) SelfTest.fail("cannot enter"); SelfTest.log("in " + p.level().dimension().location() + " at " + p.blockPosition()); p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities(); until = k + 60; return; }
+        if (k < 100) return; ServerLevel l = p.serverLevel();
+        if (stop < STOPS.length) {
+            Object[] q = STOPS[stop];
+            if (phase == 0) { view(p, (Double) q[1], (Double) q[2], (Double) q[3], (Float) q[4], (Float) q[5]); until = k + (Integer) q[6]; phase = 1; }
+            else if (k >= until) { shot((String) q[0]); SelfTest.log(q[0] + ": mspt " + String.format("%.1f", s.getAverageTickTime()) + ", memory " + (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory() >> 20) + " MB"); phase = 2; until = k + 30; }
+            if (phase == 2 && k >= until) { phase = 0; stop++; } return;
+        }
+        // the conductor's list, then a ride on the express lift
+        int j = k - until; int[] g = com.henima.amancity.core.Mega.gate(0, 0);
+        if (phase == 0) { view(p, g[0] + .5, 65, g[1] + .5, 180, 0); until = k; phase = 3; return; }
+        if (j == 500) { Citizen c = l.getEntitiesOfClass(Citizen.class, p.getBoundingBox().inflate(40), z -> z.role() == Role.CONDUCTOR).stream().findFirst().orElse(null); if (c == null) { SelfTest.fail("no conductor at the gate"); } else { face(c, 0); view(p, c.getX(), c.getY(), c.getZ() + 2.5, 180, 8); Megas.ask(c, p); } }
+        if (j == 560) shot("70_travel");
+        if (j == 580) {
+            p.closeContainer(); for (BlockPos b : BlockPos.betweenClosed(g[0] - 34, 65, g[1] - 50, g[0] + 34, 68, g[1] + 6)) { if (call != null || !l.getBlockState(b).is(AmanCity.LIFT_CALL.get())) continue; BlockPos a = LiftCar.baseOf(l, LiftBlocks.Call.base(l.getBlockState(b), b.immutable())); if (a == null) continue; int[] f = LiftCar.scan(l, a); if (f[f.length - 1] - f[0] > 3000) call = a; }
+            if (call == null) { SelfTest.fail("no express lift"); SelfTest.finish(); return; } net.minecraft.core.Direction f = l.getBlockState(call.atY(65)).getValue(LiftBlocks.FACING); BlockPos o = call.atY(65).relative(f, 4); view(p, o.getX() + .5, 65, o.getZ() + .5, f.getOpposite().toYRot(), 0); express = LiftCar.call(l, call, 65);
+        }
+        if (j == 700) shot("71_express_door");
+        if (j == 705) { view(p, express.getX(), 65, express.getZ(), l.getBlockState(call.atY(65)).getValue(LiftBlocks.FACING).toYRot() + 160, 10); p.getAbilities().flying = false; p.onUpdateAbilities(); }
+        if (j == 725) { express.panel(p); } if (j == 745) shot("72_express_panel");
+        if (j == 750) { p.closeContainer(); from = p.getY(); express.request(express.count() - 1); }
+        if (j == 850) { SelfTest.log("express: riding " + (p.getVehicle() == express) + ", at " + (int) p.getY() + " after 100 ticks"); shot("73_express_ride"); if (p.getVehicle() != express || p.getY() < from + 150) SelfTest.fail("express ride"); }
+        if (j == 1500) { SelfTest.log("express: player at " + p.getY() + ", riding " + p.isPassenger()); shot("74_express_top"); if (p.getY() < 1590) SelfTest.fail("did not get to the top"); if (!Megas.home(p) || Megas.is(p.serverLevel())) SelfTest.fail("cannot go home"); SelfTest.log("home: " + p.level().dimension().location() + " " + p.blockPosition()); }
+        if (j == 1560) { SelfTest.log("[act] done"); SelfTest.finish(); }
     }
     private static void shot(String n) { SelfTest.log("[act] shot " + n); }
     private static void view(ServerPlayer p, double x, double y, double z, float yaw, float pitch) { p.teleportTo(p.serverLevel(), x, y, z, yaw, pitch); }

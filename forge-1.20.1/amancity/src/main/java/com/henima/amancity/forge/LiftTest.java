@@ -19,7 +19,7 @@ final class LiftTest {
     boolean tick() {
         t++; int top = fl.length - 1;
         if (t == 1) { SelfTest.log("lift at " + base + " with " + fl.length + " floors"); car = LiftCar.call(l, base, fl[0]); if (car == null) { SelfTest.fail("lift does not come"); return true; } return false; }
-        if (t - since > 900 || !car.isAlive()) { SelfTest.fail("lift stuck in step " + step + ", car at " + car.getY()); if (rider != null) rider.discard(); return true; }
+        if (t - since > 900 + (fl[top] - fl[0]) / 3 || !car.isAlive()) { SelfTest.fail("lift stuck in step " + step + ", car at " + car.getY()); if (rider != null) rider.discard(); return true; }
         for (int i = 0; i < fl.length; i++) if (open(i) && !car.openAt(fl[i])) { SelfTest.fail("door " + i + " open without the car"); return true; }
         switch (step) {
             case 0: if (open(0)) { LevelOut o = new LevelOut(l, base.getX() - 3, base.getZ() - 3, base.getX() + 3, base.getZ() + 3); rider = AmanCity.CITIZEN.get().create(l); rider.setup(Role.WORKER, base, l.getRandom()); rider.setNoAi(true); rider.moveTo(car.getX(), fl[0], car.getZ()); l.addFreshEntity(rider); car.request(top); next(); } break;

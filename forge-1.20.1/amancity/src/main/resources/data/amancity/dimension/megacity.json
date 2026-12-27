@@ -1,0 +1,10 @@
+{
+  "type": "amancity:megacity",
+  "generator": {
+    "type": "amancity:megacity",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "amancity:megacity"
+    }
+  }
+}

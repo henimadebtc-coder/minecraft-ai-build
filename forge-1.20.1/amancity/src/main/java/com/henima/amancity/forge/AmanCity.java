@@ -50,12 +50,16 @@ public class AmanCity {
     public static final RegistryObject<EntityType<LiftCar>> LIFT_CAR = ENTITIES.register("lift_car",
             () -> EntityType.Builder.<LiftCar>of(LiftCar::new, MobCategory.MISC).sized(1.9f, 0.0625f).clientTrackingRange(8).updateInterval(1).setShouldReceiveVelocityUpdates(false).noSave().noSummon().fireImmune().build("amancity:lift_car"));
 
+    static final DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraft.world.level.chunk.ChunkGenerator>> GENERATORS = DeferredRegister.create(net.minecraft.core.registries.Registries.CHUNK_GENERATOR, MOD_ID);
+    static { GENERATORS.register("megacity", () -> MegaGenerator.CODEC); }
+
     public AmanCity() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         FEATURES.register(bus);
         ENTITIES.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
+        GENERATORS.register(bus);
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> { if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) e.accept(ELEVATOR_ITEM.get()); });
         MinecraftForge.EVENT_BUS.addListener(Elevator::onJump);
         MinecraftForge.EVENT_BUS.addListener(Elevator::onTick);
@@ -64,6 +68,7 @@ public class AmanCity {
         MinecraftForge.EVENT_BUS.addListener(LiftCar::onLogout);
         Net.init();
         CityLife.init();
+        Megas.init();
         bus.addListener((EntityAttributeCreationEvent e) -> e.put(CITIZEN.get(), Citizen.attributes().build()));
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> CityCommand.register(e.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener(AmanCity::onFinalizeSpawn);
@@ -77,6 +82,7 @@ public class AmanCity {
         MobSpawnType t = e.getSpawnType();
         if (t != MobSpawnType.NATURAL && t != MobSpawnType.CHUNK_GENERATION && t != MobSpawnType.PATROL && t != MobSpawnType.EVENT && t != MobSpawnType.REINFORCEMENT) return;
         ServerLevel level = e.getLevel().getLevel();
+        if (Megas.is(level)) { e.setSpawnCancelled(true); return; }
         if (level.dimension() != Level.OVERWORLD) return;
         if (Plans.get(level, level.getChunkSource().getGenerator()).protectedAt((int) Math.floor(e.getX()), (int) Math.floor(e.getZ()))) e.setSpawnCancelled(true);
     }

@@ -12,5 +12,6 @@
   "amancity.lift.at": "Floor  %s",
   "amancity.lift.up": "▲  %s  →  %s",
   "amancity.lift.down": "▼  %s  →  %s",
-  "amancity.lift.here": "Floor %s"
+  "amancity.lift.here": "Floor %s",
+  "generator.amancity.megacity": "Aman Megacity"
 }

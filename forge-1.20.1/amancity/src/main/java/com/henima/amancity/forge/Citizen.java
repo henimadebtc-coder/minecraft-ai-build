@@ -150,6 +150,13 @@ public class Citizen extends PathfinderMob implements Merchant, RangedAttackMob 
         return super.canAttack(t);
     }
 
+    private boolean asleep;
+    /** the megacity has people on eight levels; those with no player near them stand still and cost nothing */
+    @Override public void tick() {
+        if (!level().isClientSide && (tickCount + getId()) % 20 == 0) asleep = Megas.is(level()) && getTarget() == null && level().getNearestPlayer(this, 72) == null;
+        if (asleep && !level().isClientSide && tickCount > 40) return;
+        super.tick();
+    }
     @Override public void aiStep() {
         super.aiStep();
         if (level().isClientSide) return;
@@ -185,12 +192,13 @@ public class Citizen extends PathfinderMob implements Merchant, RangedAttackMob 
             {"阵地稳固。", "城墙上一切正常。", "我们负责城市的安全。"}, {}, {}, {},
             {"水下那片蓝光，是燃料照出来的，隔着这么深的水很安全。", "冷却塔冒的是水蒸气，不是烟。", "参观请走铁桥，不要翻栏杆。", "反应堆里没有装燃料。想发电，要自己接管道、加核燃料。", "汽轮机厂房尽头那台是真的能转的。"},
             {"矿石从这头进去，锭子从那头出来。", "食堂在仓库旁边，免费的。", "戴好安全帽！", "今天这批锇矿成色不错。"},
-            {"环形隧道绕一圈差不多四百五十步。", "移相器在正中间，周围那些橙色的是磁线圈。", "钋丸加上巨量的电，就能出反物质。", "18 号机库？那里只有气象气球。"}};
+            {"环形隧道绕一圈差不多四百五十步。", "移相器在正中间，周围那些橙色的是磁线圈。", "钋丸加上巨量的电，就能出反物质。", "18 号机库？那里只有气象气球。"}, {}};
 
     @Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!isAlive() || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (level().isClientSide) return InteractionResult.SUCCESS;
         Role r = role();
+        if (r == Role.CONDUCTOR) { if (player instanceof net.minecraft.server.level.ServerPlayer sp) Megas.ask(this, sp); return InteractionResult.CONSUME; }
         if (r == Role.VOLUNTEER) { if (player instanceof net.minecraft.server.level.ServerPlayer sp) CityLife.serve(this, sp); return InteractionResult.CONSUME; }
         if (r.trades && tradingPlayer == null && !getOffers().isEmpty()) {
             setTradingPlayer(player);
