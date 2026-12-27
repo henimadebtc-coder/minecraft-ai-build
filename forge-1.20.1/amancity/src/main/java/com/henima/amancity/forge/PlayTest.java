@@ -126,11 +126,24 @@ final class PlayTest {
         if (k == 1850) { shot("43_base"); SelfTest.log("[act] done"); SelfTest.finish(); }
     }
     // ---- 0.7: the megacity. Each stop waits until the client has drawn the chunks.
-    private static final Object[][] STOPS = {      // name, x, y, z, yaw, pitch, ticks to wait
-        {"50_arrival", 29.5, 66d, 56.5, -90f, -8f, 700}, {"51_axis_tower", 56.5, 68d, 56.5, -45f, -40f, 200}, {"52_street", 56.5, 69d, 20.5, 0f, -6f, 200}, {"53_from_300", 0.5, 330d, 0.5, -45f, 28f, 400},
-        {"54_sky_deck", 29.5, 562d, 60.5, -30f, 4f, 400}, {"55_above_sky", -40.5, 640d, -40.5, -45f, 25f, 400}, {"56_clouds", 29.5, 1083d, 60.5, -30f, 0f, 400}, {"57_port", 20.5, 1625d, 70.5, -40f, 18f, 400},
-        {"58_under", 29.5, -398d, 60.5, -30f, -8f, 400}, {"59_works", 29.5, -850d, 60.5, -30f, 12f, 400}, {"60_farms", 29.5, -1310d, 60.5, -30f, 14f, 400}, {"61_root", 29.5, -1898d, 60.5, -30f, -8f, 400},
-        {"62_pit", 420.5, 90d, 420.5, -45f, 50f, 700}, {"63_tree_of_life", 460.5, -1840d, 460.5, -45f, 0f, 400}, {"64_neon", -640.5, 90d, 60.5, 60f, 8f, 700}, {"65_pyramid", 520.5, 260d, 1140.5, -30f, 0f, 900}};
+    private static final Object[][] STOPS = {      // name, x, y, z, yaw, pitch, ticks to wait; chosen for the seed 5 (test-client.sh)
+        {"50_arrival", 29.5, 66d, 56.5, -90f, -8f, 700},
+        {"51_axis_tower", 56.5, 68d, 56.5, -45f, -40f, 200},
+        {"52_centre", 231.5, 92d, 274.5, 150f, 4f, 300},
+        {"53_centre2", 77.5, 92d, 245.5, 165f, 4f, 300},
+        {"54_sky_deck", 124.5, 605d, 213.5, -135f, 8f, 400},
+        {"55_sky_deck2", 179.5, 578d, 91.5, 60f, 6f, 300},
+        {"56_clouds", 125.5, 1098d, 61.5, 90f, 8f, 400},
+        {"57_port", 152.5, 1618d, 97.5, -105f, 8f, 400},
+        {"58_under", 31.5, -372d, 197.5, -60f, 0f, 400},
+        {"58_under2", 157.5, -372d, 90.5, 90f, -6f, 300},
+        {"59_works", 155.5, -842d, 61.5, 45f, 8f, 400},
+        {"60_farms", 238.5, -1302d, 240.5, 45f, 8f, 400},
+        {"61_root", 166.5, -1882d, 259.5, -105f, 4f, 400},
+        {"62_pit", 420.5, 62d, 420.5, -45f, 35f, 700},
+        {"63_tree_of_life", 460.5, -1860d, 440.5, -45f, -8f, 400},
+        {"64_neon", -510.5, 82d, 149.5, 135f, 2f, 700},
+        {"65_pyramid", 756.5, 92d, 1357.5, 60f, -6f, 900}};
     private static int stop = 0, until = 0, phase = 0; private static LiftCar express; private static BlockPos call; private static double from;
     private static void mega(MinecraftServer s, ServerPlayer p, int k) {
         if (k == 1) { for (String c : new String[]{"time set 5000", "gamerule doDaylightCycle false", "weather clear", "gamerule sendCommandFeedback false"}) run(s, c); return; }

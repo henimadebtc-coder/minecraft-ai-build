@@ -12,7 +12,7 @@ curl -fsSLo mods/tacz.jar "$URL"
 for m in mekanism mekanism-generators; do curl -fsSLo "mods/$m.jar" "$(curl -fsSL -G https://api.modrinth.com/v2/project/$m/version --data-urlencode 'game_versions=["1.20.1"]' --data-urlencode 'loaders=["forge"]' | python3 -c "import json,sys;v=json.load(sys.stdin)[0]['files'];print(next((f for f in v if f['primary']),v[0])['url'])")"; done
 cp "$JAR" mods/; cp mods/*.jar ../game/mods/
 echo "eula=true" > eula.txt
-printf 'level-type=minecraft\\:flat\ngenerate-structures=false\nonline-mode=false\nspawn-monsters=false\nspawn-protection=0\nview-distance=9\nmax-tick-time=-1\nallow-flight=true\n' > server.properties
+printf 'level-seed=5\nlevel-type=minecraft\\:flat\ngenerate-structures=false\nonline-mode=false\nspawn-monsters=false\nspawn-protection=0\nview-distance=9\nmax-tick-time=-1\nallow-flight=true\n' > server.properties
 echo "-Xmx5G -Damancity.selftest=play ${TOUR--Damancity.tour=mega}" > user_jvm_args.txt
 bash run.sh --nogui > ../server.log 2>&1 < /dev/null &
 export DISPLAY=:99
