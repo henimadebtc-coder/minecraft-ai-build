@@ -1,10 +1,11 @@
 # 安缦都市（amancity）交接说明
 
-写给接手这个 mod 的新对话。更新于 2026-12-27，当前版本 **0.5.0**（1.20.1 Forge）。
+写给接手这个 mod 的新对话。更新于 2026-12-27，当前版本 **0.6.0**（1.20.1 Forge）。
 
 ## 用户是谁、要什么
 
-- 用户说中文，基本不会编程，也不熟 GitHub。解释用大白话，成品放 GitHub Release，桌面连着时再放一份到 `C:\Users\86157\Desktop\安缦京都\1.20.1 Forge`。
+- 用户说中文，基本不会编程，也不熟 GitHub。解释用大白话。成品**只放 GitHub Release**，不用再往桌面放。
+- 他常常不在电脑前：细节自己定，做完在回复里说清楚定了什么。
 - 朋友服玩 **1.20.1 Forge**。用户的审美要求高，参考过方块小镇作者的城镇、东京、北京、香港、咸阳的照片。
 - 用户说过：城市设计放开手脚做，不用担心 token；做完上传 GitHub。
 - 城里不要有怪物闹事；NPC 要有完整职业，并能自卫。
@@ -16,6 +17,8 @@
 | 城市生成器（纯 Java，不依赖 Minecraft） | `city/core/src/main/java/com/henima/amancity/core/` |
 | 检查和预览工具 | `city/core/test/`、`city/core/tools/` |
 | Forge 1.20.1 外壳：世界生成、市民、电梯、指令、自检 | `forge-1.20.1/amancity/` |
+| 电梯 | `LiftBlocks`（井道、厅门、按钮）、`LiftCar`（轿厢实体）、`Net`、`client/LiftScreen`、`client/LiftRenderer`；贴图和模型由 `tools/gen_lift.py` 生成 |
+| 食物银行、进城提示、告示牌文字 | `CityLife` |
 | NPC 用枪（TaCZ 可选联动） | `Guns`（配枪表，不碰 TaCZ）、`TaczGuns`（唯一引用 TaCZ 的类）、`GunAttackGoal`（打法） |
 | 自动编译、自检、发布 | `.github/workflows/build-forge.yml`、`forge-1.20.1/amancity/test-server.sh`、`test-client.sh` |
 | Mekanism 1.20.1 方块清单（给避难所用） | `docs/mekanism_1.20.1_blocks.txt` |
@@ -24,44 +27,57 @@
 
 - `City`：路网、河、斜向大道、高架和匝道、分区、地标选址。`WorldPlan` 决定城市和乡村在世界哪里。
 - `Fabric` 连续街墙；`Sky` 12 种异形塔楼；`HongKong`、`China`、`Houses`、`Modern`、`Civic`、`Landmarks`、`Temple`、`Rural` 各类建筑。
-- `Interior`：楼梯间 + 电梯（`core`）和家具（`fit`）。`Metro`、`Street`、`Props`。
+- `Outline`：城市的不规则边界。`Rooms`：户型和家具（`flat`、`storey`、`house`），家具只放在不挡路的地方。
+- `Food`：食物银行、菜市场、温室、菜地、垂直农场。
+- `Site`：工业园的选址、总图、公路；`Industry`：每个厂；`Plant`：钢桥、筒体等零件，以及 Mekanism 多方块结构的摆法。
+- `Interior`：楼梯间 + 电梯（`core`、`lift`）和公共建筑的家具（`fit`）。`Metro`、`Street`、`Props`。
 - `Registry`：每种建筑的名字，自检和预览都靠它。加新建筑要登记。
 
 ## 必须遵守的规则
 
 1. **随机数不能取决于当前区块。** 每个区块都会把整栋楼重画一遍再裁剪，所以“不在本区块就跳过”之前，消耗的随机数必须一样。0.1 到 0.3 版就因为这个在区块边界错位。改完必须跑 `SeamTest`，输出 `no seams` 才算过。
-2. 方块写成 `"yuushya:x[属性]|minecraft:备用"`，前一个不存在就用后一个。方块小镇的 `facing` 指向物体的**背面**。
+2. 方块写成 `"yuushya:x[属性]|minecraft:备用"`，前一个不存在就用后一个。方块小镇的 `facing` 指向物体的**背面**。`"?mekanism?a|b"` 表示装了那个 mod 用 a，没装用 b。
 3. 3 格高的楼层要用折返楼梯，否则头会撞到上一层；`Interior.core` 已处理。
 4. 沙盒里下不到 Forge 的依赖，Forge 代码只能靠 CI 编译。
-5. 同一仓库里，`battlerestore*` 和 `megastructure*` 分支由别的对话维护，不要改。
+5. 新职业加在 `Role` 的**最后**，存档里记的是序号。
+6. 同一仓库里，`battlerestore*` 和 `megastructure*` 分支由别的对话维护，不要改。
 
 ## 常用命令
 
 ```
 city/core/tools/setup.sh                                   # 先编译（每次改代码后都要跑）
-java -Xmx5g -cp /tmp/cc:/tmp/ct SeamTest                   # 区块接缝检查，约 35 秒
+java -Xmx5g -cp /tmp/cc:/tmp/ct SeamTest                   # 区块接缝检查，约 3 分钟；加 cities、site 或建筑名只查一部分
+java -Xmx6g -cp /tmp/cc:/tmp/ct Audit -v apartment         # 每层有多少地面能走到、家具多少
+java -cp /tmp/cc:/tmp/ct Slice apartment 7 1 6             # 打印某高度的平面图
+java -Xmx6g -cp /tmp/cc:/tmp/ct TestRun /tmp/s 3 site; python3 city/core/test/map.py /tmp/s out.png   # 工业园总图
 city/core/tools/walk.sh "jp SQUARE 400 1 5"                # 像玩家一样走一遍，看能到多少层楼、站台、高架
 city/core/tools/show.sh out.png 2 7 "相机xyz 目标xyz 视角" 1500 900 0 apartment office
 city/core/tools/cityview.sh jp SQUARE 400 1 5 /tmp/a "1700 950 -330 270 430 10 70 10 52 0"   # 末尾 0 白天，1 夜晚
 ```
 
-推送到 main 后 CI 约 15 分钟：编译、接缝检查、在真实 1.20.1 服务器上自检 5 轮（没装 TaCZ → 同一存档装上 → 再拆掉 → 旧版 TaCZ 1.1.6 → 装方块小镇），然后更新 Release（版本号在 `forge-1.20.1/amancity/gradle.properties`）。自检日志里搜 `[selftest]`。
+推送到 main 后 CI 约 25 分钟：编译、接缝检查、在真实 1.20.1 服务器上自检 6 轮（没装别的 → 同一存档装 TaCZ → 再拆掉 → 旧版 TaCZ → 装 Mekanism，生成整个工业园并检查多方块是否成型 → 装方块小镇），然后更新 Release（版本号在 `forge-1.20.1/amancity/gradle.properties`）。自检日志里搜 `[selftest]`。
 
-先推到别的分支可以只测试不发布。提交说明里写 `[screens]` 会另外开一个真实客户端拍 NPC 持枪的照片，放到 `amancity-screens` 分支。
+先推到别的分支可以只测试不发布。提交说明里写 `[screens]` 会另外开一个真实客户端，坐一趟电梯，再拍食物银行、住宅、反应堆、对撞机，放到 `amancity-screens` 分支。
 
 ## 检查过的和没检查过的
 
-检查过：所有建筑和 12 种城市没有接缝；没有不存在的方块；几座样城里绝大多数电梯停靠点能走到（漏掉约 1% 到 4%，依山城偏多）；方形城内外环能开上去；电梯能找到上下层；箱子有东西；警察能打死尸壳。
+检查过：建筑、城市、工业园没有接缝；没有不存在的方块；样城里电梯停靠点 99% 能走到，工业园 100%；电梯能载人到顶、中途停、门只在轿厢到时打开；志愿者发饭和冷却；Mekanism 多方块成型；警察能打死尸壳。
 
 **没检查过：**
 
-- 没有真人进游戏玩过 0.4.0 和 0.5.0。
-- 矿车从头开到尾是否顺畅。
-- 家具朝向没有在画面里核对过。方块小镇 2.3.0 的方块 ID 和属性已经核对：ID 都在；`goods_shelf_magazine/milk/shampoo/soft_drink/wine`、`recycle_bin_1` 的 `form=0` 和 `tv_online` 的 `pos=none` 这几个属性值不存在，会用默认样子，不影响使用。
-- 枪声（测试机没有声卡），以及 TaCZ 1.1.6 到 1.2.0-hotfix2 之外的版本。
-- 市民多时服务器的负担。
+- 没有真人进游戏玩过 0.6.0；电梯没有在多人同时乘坐或高延迟下测过。
+- 矿车从头开到尾是否顺畅；枪声。
+- 反应堆装上燃料后真正运行。
+- TaCZ、Mekanism 其他版本。
 
-已知小毛病：依山城没有地铁；临街楼只有电梯，没有楼梯。
+已知小毛病：依山城没有地铁。电梯只有玩家会坐，市民不会。菜市场摊位里面玩家进不去（有意的）。
+
+## 电梯怎么工作（0.6.0）
+
+- 井道 2×2，由 `lift_shaft` 填满（没有碰撞，掉进去会慢慢落）；`facing` 是厅门那一侧。楼层就是井道门口有 `lift_door` 的高度，按钮在左门左边一格。
+- 轿厢不存档：有人叫才出现，区块卸载就消失；没有轿厢的开着的门会自己关。
+- 开动时玩家以“站着的乘客”身份骑在轿厢上，所以不会穿底、不会掉队；移动中按蹲不能下。生物和掉落物每刻被放到地板上，不骑乘。
+- 旧的 `elevator` 方块保留给 0.5 以前生成的城市，别删。
 
 ## 和防刷怪装置的关系
 

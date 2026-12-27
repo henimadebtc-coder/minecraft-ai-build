@@ -69,6 +69,20 @@ final class PlayTest {
     private static void put(MinecraftServer s, String name, int x, int y, int z) { run(s, "execute positioned " + x + " " + y + " " + z + " rotated 0 0 run amancity build " + name); bw = com.henima.amancity.core.Registry.SIZE.get(name)[0]; bx = x - bw / 2 + bw - 1; by = y - 1; bz = z + 3; }
     /** stand at local (u, y, v) of the building just made and look at another local point */
     private static void look(ServerPlayer p, double u, double y, double v, double u2, double y2, double v2) { double dx = u - u2, dy = y2 - y, dz = v2 - v; view(p, bx - u + .5, by + y - 1.62, bz + v + .5, (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))); }
+    /** find a bed upstairs and stand where the most of its room can be seen */
+    private static void bedroom(ServerLevel l, ServerPlayer p) {
+        double best = 0; BlockPos bed = null, eye = null; int seen = 0;
+        for (BlockPos q : BlockPos.betweenClosed(bx - bw + 1, by + 5, bz, bx, by + 12, bz + 22)) {
+            if (!(l.getBlockState(q).getBlock() instanceof net.minecraft.world.level.block.BedBlock) || ++seen > 12) continue;
+            for (BlockPos e : BlockPos.betweenClosed(q.offset(-7, 1, -7), q.offset(7, 1, 7))) {
+                double d = Math.sqrt(e.distSqr(q)); if (d < best || d < 3 || !l.getBlockState(e).isAir() || !l.getBlockState(e.below()).getCollisionShape(l, e.below()).isEmpty()) continue;
+                net.minecraft.world.phys.Vec3 a = net.minecraft.world.phys.Vec3.atCenterOf(e), b = net.minecraft.world.phys.Vec3.atCenterOf(q).add(0, .4, 0);
+                if (l.clip(new net.minecraft.world.level.ClipContext(a, b, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, p)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) { best = d; bed = q.immutable(); eye = e.immutable(); }
+            }
+        }
+        if (bed == null) { SelfTest.fail("no bed in the flats"); return; }
+        double dx = bed.getX() - eye.getX(), dz = bed.getZ() - eye.getZ(); view(p, eye.getX() + .5, eye.getY() - 1, eye.getZ() + .5, (float) Math.toDegrees(Math.atan2(-dx, dz)), 14);
+    }
     private static BlockPos base; private static int[] fl; private static LiftCar car;
     private static void tour(MinecraftServer s, ServerLevel l, ServerPlayer p, int k) {
         if (k == 1) { view(p, 200, Y + 1, 190, 0, 0); put(s, "office", 200, Y, 200); }
@@ -91,14 +105,14 @@ final class PlayTest {
         if (k == 705) look(p, bw / 2.0, 2.7, 6, bw / 2.0 + 3, 1.6, 20);
         if (k == 760) shot("21_food_bank_inside");
         if (k == 770) { view(p, 600, Y + 1, 190, 0, 0); put(s, "apartment", 600, Y, 200); }
-        if (k == 860) look(p, 5.5, 7, 4.5, 12, 6, 9);
+        if (k == 860) bedroom(l, p);
         if (k == 920) shot("22_flat");
         if (k == 930) { view(p, 800, 5, 190, 0, 0); put(s, "reactor_hall", 800, 1, 200); }
         if (k == 1100) look(p, 100, 19, 30, 40, 4, 48);
         if (k == 1180) shot("30_reactor_hall");
-        if (k == 1185) look(p, 70, 11.6, 40, 80, -8, 46);
+        if (k == 1185) look(p, 90, 4, 31, 79, -7, 45);
         if (k == 1250) shot("31_reactor_core");
-        if (k == 1255) look(p, 60, -6.4, 29.5, 78, -9, 44);
+        if (k == 1255) look(p, 77, -6.4, 31.4, 81, -9, 44);
         if (k == 1320) shot("32_underwater_gallery");
         if (k == 1330) { view(p, 1100, 5, 190, 0, 0); put(s, "collider", 1100, 1, 200); }
         if (k == 1560) look(p, 105 + 22, -44 + 24.6, 84 - 6, 105, -44 + 14, 84);
