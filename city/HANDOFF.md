@@ -1,6 +1,6 @@
 # 安缦都市（amancity）交接说明
 
-写给接手这个 mod 的新对话。更新于 2026-12-22，当前版本 **0.4.0**（1.20.1 Forge）。
+写给接手这个 mod 的新对话。更新于 2026-12-27，当前版本 **0.5.0**（1.20.1 Forge）。
 
 ## 用户是谁、要什么
 
@@ -16,7 +16,8 @@
 | 城市生成器（纯 Java，不依赖 Minecraft） | `city/core/src/main/java/com/henima/amancity/core/` |
 | 检查和预览工具 | `city/core/test/`、`city/core/tools/` |
 | Forge 1.20.1 外壳：世界生成、市民、电梯、指令、自检 | `forge-1.20.1/amancity/` |
-| 自动编译、自检、发布 | `.github/workflows/build-forge.yml` |
+| NPC 用枪（TaCZ 可选联动） | `Guns`（配枪表，不碰 TaCZ）、`TaczGuns`（唯一引用 TaCZ 的类）、`GunAttackGoal`（打法） |
+| 自动编译、自检、发布 | `.github/workflows/build-forge.yml`、`forge-1.20.1/amancity/test-server.sh`、`test-client.sh` |
 | Mekanism 1.20.1 方块清单（给避难所用） | `docs/mekanism_1.20.1_blocks.txt` |
 
 四种文化（jp、nordic、hk、cn）× 三种布局（RING、SQUARE、TERRAIN）。主要的类：
@@ -44,7 +45,9 @@ city/core/tools/show.sh out.png 2 7 "相机xyz 目标xyz 视角" 1500 900 0 apar
 city/core/tools/cityview.sh jp SQUARE 400 1 5 /tmp/a "1700 950 -330 270 430 10 70 10 52 0"   # 末尾 0 白天，1 夜晚
 ```
 
-推送到 main 后 CI 约 4 分钟：编译、接缝检查、在真实 1.20.1 服务器上自检，然后更新 Release（版本号在 `forge-1.20.1/amancity/gradle.properties`）。自检日志里搜 `[selftest]`。
+推送到 main 后 CI 约 15 分钟：编译、接缝检查、在真实 1.20.1 服务器上自检 5 轮（没装 TaCZ → 同一存档装上 → 再拆掉 → 旧版 TaCZ 1.1.6 → 装方块小镇），然后更新 Release（版本号在 `forge-1.20.1/amancity/gradle.properties`）。自检日志里搜 `[selftest]`。
+
+先推到别的分支可以只测试不发布。提交说明里写 `[screens]` 会另外开一个真实客户端拍 NPC 持枪的照片，放到 `amancity-screens` 分支。
 
 ## 检查过的和没检查过的
 
@@ -52,9 +55,10 @@ city/core/tools/cityview.sh jp SQUARE 400 1 5 /tmp/a "1700 950 -330 270 430 10 7
 
 **没检查过：**
 
-- 没有真人进游戏玩过 0.4.0。
+- 没有真人进游戏玩过 0.4.0 和 0.5.0。
 - 矿车从头开到尾是否顺畅。
-- CI 没装方块小镇，家具朝向和属性没有在真实方块上核对过。
+- 家具朝向没有在画面里核对过。方块小镇 2.3.0 的方块 ID 和属性已经核对：ID 都在；`goods_shelf_magazine/milk/shampoo/soft_drink/wine`、`recycle_bin_1` 的 `form=0` 和 `tv_online` 的 `pos=none` 这几个属性值不存在，会用默认样子，不影响使用。
+- 枪声（测试机没有声卡），以及 TaCZ 1.1.6 到 1.2.0-hotfix2 之外的版本。
 - 市民多时服务器的负担。
 
 已知小毛病：依山城没有地铁；临街楼只有电梯，没有楼梯。
@@ -67,30 +71,17 @@ city/core/tools/cityview.sh jp SQUARE 400 1 5 /tmp/a "1700 950 -330 270 430 10 7
 - 本 mod 在主世界的城市和乡村范围内已经自动拦截（`AmanCity.onFinalizeSpawn`），城里不必再放装置。装置适合自己盖的地方、刷怪笼，以及清掉从外面走进来的怪。
 - 装置的“赶走闯进来的怪”每秒清怪。城里要是打开它，NPC 就没有怪可打。
 
-## 下一个任务：NPC 用枪（0.5.0）
+## NPC 用枪（0.5.0，已完成）
 
-建议联动 **TaCZ（永恒枪械工坊：零）**，作为可选联动：装了就拿枪，没装就维持现在的剑和弓。TaCZ 是 GPL-3.0，只调用它的接口，不要复制代码和素材。
+装了 **TaCZ（永恒枪械工坊：零）** 警察和士兵就拿枪，没装就是剑和弓。TaCZ 是 GPL-3.0，只调用它的接口，不要复制代码和素材。
 
-以下是在 TaCZ 1.20.1 分支源码（2026-12-06，提交 b971bad）里看到的：
-
-- 每个 `LivingEntity` 都能开枪：`IGunOperator.fromLivingEntity(entity)`（`com.tacz.guns.api.entity`）。
-- 顺序：主手放枪 → `initialData()` → `draw(entity::getMainHandItem)` → 等切枪冷却 → `aim(true)` → `shoot(() -> pitch, () -> yaw)`。按 `ShootResult` 处理：`NOT_DRAW` 再 draw，`NEED_BOLT` 调 `bolt()`，`NO_AMMO` 调 `reload()`，`COOL_DOWN` 等待，`IS_SPRINTING` 先停跑。
-- 造枪：`GunItemBuilder.create().setId(...).setAmmoCount(...).setFireMode(...).build()`；枪不存在会返回空物品，要退回剑或弓。
-- 弹药：非玩家一定检查弹药。用虚拟备弹最省事：`IGun.setMaxDummyAmmoAmount` 和 `setDummyAmmoAmount`，NPC 就能正常换弹又不用背包。
-- 持枪姿势：TaCZ 已经改了 `HumanoidModel`，市民用的是 `PlayerModel`，应该会自动摆姿势；`CitizenRenderer` 里别再覆盖手臂。
-- 防误伤：监听 `EntityHurtByGunEvent.Pre`（可取消），射手是 `Citizen` 且目标是玩家、市民、村民时取消。开枪前再查一次视线上有没有自己人。
-- 不要给 NPC 会爆炸的枪（rpg7、m320），会炸城。
-
-建议配枪（ID 都在默认枪包里，前缀 `tacz:`）：警察 `glock_17`、`hk_mp5a5`；士兵 `qbz_191`、`m4a1`、`hk416d`，少数 `m249`、`kar98`。按城市文化分配更好看，中式城用 `qbz_191`、`qbz_95`。
-
-实现要点：
-
-- 所有 TaCZ 引用放进单独的类，只在 `ModList.get().isLoaded("tacz")` 时加载，否则没装 TaCZ 会崩。
-- 编译依赖：Modrinth maven 的 `timeless-and-classics-zero`，`compileOnly fg.deobf(...)`；`mods.toml` 里写成非必需依赖。
-- 普通市民不拿枪。枪不掉落（`setDropChance` 现在就是 0）。
-- 旧存档里的 NPC 读档时会走 `applyRole()`，那里换枪就能一起更新。
-- 测试：照 `battlerestore` 分支的 `battlerestore/forge-1.20.1/test-weapons.sh`，它已经会在 CI 里下载 TaCZ 装进真实服务器。要测两种情况：装了 TaCZ（警察和士兵开枪打死尸壳、旁边的村民没掉血）和没装 TaCZ（正常启动）。
-- 同一脚本也可以试着装方块小镇，把上面“没检查过”的那项补上。
+- **配枪**在 `Guns` 里：警察 glock_17、hk_mp5a5；士兵按最近城市的文化分（cn：qbz_191、qbz_95、type_81、svd、m249；jp：hk416d、m4a1、m249、m700；hk：m4a1、hk416d、m249、kar98；nordic：hk416d、g36k、m249、kar98）。同一个 NPC 每次读档拿同一把枪。枪包里没有的枪会换下一把。加枪改这张表，并加进 `ALL`，自检会自动给它开一条靶道。
+- 不要给会爆炸或点火的枪（rpg7、m320），会炸城。
+- **弹药**用虚拟备弹，换弹时补满，等于无限。
+- **防误伤**：NPC 的子弹只能伤怪物和它正在还手的对象（`Guns.mayHurt`）；开枪前先看射击线上有没有自己人，有就停火并挪位置。
+- **玻璃**：TaCZ 默认子弹打碎玻璃，NPC 的子弹碰到玻璃会直接消失，不然幕墙全碎。玩家自己开枪不受影响。
+- **不要在 `TaczGuns` 以外引用 TaCZ 的类**，否则没装 TaCZ 会崩。TaCZ 版本不兼容时会记一条错误日志，退回剑和弓。
+- `CitizenRenderer` 里不要在 `super.render` 之后动手臂，持枪姿势是 TaCZ 摆的。
 
 别的枪械 mod（卓越前线等）先不做，等用户说服务器还装了哪些。
 

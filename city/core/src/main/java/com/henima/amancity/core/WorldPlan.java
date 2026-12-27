@@ -133,6 +133,18 @@ public final class WorldPlan {
         out.sort((p, q) -> Double.compare(Math.hypot(p[0] - x, p[1] - z), Math.hypot(q[0] - x, q[1] - z)));
         return out.size() > count ? out.subList(0, count) : out;
     }
+    /** the culture of the city nearest to (x, z), "" if there is none in the neighbouring cells */
+    public String cultureNear(int x, int z) {
+        int ci = Math.floorDiv(x, CITY_CELL), cj = Math.floorDiv(z, CITY_CELL);
+        String cul = ""; double best = 1e18;
+        for (int a = ci - 1; a <= ci + 1; a++) for (int b = cj - 1; b <= cj + 1; b++) {
+            Optional<City> c = city(a, b);
+            if (c.isEmpty()) continue;
+            double d = Math.hypot(c.get().cx - x, c.get().cz - z);
+            if (d < best) { best = d; cul = c.get().culture; }
+        }
+        return cul;
+    }
     public String cityType(int x, int z) {
         for (int a = Math.floorDiv(x, CITY_CELL) - 1; a <= Math.floorDiv(x, CITY_CELL) + 1; a++)
             for (int b = Math.floorDiv(z, CITY_CELL) - 1; b <= Math.floorDiv(z, CITY_CELL) + 1; b++) {

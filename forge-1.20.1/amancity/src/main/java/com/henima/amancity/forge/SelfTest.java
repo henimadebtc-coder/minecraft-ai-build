@@ -20,8 +20,12 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 
-/** Runs only with -Damancity.selftest (CI): checks every block id against the real 1.20.1 registry, generates the
- *  nearest city, counts its citizens, lets a monster loose next to a guard and checks that it gets killed. */
+/** Runs only with -Damancity.selftest=... (CI, see test-server.sh):
+ *  city  - checks every block id against the real 1.20.1 registry, generates the nearest city, counts its citizens, lets a
+ *          monster loose next to a guard and checks that it gets killed. Guards must carry sword and bow (no TaCZ installed).
+ *  guns  - the same world again with TaCZ: the guards saved earlier and those in new chunks must carry guns; then GunTest.
+ *  after - the same world with TaCZ removed: everything loads and the guards are back to sword and bow.
+ *  play  - PlayTest, with a real client. */
 final class SelfTest {
     private SelfTest() {}
     private static MinecraftServer server;
@@ -29,6 +33,9 @@ final class SelfTest {
     private static int t = -1, fails;
     private static int cx, cz;
     private static Husk husk;
+    private static final String MODE = System.getProperty("amancity.selftest", "city");
+    private static GunTest range;
+    static void fail(String why) { fails++; log("FAIL " + why); }
     static void log(String s) { System.out.println("[selftest] " + s); }
 
     static void install() {
@@ -38,7 +45,11 @@ final class SelfTest {
     private static void started(ServerStartedEvent e) {
         server = e.getServer();
         level = server.overworld();
+        log("mode " + MODE + ", guns linked: " + (Guns.link() != null));
+        if (MODE.equals("play")) return;
         try {
+            if (Guns.link() != null != MODE.equals("guns")) fail("gun link");
+            if (!MODE.equals("after")) {
             // 1) every building, drawn into nowhere, so every block string is parsed by the real registry
             Out probe = new Out(-2000, -2000, 2000, 2000, -64, 320) {
                 @Override protected void put(int x, int y, int z, String s) { ForgeOut.state(s); }
@@ -70,6 +81,7 @@ final class SelfTest {
                 new com.henima.amancity.core.City(0, 0, 330, 70, 4L, c, l, flat).generate(near);
             }
             log("cities drawn: 12, unknown blocks: " + ForgeOut.UNKNOWN.size());
+            }
             // 2) the nearest city
             WorldPlan plan = Plans.get(level, level.getChunkSource().getGenerator());
             List<int[]> cities = plan.nearby(0, 0, true, 1);
@@ -83,7 +95,9 @@ final class SelfTest {
                 level.setChunkForced((cx >> 4) + dx, (cz >> 4) + dz, true);
                 level.getChunk((cx >> 4) + dx, (cz >> 4) + dz);
             }
-            log("generated 144 chunks in " + (System.currentTimeMillis() - t0) + " ms");
+            // more of the city, generated while TaCZ is there
+            if (MODE.equals("guns")) for (int dx = -4; dx <= 11; dx++) for (int dz = 5; dz <= 12; dz++) { level.setChunkForced((cx >> 4) + dx, (cz >> 4) + dz, true); level.getChunk((cx >> 4) + dx, (cz >> 4) + dz); }
+            log("generated or loaded the chunks in " + (System.currentTimeMillis() - t0) + " ms");
             t = 0;
         } catch (Throwable ex) {
             log("FAIL exception " + ex);
@@ -93,7 +107,9 @@ final class SelfTest {
         }
     }
     private static void tick(TickEvent.ServerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || t < 0) return;
+        if (e.phase != TickEvent.Phase.END) return;
+        if (MODE.equals("play")) { try { PlayTest.tick(server); } catch (Throwable ex) { ex.printStackTrace(); fail("exception " + ex); finish(); } return; }
+        if (t < 0) return;
         t++;
         try {
             if (t == 200) {
@@ -101,6 +117,9 @@ final class SelfTest {
                 Map<String, Integer> count = new TreeMap<>();
                 for (Citizen c : all) count.merge(c.role().id, 1, Integer::sum);
                 log("citizens in the 9x9 chunks: " + all.size() + " " + count);
+                weapons(all, "in the 9x9 chunks");
+                if (MODE.equals("guns")) weapons(level.getEntitiesOfClass(Citizen.class, new AABB(cx - 72, level.getMinBuildHeight(), cz + 80, cx + 200, level.getMaxBuildHeight(), cz + 224)), "in chunks generated just now");
+                if (MODE.equals("after")) { finish(); return; }
                 int chests = 0, lifts = 0;
                 for (int dx = -4; dx <= 11; dx++) for (int dz = -4; dz <= 4; dz++) for (net.minecraft.world.level.block.entity.BlockEntity be : level.getChunk((cx >> 4) + dx, (cz >> 4) + dz).getBlockEntities().values()) if (be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity) chests++;
                 for (int x = cx - 64; x < cx + 176; x++) for (int z = cz - 64; z < cz + 64; z++) for (int y = 40; y < 200; y++) if (Elevator.isLift(level, new BlockPos(x, y, z))) lifts++;
@@ -117,8 +136,11 @@ final class SelfTest {
                     log("husk let loose next to a " + guard.role().id + " at " + guard.blockPosition());
                 }
             }
-            if (t == 900) {
+            if (t == 220 && MODE.equals("guns")) { range = new GunTest(level, cx, cz); range.build(); }
+            if (t > 220 && range != null) { if (!range.tick()) return; range = null; }
+            if (t >= 900) {
                 if (husk != null) { log("husk dead after 35 s: " + !husk.isAlive()); if (husk.isAlive()) fails++; }
+                if (net.minecraftforge.fml.ModList.get().isLoaded("yuushya")) log("yuushya ids or properties that do not exist: " + ForgeOut.YUUSHYA.size() + " " + ForgeOut.YUUSHYA);
                 if (!ForgeOut.UNKNOWN.isEmpty()) { log("unknown blocks: " + ForgeOut.UNKNOWN); fails++; }
                 finish();
             }
@@ -129,7 +151,18 @@ final class SelfTest {
             finish();
         }
     }
-    private static void finish() {
+    private static void weapons(List<Citizen> all, String where) {
+        Map<String, Integer> held = new TreeMap<>();
+        int wrong = 0;
+        for (Citizen c : all) {
+            boolean gun = GunTest.holdsGun(c);
+            if (c.role().guard) held.merge(c.role().id + " " + (gun ? c.getMainHandItem().getOrCreateTag().getString("GunId") : c.getMainHandItem().getItem().toString()), 1, Integer::sum);
+            if (gun != (c.role().guard && MODE.equals("guns"))) wrong++;
+        }
+        log("weapons " + where + ": " + held + ", wrong: " + wrong);
+        if (wrong > 0) fail("weapons " + where);
+    }
+    static void finish() {
         log("RESULT " + (fails == 0 ? "PASS" : "FAIL (" + fails + ")"));
         t = -1;
         server.halt(false);

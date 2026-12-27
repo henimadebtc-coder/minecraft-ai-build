@@ -14,7 +14,8 @@ import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 
-/** Citizens use the player model; one skin per job and variant. Soldiers draw their bows when fighting. */
+/** Citizens use the player model; one skin per job and variant. Soldiers draw their bows when fighting.
+ *  With a gun in hand TaCZ poses the arms itself (it hooks HumanoidModel.setupAnim), so nothing here may move them afterwards. */
 public class CitizenRenderer extends HumanoidMobRenderer<Citizen, PlayerModel<Citizen>> {
     private static final ResourceLocation[][] TEX = new ResourceLocation[Role.values().length][];
     static {

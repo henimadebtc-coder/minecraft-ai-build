@@ -48,7 +48,8 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 
 /** A city dweller: residents, shopkeepers, chefs, office workers, police, soldiers, farmers, monks.
- *  Police (sword) and soldiers (bow) hunt every monster near their post; everyone else runs from monsters.
+ *  Police and soldiers hunt every monster near their post, with guns when TaCZ is installed (see Guns), otherwise with
+ *  sword and bow; everyone else runs from monsters.
  *  Shopkeepers, chefs, farmers and monks trade; the others say something when you talk to them. */
 public class Citizen extends PathfinderMob implements Merchant, RangedAttackMob {
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(Citizen.class, EntityDataSerializers.INT);
@@ -57,6 +58,8 @@ public class Citizen extends PathfinderMob implements Merchant, RangedAttackMob 
     @Nullable private Player tradingPlayer;
     @Nullable private MerchantOffers offers;
     private long lastRestock;
+    @Nullable private Guns.Gun gun;         // null = sword, bow or nothing
+    private boolean drawn;
 
     public Citizen(EntityType<? extends Citizen> type, Level level) {
         super(type, level);
@@ -94,13 +97,24 @@ public class Citizen extends PathfinderMob implements Merchant, RangedAttackMob 
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(r == Role.POLICE ? 7 : r == Role.SOLDIER ? 6 : 2);
         getAttribute(Attributes.ARMOR).setBaseValue(r == Role.SOLDIER ? 10 : r == Role.POLICE ? 6 : 2);
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(r.guard ? 0.55 : 0.5);
-        setItemSlot(EquipmentSlot.MAINHAND, r == Role.POLICE ? new ItemStack(Items.IRON_SWORD) : r == Role.SOLDIER ? new ItemStack(Items.BOW)
-                : r == Role.FARMER ? new ItemStack(Items.IRON_HOE) : ItemStack.EMPTY);
-        setDropChance(EquipmentSlot.MAINHAND, 0f);
         setCustomName(Component.literal(r.zh));
         setCustomNameVisible(false);
+        equip(Guns.issue(this));
+    }
+    /** null = the weapon or tool of the job without guns */
+    void equip(@Nullable Guns.Armed a) {
+        Role r = role();
+        gun = a == null ? null : a.gun();
+        drawn = false;
+        setItemSlot(EquipmentSlot.MAINHAND, a != null ? a.stack() : r == Role.POLICE ? new ItemStack(Items.IRON_SWORD) : r == Role.SOLDIER ? new ItemStack(Items.BOW)
+                : r == Role.FARMER ? new ItemStack(Items.IRON_HOE) : ItemStack.EMPTY);
+        setDropChance(EquipmentSlot.MAINHAND, 0f);
         rebuildGoals();
     }
+
+    @Nullable Guns.Gun gun() { return gun; }
+    /** true the first time this gun is used since the NPC was loaded */
+    boolean firstDraw() { boolean first = !drawn; drawn = true; return first; }
 
     @Override protected void registerGoals() { rebuildGoals(); }
 
@@ -112,13 +126,13 @@ public class Citizen extends PathfinderMob implements Merchant, RangedAttackMob 
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(3, new OpenDoorGoal(this, true));
         if (r == Role.POLICE) {
-            goalSelector.addGoal(2, new MeleeAttackGoal(this, 0.85, true));
+            goalSelector.addGoal(2, gun != null ? new GunAttackGoal(this) : new MeleeAttackGoal(this, 0.85, true));
             targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers(Citizen.class));
-            targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, 3, false, false, e -> e instanceof Enemy && !(e instanceof Creeper)));
+            targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, 3, gun != null, false, e -> e instanceof Enemy && (gun != null || !(e instanceof Creeper))));
         } else if (r == Role.SOLDIER) {
-            goalSelector.addGoal(2, new RangedAttackGoal(this, 0.8, 20, 24f));
+            goalSelector.addGoal(2, gun != null ? new GunAttackGoal(this) : new RangedAttackGoal(this, 0.8, 20, 24f));
             targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers(Citizen.class));
-            targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, 3, false, false, e -> e instanceof Enemy));
+            targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, 3, gun != null, false, e -> e instanceof Enemy));
         } else {
             goalSelector.addGoal(1, new PanicGoal(this, 0.9));
             goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Mob.class, 14f, 0.7, 0.95, e -> e instanceof Enemy));
@@ -140,6 +154,11 @@ public class Citizen extends PathfinderMob implements Merchant, RangedAttackMob 
         super.aiStep();
         if (level().isClientSide) return;
         if (tickCount % 40 == 0 && getHealth() < getMaxHealth() && getTarget() == null) heal(1f);
+        if (gun != null && tickCount % 20 == 0) {
+            Guns.Link l = Guns.link();
+            if (l == null) applyRole();                                      // the link failed: back to sword and bow
+            else if (drawn && getTarget() == null) try { l.rest(this); } catch (LinkageError e) { Guns.broken(e); }
+        }
         if (tradingPlayer != null && (!tradingPlayer.isAlive() || tradingPlayer.distanceToSqr(this) > 64)) tradingPlayer = null;
         if (tradingPlayer != null) { getNavigation().stop(); getLookControl().setLookAt(tradingPlayer, 30f, 30f); }
         // people go home after dark and stay in; the guards keep walking their beat
