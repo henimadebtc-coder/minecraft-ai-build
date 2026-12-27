@@ -51,7 +51,7 @@ public final class Sky {
     public static void tower(Out o, Lot lot, Rand r, int h, String kind, String crown) {
         Frame f = new Frame(o, lot);
         int W = f.W, D = f.D;
-        if (Math.min(W, D) < 17) { Towers.skyscraper(o, lot, r, Math.min(h, 60), crown); return; }
+        if (Math.min(W, D) < 17) { Towers.midrise(o, lot, r, Math.min(h / 4, 12), true, true); return; }
         if (kind == null) { kind = r.pick(SHAPES); if (Math.min(W, D) < 28) kind = r.pick("twist", "stack", "notch", "wave", "portal", "terrace", "shard"); }
         double cu = (W - 1) / 2.0, cv = (D - 1) / 2.0, a = W / 2.0 - 3, b = D / 2.0 - 3;
         final int H = LOBBY + Math.max(4, (h - LOBBY) / FH) * FH;              // the roof slab
@@ -67,14 +67,14 @@ public final class Sky {
         final int garden = r.chance(.5) ? r.range(6, 11) : 0;                   // every n-th floor is a sky garden
         // cores: wherever the plan is deep enough all the way up
         int run = LOBBY, cd = run + 4;
-        int[][] cores = kind.equals("twin") ? new int[][]{{(int) Math.round(cu - a * .65 - 1.5), (int) Math.round(cv - cd / 2.0)}, {(int) Math.round(cu + a * .65 - 1.5), (int) Math.round(cv - cd / 2.0)}}
-                : kind.equals("portal") ? new int[][]{{(int) Math.round(cu - a * .71 - 1.5), (int) Math.round(cv - cd / 2.0)}} : new int[][]{{(int) Math.round(cu - 1.5), (int) Math.round(cv - cd / 2.0) + (kind.equals("sail") ? (int) (b * .25) : 0)}};
+        int[][] cores = kind.equals("twin") ? new int[][]{{(int) Math.round(cu - a * .65 - 3), (int) Math.round(cv - cd / 2.0)}, {(int) Math.round(cu + a * .65 - 3), (int) Math.round(cv - cd / 2.0)}}
+                : kind.equals("portal") ? new int[][]{{(int) Math.round(cu - a * .71 - 3), (int) Math.round(cv - cd / 2.0)}} : new int[][]{{(int) Math.round(cu - 3), (int) Math.round(cv - cd / 2.0) + (kind.equals("sail") ? (int) (b * .25) : 0)}};
         int[][] ys = new int[cores.length][];
         for (int c = 0; c < cores.length; c++) {
             int top = 0;
             for (int y = 0; y <= H; y = y == 0 ? LOBBY : y + FH) {
                 boolean ok = true;
-                for (int[] k : new int[][]{{0, 0}, {3, 0}, {0, cd - 1}, {3, cd - 1}}) ok &= S.d(cores[c][0] + k[0] - cu, cores[c][1] + k[1] - cv, Math.max(1, y)) > (y >= H ? .5 : 1.3);
+                for (int[] k : new int[][]{{0, -1}, {6, -1}, {0, cd - 1}, {6, cd - 1}}) ok &= S.d(cores[c][0] + k[0] - cu, cores[c][1] + k[1] - cv, Math.max(1, y)) > (y >= H ? .5 : 1.3);
                 if (!ok) break;
                 top = y;
             }
@@ -138,11 +138,16 @@ public final class Sky {
         // rooms
         for (int fl = 0, y = 0; y < H; fl++, y = y == 0 ? LOBBY : y + FH) {
             final int yy = y + 1; String us = y == 0 ? "lobby" : garden > 0 && fl % garden == 0 ? "garden" : y + FH >= H ? "restaurant" : use[Math.min(zones - 1, fl / 10)];
-            Interior.fit(f, 2, 2, W - 3, D - 3, y, y == 0 ? LOBBY - 1 : FH - 1, us, Rand.hash(seed, 5, fl), (u, v) -> {
-                for (int[] c : cor) if (u >= c[0] - 1 && u <= c[0] + 4 && v >= c[1] - 2 && v <= c[1] + cd + 1) return false;
+            Interior.Room clear = (u, v) -> {
+                for (int[] c : cor) if (u >= c[0] - 1 && u <= c[0] + 7 && v >= c[1] - 3 && v <= c[1] + cd + 1) return false;
                 if (yy == 1 && Math.abs(u - cu) <= 2.6) return false;
                 return S.d(u - cu, v - cv, yy) > 2 && S.d(u - cu, v - cv, yy + 2) > 1 && (yy == 1 || S.d(u - cu, v - cv, yy - 1) > 1);
-            });
+            };
+            if (us.equals("home") || us.equals("hotel")) {
+                int[][] box = new int[cor.length][]; for (int c = 0; c < cor.length; c++) box[c] = new int[]{cor[c][0], cor[c][1], cor[c][0] + Interior.CW - 1, cor[c][1] + cd - 1};
+                Interior.Room in = (u, v) -> { for (int k = 0; k < 3; k += 2) for (int e = 0; e < 4; e++) if (S.d(u - cu + (e == 0 ? 1 : e == 1 ? -1 : 0), v - cv + (e == 2 ? 1 : e == 3 ? -1 : 0), yy + k) <= 0) return false; return true; };
+                Rooms.storey(f, 2, 2, W - 3, D - 3, box, y, FH - 1, us.equals("hotel") ? 8 : 10, Rand.hash(seed, 5, fl), in, (u, v) -> in.in(u, v) && S.d(u - cu, v - cv, yy - 1) > 1);
+            } else Interior.fit(f, 2, 2, W - 3, D - 3, y, y == 0 ? LOBBY - 1 : FH - 1, us, Rand.hash(seed, 5, fl), clear);
         }
         for (int c = 0; c < cores.length; c++) {
             boolean roofed = ys[c][ys[c].length - 1] == H || S.d(cores[c][0] - cu, cores[c][1] - cv, ys[c][ys[c].length - 1] + 1) <= 0;

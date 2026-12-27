@@ -40,92 +40,40 @@ public final class Modern {
         Parts.car(f, u0 + 1, v0 + 1, r);
     }
 
-    /** dark charcoal monolith cantilevered over a concrete plinth, with one deep-framed tall window */
-    public static void darkMonolith(Out o, Lot lot, Rand r) {
-        Frame f = new Frame(o, lot);
-        yard(f, "minecraft:grass_block");
-        int W = f.W, D = f.D;
-        int hw = Math.min(W - 6, 9), u0 = 1, u1 = u0 + hw - 1, v0 = 5, v1 = Math.min(D - 4, v0 + 10);
-        streetWall(f, u0 + 2, u0 + 3, u1 + 1, W - 1);
-        for (int v = 0; v < v0; v++) { f.set(u0 + 2, 0, v, PAVE); f.set(u0 + 3, 0, v, PAVE); }
-        // concrete plinth: smaller than the box above, recessed entrance
-        int pu1 = u0 + 4;
-        f.box(u0 + 1, 1, v0 + 2, pu1, 4, v1, CONC);
-        hollow(f, u0 + 1, pu1, v0 + 2, v1, 1, 4);
-        f.box(u0 + 2, 1, v0 + 2, u0 + 3, 2, v0 + 2, Parts.AIR);
-        Parts.door(f, "minecraft:dark_oak_door", u0 + 2, 1, v0 + 2, Frame.BACK);
-        f.set(u0 + 3, 4, v0 + 1, WARM);
-        f.box(u0, 1, v0, u1, 1, v0, Parts.leaves("azalea"));              // shrubs under the overhang
-        f.box(u0 + 2, 1, v0, u0 + 3, 1, v0, Parts.AIR);
-        // charcoal volume, taller on the left, cantilevered over the plinth
-        int topL = 14, topR = 11, split = u0 + 4;
-        f.box(u0, 5, v0, u1, 5, v1, CHAR);
-        f.box(u0, 6, v0, split, topL, v1, CHAR);
-        f.box(split + 1, 6, v0 + 1, u1, topR, v1, CHAR);
-        hollow(f, u0, split, v0, v1, 6, topL - 1);
-        hollow(f, split + 1, u1, v0 + 1, v1, 6, topR - 1);
-        interior(f, u0 + 1, u1 - 1, v0 + 1, v1 - 1, 5, "minecraft:spruce_planks");
-        f.box(u0 + 1, 10, v0 + 1, split - 1, 10, v1 - 1, "minecraft:spruce_planks");
-        // the deep frame: protrudes 1 from the facade, glass recessed behind it
-        int fu0 = u0 + 1, fu1 = u0 + 3;
-        f.box(fu0 - 1, 6, v0 - 1, fu1 + 1, 13, v0 - 1, "minecraft:polished_deepslate");
-        f.box(fu0, 7, v0 - 1, fu1, 12, v0 - 1, Parts.AIR);
-        f.box(fu0, 7, v0, fu1, 12, v0, GLASS);
-        f.box(fu0, 13, v0 + 1, fu1, 13, v0 + 1, WARM);
-        f.box(fu0, 7, v0 + 3, fu1, 12, v0 + 3, WARM);
-        // a slit window on the right block and a canopy over the door
-        f.box(u1 - 1, 7, v0 + 1, u1 - 1, 10, v0 + 1, GLASS);
-        f.box(u0 + 1, 4, v0 + 1, u0 + 4, 4, v0 + 1, CHAR);
-        // black corrugated annex on the right, carport beyond
-        if (W - u1 > 8) {
-            for (int u = u1 + 1; u <= u1 + 3; u++) f.box(u, 1, v0 + 3, u, 7, v1, (u & 1) == 0 ? BLACK : BLACK2);
-            carport(f, u1 + 5, v0 - 1, r);
+    /** a house of three shifted boxes: a recessed ground floor, a wide box cantilevered over it, a smaller one on top;
+     *  skin(storey, u) gives the wall material of a column */
+    private interface Skin { String at(int storey, int u); }
+    private static void boxes(Frame f, int[][] rc, int[] ys, Skin skin, String slab, String glass, int du, long seed) {
+        int n = rc.length; int[][] in = new int[n][]; int[] hd = new int[n];
+        for (int i = 0; i < n; i++) {
+            int[] q = rc[i]; int y0 = ys[i], y1 = i + 1 < n ? ys[i + 1] : ys[i] + 4; hd[i] = y1 - y0 - 1; in[i] = new int[]{q[0] + 1, q[1] + 1, q[2] - 1, q[3] - 1};
+            f.box(q[0], y0, q[1], q[2], y0, q[3], slab); f.box(q[0], y1, q[1], q[2], y1, q[3], slab);
+            for (int u = q[0]; u <= q[2]; u++) for (int v = q[1]; v <= q[3]; v++) { boolean e = u == q[0] || u == q[2] || v == q[1] || v == q[3]; if (e) f.box(u, y0 + 1, v, u, y1 - 1, v, skin.at(i, u + (u == q[0] || u == q[2] ? v : 0))); else f.box(u, y0 + 1, v, u, y1 - 1, v, Parts.AIR); }
+            for (int s = 0; s < 2; s++) { int v = s == 0 ? q[1] : q[3]; int a = q[0] + 2, w = (q[2] - q[0] - 3) / 2; if (i > 0 || s == 1) { f.box(a, y0 + 1, v, a + w, y1 - 1, v, glass); f.box(q[2] - 2, y0 + 2, v, q[2] - 2, y1 - 1, v, glass); } }      // a picture window and a slit
+            f.box(q[2], y0 + 2, q[1] + 3, q[2], y1 - 1, q[1] + 5, glass);
         }
-        f.set(u1 + 1, 1, v1 - 1, Parts.ac(f.dir(Frame.LEFT)));
-        Parts.tree(o, f.x(W - 2, D - 2), lot.y, f.z(W - 2, D - 2), r, "maple");
-        if (r.chance(0.5)) f.npc(u0 + 2, 1, 2, "resident");
+        Rooms.house(f, in, ys, hd, du, rc[0][1], seed); Parts.door(f, "minecraft:dark_oak_door", du, ys[0] + 1, rc[0][1], Frame.BACK);
     }
-
-    /** stacked metal volumes: silver corrugated box, black tower with a slit window, cantilevered black boxes on a concrete podium */
+    /** dark charcoal monolith cantilevered over a recessed concrete ground floor, with one deep-framed picture window */
+    public static void darkMonolith(Out o, Lot lot, Rand r) {
+        Frame f = new Frame(o, lot); yard(f, "minecraft:grass_block");
+        int W = f.W, D = f.D, u0 = 1, u1 = Math.min(W - 7, u0 + 13), v0 = 4, v1 = Math.min(D - 4, v0 + 13), du = u0 + 4;
+        streetWall(f, du - 1, du + 1, u1 + 1, W - 1); for (int v = 0; v < v0 + 2; v++) f.box(du - 1, 0, v, du + 1, 0, v, PAVE);
+        boxes(f, new int[][]{{u0 + 1, v0 + 2, u1 - 1, v1}, {u0, v0, u1, v1}, {u0, v0, u0 + (u1 - u0) * 3 / 4, v1 - 1}}, new int[]{0, 4, 8}, (i, u) -> i == 0 ? CONC : CHAR, CHAR, GLASS, du, r.next());
+        int a = u0 + 2, w = (u1 - u0 - 3) / 2; f.box(a - 1, 4, v0 - 1, a + w + 1, 8, v0 - 1, "minecraft:polished_deepslate"); f.box(a, 5, v0 - 1, a + w, 7, v0 - 1, Parts.AIR);      // the frame
+        f.set(du + 1, 3, v0 + 1, WARM); f.box(u0, 1, v0, du - 2, 1, v0, Parts.leaves("azalea"));
+        Parts.flatRoof(f, u0, u0 + (u1 - u0) * 3 / 4, v0, v1 - 1, 12, CHAR, "minecraft:polished_deepslate_slab[type=bottom]");
+        carport(f, u1 + 1, v0 + 1, r); f.set(u1 + 1, 1, v1 - 1, Parts.ac(f.dir(Frame.LEFT)));
+        Parts.tree(o, f.x(W - 2, D - 2), lot.y, f.z(W - 2, D - 2), r, "maple"); if (r.chance(0.5)) f.npc(du, 1, 2, "resident");
+    }
+    /** stacked corrugated metal boxes, silver and black, each shifted over the one below, on a concrete podium */
     public static void stackedMetal(Out o, Lot lot, Rand r) {
-        Frame f = new Frame(o, lot);
-        yard(f, "minecraft:grass_block");
-        int W = f.W, D = f.D, v0 = 4, v1 = Math.min(D - 3, v0 + 11);
-        f.box(0, 1, v0 - 1, W - 1, 2, v1, CONC);                          // podium
-        int mid = W / 2;
-        for (int i = 0; i < 2; i++) f.box(mid - 1, 1 + i, v0 - 3 + i, mid + 1, 1 + i, v0 - 3 + i, "minecraft:stone_stairs[facing=" + f.f(Frame.BACK) + "]");
-        // silver corrugated box (left)
-        int a1 = Math.max(4, mid - 3);
-        for (int u = 1; u <= a1; u++) f.box(u, 3, v0, u, 10, v1, (u & 1) == 0 ? SILVER : SILVER2);
-        hollow(f, 1, a1, v0, v1, 3, 9);
-        f.box(1, 10, v0, a1, 10, v1, SILVER);
-        f.box(a1 - 1, 5, v0, a1 - 1, 8, v0, GLASS);
-        // black tower with a tall slit window lit from inside
-        int t0 = a1 + 1, t1 = Math.min(W - 2, t0 + 3);
-        f.box(t0, 3, v0 + 2, t1, 19, v1 - 2, BLACK);
-        hollow(f, t0, t1, v0 + 2, v1 - 2, 3, 18);
-        f.box(t0 + 1, 11, v0 + 2, t0 + 2, 18, v0 + 2, GLASS);
-        f.box(t0 + 1, 19, v0 + 3, t0 + 2, 19, v0 + 3, WARM);
-        f.box(t0, 10, v0 + 1, t1, 10, v0 + 1, BLACK);                     // ledge under the slit
-        // entrance: glowing timber soffit, glass
-        f.box(t0, 3, v0, t1, 6, v0 + 1, Parts.AIR);
-        f.box(t0, 7, v0, t1, 7, v0 + 1, "minecraft:spruce_planks");
-        f.set(t0 + 1, 6, v0 + 1, WARM); f.set(t1 - 1, 6, v0 + 1, WARM);
-        f.box(t0 + 1, 3, v0 + 2, t1 - 1, 6, v0 + 2, GLASS);
-        Parts.door(f, "minecraft:dark_oak_door", t0 + 1, 3, v0 + 2, Frame.BACK);
-        // black stacked boxes on the right, the upper one cantilevered
-        int c0 = t1 + 1, c1 = W - 2;
-        if (c1 - c0 >= 3) {
-            for (int u = c0; u <= c1; u++) f.box(u, 3, v0 + 1, u, 9, v1, (u & 1) == 0 ? BLACK : BLACK2);
-            hollow(f, c0, c1, v0 + 1, v1, 3, 8);
-            f.box(c0 + 1, 5, v0 + 1, c1 - 1, 7, v0 + 1, GLASS);
-            for (int u = c0 - 2; u <= c1; u++) f.box(u, 10, v0 - 1, u, 13, v0 + 4, (u & 1) == 0 ? BLACK : BLACK2);
-            f.box(c0 - 1, 11, v0 + 1, c1 - 1, 12, v0 + 3, Parts.AIR);
-            f.box(c0 + 1, 11, v0 - 1, c1 - 1, 12, v0 - 1, GLASS);
-        }
-        f.set(1, 3, v1 + 1, Parts.ac(f.dir(Frame.FRONT)));
-        Parts.tree(o, f.x(W - 2, 1), lot.y, f.z(W - 2, 1), r, "birch");
-        if (r.chance(0.5)) f.npc(mid, 3, v0 - 1, "resident");
+        Frame f = new Frame(o, lot); yard(f, "minecraft:grass_block");
+        int W = f.W, D = f.D, u0 = 1, u1 = Math.min(W - 4, u0 + 14), v0 = 4, v1 = Math.min(D - 3, v0 + 13), du = u0 + 6; boolean sw = r.chance(.5);
+        f.box(0, 1, v0 - 1, W - 1, 1, v1, CONC); f.box(du - 1, 1, v0 - 2, du + 1, 1, v0 - 2, "minecraft:stone_stairs[facing=" + f.f(Frame.BACK) + "]"); f.box(du - 1, 0, 0, du + 1, 0, v0 - 2, PAVE);
+        boxes(f, new int[][]{{u0, v0 + 1, u1 - 1, v1}, {u0 + 2, v0 - 1, u1 + 2, v1 - 1}, {u0 + 2, v0 + 1, u1 - 3, v1 - 2}}, new int[]{1, 5, 9}, (i, u) -> (i == 1) == sw ? ((u & 1) == 0 ? SILVER : SILVER2) : (u & 1) == 0 ? BLACK : BLACK2, sw ? SILVER : BLACK, GLASS, du, r.next());
+        f.set(du + 1, 4, v0, WARM); Parts.flatRoof(f, u0 + 2, u1 - 3, v0 + 1, v1 - 2, 13, SILVER, SILVER);
+        Parts.tree(o, f.x(W - 2, 1), lot.y, f.z(W - 2, 1), r, "birch"); if (r.chance(0.5)) f.npc(du, 1, 1, "resident");
     }
 
     /** three-storey exposed concrete-block grid with olive siding, open balconies and slab edges that run past the facade */
@@ -161,8 +109,7 @@ public final class Modern {
                 }
                 if (kind == 4 && side == 0 && fl > 0) {
                     int ua = u0 + bu * bay + 1;
-                    f.box(ua, y0, v0 + 1, ua + 2, y0 + 2, v0 + 1, GLASS);
-                    Parts.line(f, "minecraft:iron_bars", true, ua, ua + 2, v0, y0);
+                    f.box(ua, y0, v0, ua + 2, y0 + 2, v0, GLASS); Parts.line(f, "minecraft:iron_bars", true, ua, ua + 2, v0 - 1, y0);
                 }
             }
             // columns
@@ -171,15 +118,14 @@ public final class Modern {
                 if (bu == 0 || bu == nb || bv == 0 || bv == nd) f.box(u, y0, v, u, y0 + 2, v, frame);
             }
             f.box(u0 + 1, y0 - 1 + (fl == 0 ? 0 : 0), v0 + 1, u1 - 1, y0 - 1, v1 - 1, fl == 0 ? "minecraft:spruce_planks" : frame);
-            f.set(u0 + 2, y0 + 2, v0 + 2, WARM);
         }
+        Rooms.house(f, u0 + 1, v0 + 1, u1 - 1, v1 - 1, new int[]{0, 4, 8}, new int[]{3, 3, 3}, u0 + 2, v0, q.next());
         // big picture window on the top floor
         f.box(u0 + 1, 10, v0, u0 + bay * 2 - 1, 11, v0, GLASS);
         f.set(u0 + 2, 1, v0, Parts.AIR); f.set(u0 + 2, 2, v0, Parts.AIR);
         Parts.door(f, "minecraft:spruce_door", u0 + 2, 1, v0, Frame.BACK);
         // roof: parapet, skylight disc
         Parts.flatRoof(f, u0 - 1, u1 + 1, v0 - 1, v1 + 1, 13, frame, "minecraft:smooth_stone_slab[type=bottom]");
-        f.box(u0 + 3, 13, v0 + 3, u0 + 4, 13, v0 + 4, GLASS);
         f.set(u1 + 1, 1, v1 - 1, Parts.ac(f.dir(Frame.LEFT)));
         Parts.tree(o, f.x(u0 + 1, v0 - 3), lot.y, f.z(u0 + 1, v0 - 3), r, "small");
         if (r.chance(0.5)) f.npc(u0 + 3, 1, v0 - 2, "resident");
@@ -215,17 +161,18 @@ public final class Modern {
         hollow(f, s0, s1, v0 + 1, v1, 6, 9);
         f.box(s1 - 2, 6, v0, s1, 13, v0, slats);
         f.box(s0, 6, v1, s1, 9, v1, WHITE);
-        f.box(s0 + 1, 6, v0 + 1, s0 + 2, 6, v0 + 1, Parts.leaves("azalea"));                         // planters
         // second slab, slightly narrower, glass railing; third storey smaller
         f.box(u0, 10, v0 - 1, u1, 10, v1, slab);
         Parts.line(f, "minecraft:glass_pane", true, u0, u1 - 3, v0 - 1, 11);
-        f.box(u0 + 2, 11, v0 + 2, u1 - 3, 13, v1 - 2, GLASS);
-        hollow(f, u0 + 2, u1 - 3, v0 + 2, v1 - 2, 11, 13);
-        f.box(u0 + 2, 11, v1 - 2, u1 - 3, 13, v1 - 2, WHITE);
+        f.box(cu, 11, v0 + 2, u1, 13, v1 - 2, GLASS);
+        hollow(f, cu, u1, v0 + 2, v1 - 2, 11, 13);
+        f.box(cu, 11, v1 - 2, u1, 13, v1 - 2, WHITE);
         // roof plate with a deep overhang and recessed downlights
         f.box(u0 - 1, 14, v0 - 2, u1 + 1, 14, v1, slab);
         for (int u = u0 + 1; u < u1; u += 3) { f.set(u, 9, v0 + 2, "minecraft:sea_lantern"); f.set(u, 13, v0 + 3, "minecraft:sea_lantern"); }
         for (int y : new int[]{5, 10}) f.box(u0 + 1, y, v0 + 1, u1 - 1, y, v1 - 1, "minecraft:smooth_quartz");
+        Rooms.door(f, cu + 3, 6, v0 + 1, Frame.FRONT); Rooms.door(f, cu + 3, 11, v0 + 2, Frame.FRONT);
+        Rooms.house(f, new int[][]{{cu + 2, v0 + 2, u1 - 1, v1 - 1}, {s0 + 1, v0 + 2, s1 - 1, v1 - 1}, {cu + 1, v0 + 3, u1 - 1, v1 - 3}}, new int[]{0, 5, 10}, new int[]{4, 4, 3}, cu + 3, v0 + 1, r.next());
         Parts.door(f, "minecraft:dark_oak_door", cu + 3, 1, v0 + 1, Frame.BACK);
         Parts.tree(o, f.x(1, D - 2), lot.y, f.z(1, D - 2), r, "pine");
         Parts.tree(o, f.x(W - 2, 2), lot.y, f.z(W - 2, 2), r, "small");
@@ -260,7 +207,7 @@ public final class Modern {
             }
             if (u > u0 && u < u1) f.box(u, 1, v0, u, 2, v0, GLASS);               // glazed ground band
         }
-        for (int u = u0 + 3; u < u1; u += 5) f.set(u, 1, v0 + 3, WARM);
+        for (int u = u0 + 3; u < u1; u += 5) f.set(u, 0, v0 + 2, WARM);
         f.box(u0 + 1, 0, v0 + 1, u1 - 1, 0, v1 - 1, "minecraft:polished_diorite");
         // tall back plane (the light-grey sloped roof behind)
         for (int u = u0 + 6; u <= u1 - 6; u++) {
@@ -270,7 +217,9 @@ public final class Modern {
         // entrance recess with glass doors
         int eu = u0 + L * 3 / 4;
         f.box(eu, 1, v0, eu + 3, 3, v0, Parts.AIR);
-        f.box(eu, 1, v0 + 1, eu + 3, 3, v0 + 1, GLASS);
+        f.box(eu, 1, v0 + 1, eu, 3, v0 + 1, GLASS); f.box(eu + 3, 1, v0 + 1, eu + 3, 3, v0 + 1, GLASS);
+        for (int u = u0 + 9; u < eu - 1; u += 2) for (int v = v0 + 3; v < v1 - 2; v++) if (Math.abs(v - (v0 + v1) / 2) > 1) f.set(u, 1, v, "minecraft:spruce_stairs[facing=" + f.f(Frame.RIGHT) + "]");
+        f.box(u0 + 2, 1, v0 + 3, u0 + 5, 1, v1 - 3, "minecraft:smooth_quartz_slab[type=bottom]"); f.box(u0 + 3, 1, (v0 + v1) / 2 - 1, u0 + 3, 2, (v0 + v1) / 2 + 1, "minecraft:smooth_quartz"); f.set(u0 + 3, 3, (v0 + v1) / 2, "minecraft:lantern[hanging=false]");
         f.box(eu - 1, 4, v0 - 2, eu + 4, 4, v0 - 1, white);
         // bell tower: slender white shaft, louvred belfry, a lit slot
         int tu = u1 + 4, tv = v0 - 1, th = 46;
@@ -310,10 +259,6 @@ public final class Modern {
             for (int v : new int[]{v0 + 5, v1}) f.box(u, 1, v, u, deck - 1, v, post);
             for (int i = 0; i < 5; i++) f.set(u, deck - 5 + i, v0 + 5 - i, beam);                           // brace
         }
-        // stair tower under the box
-        int su = u0 + L / 2 - 1;
-        for (int y = 1; y < deck; y++) { f.set(su + (y % 4 < 2 ? 0 : 1), y, v0 + 6 + (y % 2), "minecraft:spruce_slab[type=bottom]"); }
-        f.box(su - 1, 1, v0 + 5, su - 1, deck - 1, v0 + 8, GLASS);
         // glazed box with a timber grid
         f.box(u0, deck, v0, u1, deck, v1, plank);
         for (int u = u0; u <= u1; u++) for (int y = deck + 1; y <= deck + 6; y++) {
@@ -324,12 +269,17 @@ public final class Modern {
             boolean grid = (v - v0) % 3 == 0 || y == deck + 3 || y == deck + 6;
             f.set(u0, y, v, grid ? beam : GLASS); f.set(u1, y, v, grid ? beam : GLASS);
         }
+        // stairs in two flights up to the box, and on to the roof deck
+        int su = u0 + L / 2 - 1; f.box(su, 5, v0 + 1, su + 1, 5, v0 + 7, plank); f.box(su, 1, v0, su + 1, deck - 1, v0, beam); f.box(su, 1, v0 + 8, su + 1, 4, v0 + 8, beam);
+        for (int[] c : new int[][]{{u0 + 4, v0 + 3}, {u1 - 6, v0 + 3}, {u0 + 4, v1 - 3}, {u1 - 6, v1 - 3}, {u0 + 11, v0 + 3}, {u1 - 13, v1 - 3}}) { f.box(c[0], deck + 1, c[1], c[0] + 1, deck + 1, c[1], "minecraft:spruce_slab[type=top]"); f.set(c[0] - 1, deck + 1, c[1], Props.seat(f.dir(Frame.LEFT), "spruce")); f.set(c[0] + 2, deck + 1, c[1], Props.seat(f.dir(Frame.RIGHT), "spruce")); }
+        f.box(u0 + 1, deck + 1, v1 - 1, u0 + 6, deck + 1, v1 - 1, "minecraft:barrel[facing=up]"); f.npc(u0 + 3, deck + 1, v1 - 2, "chef");
         f.box(u0, deck + 7, v0, u1, deck + 7, v1, plank);                                              // roof deck
         for (int u = u0 + 2; u < u1; u += 4) f.set(u, deck + 6, (v0 + v1) / 2, WARM);
         Parts.line(f, "minecraft:glass_pane", true, u0, u1, v0, deck + 8);
         Parts.line(f, "minecraft:glass_pane", true, u0, u1, v1, deck + 8);
         Parts.line(f, "minecraft:glass_pane", false, v0 + 1, v1 - 1, u0, deck + 8);
         Parts.line(f, "minecraft:glass_pane", false, v0 + 1, v1 - 1, u1, deck + 8);
+        Rooms.stairs(f, su, v0 + 1, new int[]{0, 5, deck}, "spruce"); Rooms.stairs(f, su + 4, v0 + 1, new int[]{deck, deck + 7}, "spruce");
         // slatted canopy on slender posts, overhanging far beyond the deck
         int cy = deck + 12, oh = 4;
         for (int u = u0 + 2; u <= u1 - 2; u += 6) for (int v : new int[]{v0 + 2, v1 - 2}) f.box(u, deck + 8, v, u, cy - 1, v, "minecraft:spruce_fence");

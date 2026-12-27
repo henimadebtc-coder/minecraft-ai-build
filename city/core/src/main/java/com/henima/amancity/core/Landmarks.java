@@ -35,10 +35,8 @@ public final class Landmarks {
             }
             f.npc(cu + 4, y + 1, cv + 2, q == 0 ? "shopkeeper" : "resident");
         }
-        for (int y : new int[]{0, deck[0], deck[1]}) { for (int s = -1; s <= 1; s += 2) f.box(cu + 2 * s, y + 1, cv - 1, cu + 2 * s, y + 3, cv + 1, "minecraft:glass"); f.set(cu, y, cv, Props.ELEVATOR); f.set(cu, y + 4, cv, "minecraft:sea_lantern"); }
-        for (int y = 6; y < deck[1]; y++) if (y < deck[0] || y > deck[0] + 4) for (int[] q : new int[][]{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) f.set(cu + q[0], y, cv + q[1], (y & 7) == 0 ? "minecraft:sea_lantern" : "minecraft:light_gray_stained_glass");
-        for (int y = 6; y < deck[1]; y++) if (y != deck[0] && y != deck[0] + 4 ) f.set(cu, y, cv, AIR);
-        f.set(cu, deck[0], cv, Props.ELEVATOR);
+        for (int y = 1; y <= deck[1] + 4; y++) for (int u = cu - 1; u <= cu + 2; u++) for (int v = cv - 1; v <= cv + 2; v++) if (u == cu - 1 || u == cu + 2 || v == cv - 1 || v == cv + 2) f.set(u, y, v, (y & 7) == 6 ? "minecraft:sea_lantern" : y % 4 == 0 && (u == cu - 1 || u == cu + 2) ? "minecraft:light_gray_concrete" : "minecraft:light_gray_stained_glass");
+        Interior.lift(f, cu, cv, new int[]{0, deck[0], deck[1]}, "minecraft:light_gray_concrete");
         for (int i = 1; i <= 34; i++) f.set(cu, H + i, cv, i < 14 ? (i / 4 % 2 == 0 ? a : b) : i == 34 ? "minecraft:redstone_block" : "minecraft:iron_bars");
         f.npc(cu + 9, 1, 3, "resident"); f.npc(cu - 9, 1, 4, "resident"); f.npc(cu + 4, 1, cv + 3, "shopkeeper");
         for (int u = 3; u < W - 2; u += 8) for (int v : new int[]{1, D - 2}) Parts.tree(o, f.x(u, v), lot.y, f.z(u, v), r, "sakura");
@@ -116,10 +114,10 @@ public final class Landmarks {
             else if ((u * 7 + v * 5) % 23 == 0) f.set(u, top + 1, v, "minecraft:smoker[facing=" + f.f(Frame.FRONT) + "]");
         }
         for (int s = 0; s < 2; s++) { int v = s == 0 ? v0 : v1; f.box(W / 2 - 2, 1, v, W / 2 + 2, 3, v, AIR); f.set(W / 2, 5, s == 0 ? v0 - 1 : v1 + 1, Parts.hanzi(r.nextInt(16), f.dir(s == 0 ? Frame.BACK : Frame.FRONT))); }
-        for (int fl = 0; fl < n; fl++) { final int y = fl * FH; Interior.fit(f, u0 + 2, v0 + 2, u1 - 2, v1 - 2, y, FH - 1, fl == n - 1 ? "restaurant" : fl == 2 ? "library" : "shop", Rand.hash(seed, fl), (u, v) -> !(u >= a0 - 2 && u <= a1 + 2 && v >= b0 - 2 && v <= b1 + 2) && !(Math.abs(u - W / 2) <= 3 && y == 0) && !(u <= u0 + 7 && v <= v0 + 12) && u < u1 - 1 && v < v1 - 1); if (fl > 0 || true) { f.npc(u0 + 4, y + 1, v1 - 4, fl == n - 1 ? "chef" : "shopkeeper"); f.npc(u1 - 4, y + 1, v0 + 4, "shopkeeper"); f.npc(a0 - 1, y + 1, b0 - 1, "resident"); } }
+        for (int fl = 0; fl < n; fl++) { final int y = fl * FH; Interior.fit(f, u0 + 2, v0 + 2, u1 - 2, v1 - 2, y, FH - 1, fl == n - 1 ? "restaurant" : fl == 2 ? "library" : "shop", Rand.hash(seed, fl), (u, v) -> !(u >= a0 - 2 && u <= a1 + 2 && v >= b0 - 2 && v <= b1 + 2) && !(Math.abs(u - W / 2) <= 3 && y == 0) && !(u <= u0 + 10 && v <= v0 + 15) && u < u1 - 1 && v < v1 - 1); if (fl > 0 || true) { f.npc(u0 + 4, y + 1, v1 - 4, fl == n - 1 ? "chef" : "shopkeeper"); f.npc(u1 - 4, y + 1, v0 + 4, "shopkeeper"); f.npc(a0 - 1, y + 1, b0 - 1, "resident"); } }
         // fountain in the atrium, stair and lift core in the front-left corner
         int cu = (a0 + a1) / 2, cv = (b0 + b1) / 2; for (int du = -2; du <= 2; du++) for (int dv = -2; dv <= 2; dv++) f.set(cu + du, 1, cv + dv, Math.max(Math.abs(du), Math.abs(dv)) == 2 ? "minecraft:smooth_quartz_slab[type=bottom]" : "minecraft:water[level=0]"); f.box(cu, 1, cv, cu, 3, cv, "minecraft:sea_lantern");
-        int[] ys = new int[n + 1]; for (int i = 0; i <= n; i++) ys[i] = i * FH; Interior.core(f, u0 + 2, v0 + 2, ys, FH, "minecraft:light_gray_concrete", true);
+        int[] ys = new int[n + 1]; for (int i = 0; i <= n; i++) ys[i] = i * FH; Interior.core(f, u0 + 2, v0 + 4, ys, FH, "minecraft:light_gray_concrete", true);
         o.chest(f.x(u1 - 3, v1 - 2), lot.y + 1, f.z(u1 - 3, v1 - 2), f.dir(Frame.FRONT), "shop");
     }
 
@@ -133,13 +131,13 @@ public final class Landmarks {
         int u0 = 2, u1 = W - 16, cu = u0 + 1;
         for (int u = u0; u <= u1; u++) for (int v = v0; v <= v1; v++) for (int y = 0; y <= top; y++) {
             boolean e = u == u0 || u == u1 || v == v0 || v == v1, slab = y % FH == 0, cor = v == v1 - 3; String s;
-            if (y == 0) s = "minecraft:birch_planks"; else if (e) s = slab ? "minecraft:light_gray_concrete" : y % FH >= 2 && (v == v0 || v == v1) && u % 5 != 0 ? "minecraft:glass" : wall; else if (slab) s = y == top ? "minecraft:light_gray_concrete" : u % 5 == 2 && (v - v0) % 4 == 2 ? "minecraft:sea_lantern" : "minecraft:birch_planks"; else if (cor && u > u0 + 5) s = (u - u0) % 9 == 7 && y % FH <= 2 ? AIR : wall; else if ((u - u0) % 9 == 5 && v < v1 - 3 && u > u0 + 4) s = wall; else s = AIR;
+            if (y == 0) s = "minecraft:birch_planks"; else if (e) s = slab ? "minecraft:light_gray_concrete" : y % FH >= 2 && (v == v0 || v == v1) && u % 5 != 0 ? "minecraft:glass" : wall; else if (slab) s = y == top ? "minecraft:light_gray_concrete" : u % 5 == 2 && (v - v0) % 4 == 2 ? "minecraft:sea_lantern" : "minecraft:birch_planks"; else if (cor && u > u0 + 7) s = (u - u0) % 9 == 7 && y % FH <= 2 ? AIR : wall; else if ((u - u0) % 9 == 8 && v < v1 - 3) s = wall; else s = AIR;
             f.set(u, y, v, s);
         }
         int[] ys = {0, FH, 2 * FH, 3 * FH, top};
-        for (int fl = 0; fl < n; fl++) { final int y = fl * FH; Interior.fit(f, u0 + 7, v0 + 1, u1 - 1, v1 - 4, y, 3, "school", Rand.hash(seed, fl), (u, v) -> v > v0 && v < v1 - 3 && u > u0 + 5 && u < u1 && (u - u0) % 9 != 5); f.npc(u0 + 12, y + 1, v1 - 2, "resident"); }
-        Interior.core(f, cu, v0 + 1, ys, FH, "minecraft:light_gray_concrete", true);
-        f.box(u0 + 7, 1, v1, u0 + 8, 2, v1, AIR); f.box(u0 + 8, 1, v0, u0 + 9, 2, v0, AIR);
+        for (int fl = 0; fl < n; fl++) { final int y = fl * FH; Interior.fit(f, u0 + 9, v0 + 1, u1 - 1, v1 - 4, y, 3, "school", Rand.hash(seed, fl), (u, v) -> v > v0 && v < v1 - 3 && u > u0 + 8 && u < u1 && (u - u0) % 9 != 8); f.npc(u0 + 12, y + 1, v1 - 2, "resident"); }
+        Interior.core(f.flip(), W - 1 - (cu + 6), D - 1 - (v1 - 3), ys, FH, "minecraft:light_gray_concrete", true, 1);     // it opens to the corridor at the back
+        f.box(u0 + 10, 1, v1, u0 + 11, 2, v1, AIR); f.box(u0 + 11, 1, v0, u0 + 12, 2, v0, AIR);
         f.box((u0 + u1) / 2 - 1, top - 3, v0 - 1, (u0 + u1) / 2 + 1, top - 1, v0 - 1, "minecraft:white_concrete"); f.set((u0 + u1) / 2, top - 2, v0 - 1, "minecraft:black_concrete");      // clock
         int g0 = u1 + 3, g1 = W - 3;
         for (int u = g0; u <= g1; u++) { int h = 7 + (int) Math.round(3.5 * Math.sin((u - g0) / (double) (g1 - g0) * Math.PI)); for (int v = v0 - 2; v <= v1; v++) { boolean e = u == g0 || u == g1 || v == v0 - 2 || v == v1; f.set(u, 0, v, "minecraft:spruce_planks"); if (e) f.box(u, 1, v, u, h, v, (u + v) % 3 == 0 ? "minecraft:white_concrete" : "minecraft:light_gray_concrete"); f.set(u, h + 1, v, "minecraft:waxed_oxidized_cut_copper"); if (!e && (u + v) % 6 == 0) f.set(u, h, v, "minecraft:sea_lantern"); } }
@@ -157,8 +155,8 @@ public final class Landmarks {
             if (u == b[0] || u == b[1] || v == b[2] || v == b[3]) f.set(u, b[4] * FH + 1, v, w); }
         int[] a = B[0], t = B[1], ys = new int[t[4] + 1]; for (int i = 0; i < ys.length; i++) ys[i] = i * FH;
         for (int fl = 0; fl < a[4]; fl++) f.box(W / 2 - 1, fl * FH + 1, a[3], W / 2 + 1, fl * FH + 3, t[2], AIR);
-        for (int fl = 0; fl < t[4]; fl++) for (int q = 0; q < 2; q++) { final int[] b = B[q]; if (fl >= b[4]) continue; final int y = fl * FH; Interior.fit(f, b[0] + 1, b[2] + 1, b[1] - 1, b[3] - 1, y, 3, fl == 0 ? "lobby" : fl == 1 && q == 0 ? "office" : "hotel", Rand.hash(seed, fl, q), (u, v) -> u > b[0] + 1 && u < b[1] - 1 && v > b[2] + 1 && v < b[3] - 1 && Math.abs(u - W / 2) > 3); if (fl % 2 == 0) f.npc(b[0] + 4, y + 1, b[2] + 2, "office"); }
-        Interior.core(f, W / 2 - 2, t[2] + 2, ys, FH, "minecraft:light_gray_concrete", true);
+        for (int fl = 0; fl < t[4]; fl++) for (int q = 0; q < 2; q++) { final int[] b = B[q]; if (fl >= b[4]) continue; final int y = fl * FH; Interior.fit(f, b[0] + 1, b[2] + 1, b[1] - 1, b[3] - 1, y, 3, fl == 0 ? "lobby" : fl == 1 && q == 0 ? "office" : "ward", Rand.hash(seed, fl, q), (u, v) -> u > b[0] && u < b[1] - 1 && v > b[2] + 1 && v < b[3] - 1 && Math.abs(u - W / 2) > 4); if (fl % 2 == 0) f.npc(b[0] + 4, y + 1, b[2] + 2, "office"); }
+        Interior.core(f, W / 2 - 3, t[2] + 4, ys, FH, "minecraft:light_gray_concrete", true);
         f.box(W / 2 - 2, 1, a[2], W / 2 + 2, 3, a[2], AIR); f.box(W / 2 - 5, 4, a[2] - 4, W / 2 + 5, 4, a[2] - 1, w); for (int s : new int[]{-5, 5}) f.box(W / 2 + s, 1, a[2] - 4, W / 2 + s, 3, a[2] - 4, w);
         int y = t[4] * FH - 5; for (int i = -2; i <= 2; i++) { f.set(W / 2 + i, y, t[2] - 1, "minecraft:red_concrete"); f.set(W / 2, y + i, t[2] - 1, "minecraft:red_concrete"); }
         Towers.helipad(f, W / 2 + (t[1] - W / 2) / 2 + 1, t[3] - 4, 3, t[4] * FH, r);

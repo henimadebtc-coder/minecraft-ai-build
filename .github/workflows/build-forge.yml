@@ -36,7 +36,7 @@ jobs:
             echo "::endgroup::"
           done
           mkdir -p /tmp/dist && cp amanbuild/build/libs/*.jar amancity/build/libs/*.jar /tmp/dist/ && ls -la /tmp/dist
-      - name: Self-test amancity on real 1.20.1 servers, without and with TaCZ
+      - name: Self-test amancity on real 1.20.1 servers, without and with TaCZ and Mekanism
         working-directory: forge-1.20.1/amancity
         run: ./test-server.sh
       - uses: actions/upload-artifact@v4
@@ -68,13 +68,15 @@ jobs:
             TAG="$MOD-forge-1.20.1-v$V"
             if [ "$MOD" = "amancity" ]; then
               TITLE="安缦都市 Aman City $V（MC 1.20.1 Forge）"
-              BODY="自动生成能走进去的大型城市：日式/北欧/港式/中式，环形、方形、依山三种布局；异形摩天楼（楼梯+电梯通到每一层）、连续街墙、河流与桥、林荫大道、地铁、内外环高架和匝道、电视塔、游乐园、商场、学校、医院、市民 NPC，以及各文化的乡村。
+              BODY="自动生成能走进去、能住人的城市，每座城郊外还有一个工业园。
 
-          安装：把 \`$(basename "$JAR")\` 放进 1.20.1 Forge 的 \`mods\` 文件夹。只在**新生成的区块**里出现，旧地图要往没去过的地方走。
-          命令：\`/amancity city\` 列出最近的城市，\`/amancity village\` 列出最近的村庄，点坐标会填好传送命令。
-          **电梯**：踩在电梯方块上，跳跃上楼、潜行下楼。**地铁**：站台箱子里有矿车，放到停车轨上，按黄线上的按钮发车。
-          装了方块小镇会自动用它的沥青、做旧混凝土和枫叶，没装也能用。
-          **枪**：装了 [TaCZ 永恒枪械工坊：零](https://modrinth.com/mod/timeless-and-classics-zero)，警察和士兵就拿枪打怪，会瞄准、点射、换弹；不会伤到玩家、市民、村民和宠物，也不会打碎玻璃。没装 TaCZ 就还是剑和弓。旧存档里的警察和士兵读档后自动换装。"
+          **安装**：把 \`$(basename "$JAR")\` 放进 1.20.1 Forge 的 \`mods\` 文件夹，服务器和每个玩家都要换。只在**新生成的区块**里出现；旧存档能直接升级，但去过的地方不会变，新旧交界处会接不上。
+          **住**：每套房有客厅、厨房、卧室、卫生间和家具，每层都有楼梯。不需要家具 mod；装了方块小镇会自动用它的家具。
+          **电梯**：按门边的按钮，等门打开，走进去选楼层。
+          **吃**：食物银行里右键志愿者，免费领饭。进城会提示位置，\`/amancity guide\` 随时再看。
+          **工业园**：水池式核电站、对撞机一样的反物质研究所、聚变馆、化工厂、矿石处理厂。装了 Mekanism 和 Mekanism Generators，里面的反应堆、涡轮、移相器等都是成型的真结构（没装燃料）。\`/amancity industry\` 查坐标。
+          **枪**：装了 [TaCZ 永恒枪械工坊：零](https://modrinth.com/mod/timeless-and-classics-zero)，警察和士兵用枪打怪，不会伤到玩家和市民。
+          **找城市**：\`/amancity city\`、\`/amancity village\`，点坐标会填好传送命令。"
             else
               TITLE="安缦建材 Aman Build $V（MC 1.20.1 Forge）"
               BODY="把 \`$(basename "$JAR")\` 放进 1.20.1 Forge 的 \`mods\` 文件夹。方块都在创造模式物品栏的「安缦建材」标签页里。"

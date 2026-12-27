@@ -40,5 +40,10 @@ public abstract class Out {
         if (x >= minX && x <= maxX && z >= minZ && z <= maxZ && y > minY && y < maxY - 1) { put(x, y, z, "minecraft:chest[facing=" + front.id + "]"); loot(x, y, z, table); }
     }
     protected void loot(int x, int y, int z, String table) {}
+    /** a wall sign facing `front` (readable from there) hung on the block behind it; up to four short lines */
+    public final void sign(int x, int y, int z, Dir front, String... lines) {
+        if (x >= minX && x <= maxX && z >= minZ && z <= maxZ && y > minY && y < maxY - 1) { put(x, y, z, "minecraft:oak_wall_sign[facing=" + front.id + "]"); text(x, y, z, lines); }
+    }
+    protected void text(int x, int y, int z, String[] lines) {}
     public final void air(int x0, int y0, int z0, int x1, int y1, int z1) { box(x0, y0, z0, x1, y1, z1, "minecraft:air"); }
 }

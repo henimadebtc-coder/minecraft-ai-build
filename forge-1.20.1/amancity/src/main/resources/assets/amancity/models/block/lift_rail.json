@@ -1,0 +1,144 @@
+{
+ "textures": {
+  "particle": "amancity:block/lift_rail",
+  "s": "amancity:block/lift_rail"
+ },
+ "elements": [
+  {
+   "from": [
+    7,
+    0,
+    15.6
+   ],
+   "to": [
+    9,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#s",
+     "uv": [
+      7,
+      0,
+      9,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#s",
+     "uv": [
+      7,
+      0,
+      9,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#s",
+     "uv": [
+      7,
+      0,
+      9,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#s",
+     "uv": [
+      7,
+      0,
+      9,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#s",
+     "uv": [
+      7,
+      0,
+      9,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#s",
+     "uv": [
+      7,
+      0,
+      9,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.6,
+    0,
+    15.2
+   ],
+   "to": [
+    8.4,
+    16,
+    15.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#s",
+     "uv": [
+      7,
+      0,
+      8,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#s",
+     "uv": [
+      7,
+      0,
+      8,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#s",
+     "uv": [
+      7,
+      0,
+      8,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#s",
+     "uv": [
+      7,
+      0,
+      8,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#s",
+     "uv": [
+      7,
+      0,
+      8,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#s",
+     "uv": [
+      7,
+      0,
+      8,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

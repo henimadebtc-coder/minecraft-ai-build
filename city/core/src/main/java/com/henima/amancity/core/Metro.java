@@ -3,16 +3,21 @@ package com.henima.amancity.core;
 /** Two working underground lines (minecart rails on permanent power) under two avenues, with stations at every avenue
  *  crossing: stairs from the pavement, platforms, a stopping rail with a start button, shops and staff. */
 final class Metro {
+    private final int[] ends = {0, 0};
     final City c; final int kx, kz;             // the avenue lines: x = line(kx) runs along z; z = line(kz) runs along x
     static final int HALF = 28;
     Metro(City c, int kx, int kz) { this.c = c; this.kx = kx; this.kz = kz; }
     int depth(boolean v) { return v ? 24 : 16; }           // floor of the track bed below G (the lines cross at different depths)
-    int reach() { return (int) c.edge() - 26; }
+    /** half length of a line: as far as both ends stay under town */
+    int reach(boolean v) {
+        int i = v ? 0 : 1; if (ends[i] == 0) { int L = c.line(v ? kx : kz, v), t = 60; while (t < c.R * 1.25 && c.dist(v ? L : t, v ? t : L) < c.edge() - 20 && c.dist(v ? L : -t, v ? -t : L) < c.edge() - 20) t += 4; ends[i] = t; }
+        return ends[i];
+    }
     /** does the line at crossing k have a station? */
     boolean station(boolean v, int k) {
         if (Math.floorMod(k, 3) != 0) return false;
         int L = c.line(v ? kx : kz, v), b = c.line(k, !v);
-        if (Math.abs(b) > reach() - HALF - 2) return false;
+        if (Math.abs(b) > reach(v) - HALF - 2) return false;
         int n = 0; for (int s = -1; s <= 1; s += 2) for (int t = -1; t <= 1; t += 2) { if (c.riverSD(v ? L + s * 7 : b + t * 26, v ? b + t * 26 : L + s * 7) < 12) return false; if (open(v, k, s, t)) n++; }
         return n > 0;
     }
@@ -27,7 +32,7 @@ final class Metro {
     }
     void draw(Out o) { line(o, true, kx); line(o, false, kz); }
     private void line(Out o, boolean v, int k) {
-        int L = c.line(k, v), D = c.G - depth(v), re = reach();
+        int L = c.line(k, v), D = c.G - depth(v), re = reach(v);
         int a0 = Math.max(v ? o.minX - c.cx : o.minZ - c.cz, L - 9), a1 = Math.min(v ? o.maxX - c.cx : o.maxZ - c.cz, L + 8);
         int b0 = Math.max(v ? o.minZ - c.cz : o.minX - c.cx, -re - 1), b1 = Math.min(v ? o.maxZ - c.cz : o.maxX - c.cx, re + 1);
         if (a0 > a1 || b0 > b1) return;

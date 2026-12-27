@@ -50,7 +50,7 @@ import net.minecraft.world.level.Level;
 /** A city dweller: residents, shopkeepers, chefs, office workers, police, soldiers, farmers, monks.
  *  Police and soldiers hunt every monster near their post, with guns when TaCZ is installed (see Guns), otherwise with
  *  sword and bow; everyone else runs from monsters.
- *  Shopkeepers, chefs, farmers and monks trade; the others say something when you talk to them. */
+ *  Shopkeepers, chefs, farmers and monks trade; volunteers hand out food (CityLife); the others say something when you talk to them. */
 public class Citizen extends PathfinderMob implements Merchant, RangedAttackMob {
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(Citizen.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Citizen.class, EntityDataSerializers.INT);
@@ -180,14 +180,18 @@ public class Citizen extends PathfinderMob implements Merchant, RangedAttackMob 
 
     private static final String[][] LINES = {
             {"今天天气不错。", "这条街晚上也很安全。", "听说城东新开了一家店。", "你是新来的吗？欢迎！"},
-            {}, {}, {"加班中……", "下午还有个会。", "地铁又晚点了。", "坐电梯：踩在上面，跳一下上楼，蹲一下下楼。"},
+            {}, {}, {"加班中……", "下午还有个会。", "地铁又晚点了。", "坐电梯：按门边的按钮，进去选楼层。"},
             {"城市治安良好，有事找我。", "夜里请注意安全，怪物交给我们。", "需要帮忙吗？"},
-            {"阵地稳固。", "城墙上一切正常。", "我们负责城市的安全。"}, {}, {}};
+            {"阵地稳固。", "城墙上一切正常。", "我们负责城市的安全。"}, {}, {}, {},
+            {"水下那片蓝光，是燃料照出来的，隔着这么深的水很安全。", "冷却塔冒的是水蒸气，不是烟。", "参观请走铁桥，不要翻栏杆。", "反应堆里没有装燃料。想发电，要自己接管道、加核燃料。", "汽轮机厂房尽头那台是真的能转的。"},
+            {"矿石从这头进去，锭子从那头出来。", "食堂在仓库旁边，免费的。", "戴好安全帽！", "今天这批锇矿成色不错。"},
+            {"环形隧道绕一圈差不多四百五十步。", "移相器在正中间，周围那些橙色的是磁线圈。", "钋丸加上巨量的电，就能出反物质。", "18 号机库？那里只有气象气球。"}};
 
     @Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!isAlive() || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (level().isClientSide) return InteractionResult.SUCCESS;
         Role r = role();
+        if (r == Role.VOLUNTEER) { if (player instanceof net.minecraft.server.level.ServerPlayer sp) CityLife.serve(this, sp); return InteractionResult.CONSUME; }
         if (r.trades && tradingPlayer == null && !getOffers().isEmpty()) {
             setTradingPlayer(player);
             openTradingScreen(player, Component.literal(r.zh), 1);

@@ -37,6 +37,7 @@ public final class ForgeOut extends Out {
         net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity.setLootTable(level, level.getRandom(), new BlockPos(x, y, z), new net.minecraft.resources.ResourceLocation(AmanCity.MOD_ID, "chests/" + table));
     }
 
+    @Override protected void text(int x, int y, int z, String[] lines) { CityLife.sign(level.getBlockEntity(new BlockPos(x, y, z)), lines); }
     /** create a citizen NPC during world generation (like village villagers) */
     @Override protected void spawn(int x, int y, int z, String role) {
         Citizen c = AmanCity.CITIZEN.get().create(level.getLevel());
@@ -50,7 +51,7 @@ public final class ForgeOut extends Out {
 
     /** unknown block ids met so far (for the self test) */
     public static final java.util.Set<String> UNKNOWN = java.util.concurrent.ConcurrentHashMap.newKeySet();
-    /** the same for Yuushya's blocks, which have fallbacks; only meaningful when Yuushya is installed */
+    /** the same for the blocks of installed optional mods (Yuushya, Mekanism), which have fallbacks */
     static final java.util.Set<String> YUUSHYA = new java.util.concurrent.ConcurrentSkipListSet<>();
 
     /** "id[props]|fallback[props]" -> BlockState; unknown properties are ignored, unknown blocks fall back. */
@@ -59,12 +60,14 @@ public final class ForgeOut extends Out {
         if (st == null) { st = parse(s); STATES.put(s, st); }
         return st;
     }
+    private static boolean optional(ResourceLocation rl) { return !rl.getNamespace().equals("amancity") && !rl.getNamespace().equals("minecraft") && net.minecraftforge.fml.ModList.get().isLoaded(rl.getNamespace()); }
     private static BlockState parse(String s) {
+        if (s.startsWith("?")) { int q = s.indexOf('?', 1); return parse(s.substring(q + 1).split("\\|")[net.minecraftforge.fml.ModList.get().isLoaded(s.substring(1, q)) ? 0 : 1]); }      // "?mod?with it|without it"
         for (String alt : s.split("\\|")) {
             int b = alt.indexOf('[');
             String id = b < 0 ? alt : alt.substring(0, b);
             ResourceLocation rl = ResourceLocation.tryParse(id);
-            if (rl == null || !ForgeRegistries.BLOCKS.containsKey(rl)) { if (rl != null && rl.getNamespace().equals("yuushya")) YUUSHYA.add(id); continue; }
+            if (rl == null || !ForgeRegistries.BLOCKS.containsKey(rl)) { if (rl != null && optional(rl)) YUUSHYA.add(id); continue; }
             Block block = ForgeRegistries.BLOCKS.getValue(rl);
             BlockState st = block.defaultBlockState();
             if (b >= 0) for (String kv : alt.substring(b + 1, alt.length() - 1).split(",")) {
@@ -73,7 +76,7 @@ public final class ForgeOut extends Out {
                 Property<?> prop = block.getStateDefinition().getProperty(p[0]);
                 if (prop != null && prop.getValue(p[1]).isPresent()) st = with(st, prop, p[1]);
                 else if (rl.getNamespace().equals("minecraft")) UNKNOWN.add("bad property " + alt);
-                else if (rl.getNamespace().equals("yuushya")) YUUSHYA.add(id + "[" + kv + "]");
+                else if (optional(rl)) YUUSHYA.add(id + "[" + kv + "]");
             }
             return st;
         }

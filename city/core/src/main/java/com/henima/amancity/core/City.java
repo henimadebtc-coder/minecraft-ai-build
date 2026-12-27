@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** One city. Three layouts:
- *  RING    - round city, street grid inside a ring road, green belt;
+ *  The edge of town is irregular (see Outline): dist() says how far out a place is, R being the last block of town.
+ *  RING    - street grid inside a ring road that follows the edge of town, green belt;
  *  SQUARE  - square city (Tokyo / Beijing): grid with elevated ring expressways, or for Chinese cities an
  *            old walled town with moat and gate towers inside an outer expressway;
  *  TERRAIN - hillside city (ancient Xianyang): every block is a terrace at its own height, streets climb
@@ -21,6 +22,7 @@ public final class City {
     public final String culture;
     public final Layout layout;
     final double ring;
+    final Outline out; private int riverP, riverN;       // riverP/N: where the river leaves town
     final int kOut, kIn;                     // SQUARE: expressway lines (and wall line for cn), 0 = none
     final int[][] node;                      // TERRAIN: terrace heights at street crossings
     final int nOff;
@@ -33,7 +35,7 @@ public final class City {
     final List<double[]> centres = new ArrayList<>();               // {x, z, weight}
     final Metro metro;
     static final int TVTOWER = 9, FUNFAIR = 10;
-    static final int CIVIC = 0, STADIUM = 1, PARK = 2, SENSOJI = 3, PALACE = 4, CHAPEL = 5, CNTEMPLE = 6, DRUM = 7, GARDEN = 8;
+    static final int CIVIC = 0, STADIUM = 1, PARK = 2, SENSOJI = 3, PALACE = 4, CHAPEL = 5, CNTEMPLE = 6, DRUM = 7, GARDEN = 8, FOODBANK = 11, MARKET = 12, FARM = 13;
 
     public City(int cx, int cz, int R, int G, long seed, String culture, Layout layout, Sampler smp) {
         this.cx = cx; this.cz = cz; this.R = R; this.G = G; this.seed = seed; this.culture = culture; this.layout = layout;
@@ -44,12 +46,12 @@ public final class City {
         if (!culture.equals("cn")) sector[r.nextInt(8)] = "villa";
         if (culture.equals("jp") && r.chance(0.5)) sector[r.nextInt(8)] = "kyoto";
         if (layout == Layout.SQUARE) {
-            int ko = (R - 24) / P;
-            kOut = Math.max(3, ko);
-            kIn = Math.max(2, kOut / 2);
+            boolean cn = culture.equals("cn");
+            kOut = Math.max(3, (int) Math.round(R * (cn ? .68 : .46) / P));
+            kIn = cn ? Math.max(2, (kOut + 1) / 2) : Math.max(2, kOut / 2);
         } else { kOut = 0; kIn = 0; }
         if (layout == Layout.TERRAIN) {
-            int n = (R + BLEND) / P + 3;
+            int n = (int) (R * 1.28 + BLEND) / P + 3;
             nOff = n;
             node = new int[2 * n + 1][2 * n + 1];
             int sea = smp.seaLevel();
@@ -69,6 +71,7 @@ public final class City {
                 }
             for (int i = 0; i <= 2 * n; i++) for (int j = 0; j <= 2 * n; j++) node[i][j] = Math.max(sea + 1, G + node[i][j]);
         } else { node = null; nOff = 0; }
+        out = new Outline(Rand.hash(seed, 500), R, G, layout == Layout.TERRAIN, layout == Layout.SQUARE ? kOut * P + 14 : 0, smp, cx, cz);
         // river and boulevard first: landmarks keep clear of them
         boolean flat = layout != Layout.TERRAIN && !(culture.equals("cn") && layout == Layout.SQUARE);
         river = flat && R >= 270 && r.chance(.85); riverX = r.chance(.5);
@@ -76,14 +79,15 @@ public final class City {
         ra1 = r.range(14, 24); rw1 = r.range(95, 130); rp1 = r.d() * 6.28; ra2 = r.range(4, 9); rw2 = r.range(38, 52); rp2 = r.d() * 6.28;
         rc0 = rs * r.range(56 + 34 + (int) (ra1 + ra2), Math.max(150, (int) (R * .52)));
         diag = flat && r.chance(.75);
+        for (int s = -1; s <= 1; s += 2) { int t = 0; while (t < R * 1.3 && dist(riverX ? s * t : riverC(s * t), riverX ? riverC(s * t) : s * t) < R - 14) t += 2; if (s > 0) riverP = t; else riverN = t; }
         {   // from the civic square to the edge, on the side away from the river
             double q = riverX ? (rs > 0 ? -1 : 1) : (r.chance(.5) ? 1 : -1), w = riverX ? (r.chance(.5) ? 1 : -1) : (rs > 0 ? -1 : 1), an = Math.toRadians(r.range(33, 57));
             dux = Math.cos(an) * w; duz = Math.sin(an) * q; dgx = 52 * w; dgz = 52 * q;
-            double len = 0; while (dist(dgx + dux * (len + 4), dgz + duz * (len + 4)) < edge() - 12) len += 4; dlen = len;
+            double len = 0; while (len < R * 1.3 && dist(dgx + dux * (len + 4), dgz + duz * (len + 4)) < edge() - 12) len += 4; dlen = len;
         }
         centres.add(new double[]{0, 0, 1});
         int subs = flat || culture.equals("cn") ? r.range(1, 2) : 0;
-        for (int i = 0; i < subs; i++) { double an = r.d() * 6.28, rr = R * (.55 + .12 * r.d()); centres.add(new double[]{Math.cos(an) * rr, Math.sin(an) * rr, .55}); }
+        for (int i = 0; i < subs; i++) { double an = r.d() * 6.28, rr = R * (.55 + .12 * r.d()); if (dist(Math.cos(an) * rr, Math.sin(an) * rr) < edge() - 40) centres.add(new double[]{Math.cos(an) * rr, Math.sin(an) * rr, .55}); }
         // landmark superblocks
         double a = r.d() * Math.PI * 2;
         if (culture.equals("cn")) {
@@ -111,7 +115,7 @@ public final class City {
             if (culture.equals("hk")) place(CNTEMPLE, 1, 2, 0.45, a + 2.4);
             place(PARK, 2, 2, 0.38, a + 1.2);
         }
-        place(TVTOWER, 1, 1, .42, a + 5.0);
+        place(FOODBANK, 1, 1, .24, a + .5); place(TVTOWER, 1, 1, .42, a + 5.0); place(MARKET, 1, 1, .42, a + 3.3); place(FARM, 1, 1, .52, a + 1.9); place(FOODBANK, 1, 1, .62, a + 3.8);
         if (!culture.equals("cn") || layout != Layout.TERRAIN) place(FUNFAIR, 2, 1, .7, a + 2.9);
         // bend the grid: every line that no landmark, wall or expressway depends on moves a little
         if (layout != Layout.TERRAIN) for (int ax = 0; ax < 2; ax++) for (int k = -30; k <= 30; k++) {
@@ -139,13 +143,13 @@ public final class City {
         double t = riverX ? lx : lz, a = riverX ? lz : lx, sl = ra1 / rw1 * Math.cos(t / rw1 + rp1) + ra2 / rw2 * Math.cos(t / rw2 + rp2);
         return (a - riverC(t)) / Math.sqrt(1 + sl * sl);
     }
-    int riverEnd() { return R - 14; }
-    double lakeSD(double lx, double lz) { double t = riverX ? lx : lz, a = riverX ? lz : lx, e = t > 0 ? riverEnd() : -riverEnd(); return Math.hypot((t - e) * 1.15, a - riverC(e)) - 25; }
+    int riverEnd(double t) { return t > 0 ? riverP : riverN; }
+    double lakeSD(double lx, double lz) { double t = riverX ? lx : lz, a = riverX ? lz : lx, e = t > 0 ? riverP : -riverN; return Math.hypot((t - e) * 1.15, a - riverC(e)) - 25; }
     /** distance to the water's edge: negative on the water */
     double riverSD(int lx, int lz) {
         if (!river) return 999;
-        double t = Math.abs(riverX ? lx : lz), d = Math.abs(riverT(lx, lz)) - RW;
-        if (t > riverEnd()) d = Math.max(d, t - riverEnd());
+        double al = riverX ? lx : lz, t = Math.abs(al), d = Math.abs(riverT(lx, lz)) - RW;
+        if (t > riverEnd(al)) d = Math.max(d, t - riverEnd(al));
         return Math.min(d, lakeSD(lx, lz));
     }
     static final int DHW = 9;
@@ -171,7 +175,7 @@ public final class City {
     /** 0 at a centre, 1 at the edge of town; sub-centres pull it down around them */
     double eff(double lx, double lz) {
         double b = 9;
-        for (double[] q : centres) b = Math.min(b, (q[2] == 1 ? dist(lx, lz) / edge() : .16 + Math.hypot(lx - q[0], lz - q[1]) / edge() * 1.7));
+        for (double[] q : centres) b = Math.min(b, (q[2] == 1 ? radial(lx, lz) / edge() : .16 + Math.hypot(lx - q[0], lz - q[1]) / edge() * 1.7));
         return b;
     }
     /** ramps climb from the avenues at +-3 to the elevated rings; returns {position across, steps from the foot} or null */
@@ -263,20 +267,27 @@ public final class City {
     int[] interior(int bi0, int bj0, int bi1, int bj1) {
         return new int[]{line(bi0, true) + hw(bi0), line(bj0, false) + hw(bj0), line(bi1 + 1, true) - hw(bi1 + 1) - 1, line(bj1 + 1, false) - hw(bj1 + 1) - 1};
     }
-    public double dist(double lx, double lz) { return layout == Layout.SQUARE ? Math.max(Math.abs(lx), Math.abs(lz)) : Math.hypot(lx, lz); }
+    /** R minus the distance to the edge of town */
+    public double dist(double lx, double lz) { return R - out.at(lx, lz); }
+    /** plain distance from the centre */
+    double radial(double lx, double lz) { return layout == Layout.SQUARE ? Math.max(Math.abs(lx), Math.abs(lz)) : Math.hypot(lx, lz); }
+    /** farthest built-up place from the centre */
+    public int extent() { return Math.max(Math.max(-out.x0, out.x1), Math.max(-out.z0, out.z1)); }
     /** the edge of the built-up area (streets stop here) */
     double edge() { return layout == Layout.RING ? ring - 6 : R - 8; }
     boolean inside(int[] rc) {
         double lim = edge() - 3;
-        return dist(rc[0], rc[1]) < lim && dist(rc[2], rc[1]) < lim && dist(rc[0], rc[3]) < lim && dist(rc[2], rc[3]) < lim;
+        int nx = 1 + (rc[2] - rc[0]) / 24, nz = 1 + (rc[3] - rc[1]) / 24;
+        for (int i = 0; i <= nx; i++) for (int j = 0; j <= nz; j++) if (dist(rc[0] + (rc[2] - rc[0]) * i / nx, rc[1] + (rc[3] - rc[1]) * j / nz) >= lim) return false;
+        return true;
     }
     int[] superAt(int bi, int bj) {
         for (int[] s : supers) if (bi >= s[0] && bi <= s[2] && bj >= s[1] && bj <= s[3]) return s;
         return null;
     }
     public boolean covers(int minX, int minZ, int maxX, int maxZ) {
-        int ex = R + BLEND + (river ? 26 : 2);
-        return maxX >= cx - ex && minX <= cx + ex && maxZ >= cz - ex && minZ <= cz + ex;
+        int ex = BLEND + (river ? 34 : 4);
+        return maxX >= cx + out.x0 - ex && minX <= cx + out.x1 + ex && maxZ >= cz + out.z0 - ex && minZ <= cz + out.z1 + ex;
     }
     /** for previews: what this city has */
     public String features() { return (river ? "river " + (riverX ? "x " : "z ") + (int) rc0 : "no river") + (diag ? ", boulevard " + (int) (dux * 100) + "/" + (int) (duz * 100) : "") + (metro != null ? ", metro x=" + line(metro.kx, true) + " z=" + line(metro.kz, false) : "") + ", centres " + centres.size(); }
@@ -310,6 +321,11 @@ public final class City {
         double a = vertical ? nodeY(k, j0) : nodeY(j0, k), b = vertical ? nodeY(k, j0 + 1) : nodeY(j0 + 1, k);
         return a + (b - a) * t;
     }
+    /** TERRAIN, outside the streets: the terraces smoothed into a hillside */
+    double landY(int lx, int lz) {
+        int i = blk(lx, true), j = blk(lz, false); double u = (lx - line(i, true)) / (double) (line(i + 1, true) - line(i, true)), v = (lz - line(j, false)) / (double) (line(j + 1, false) - line(j, false));
+        return (nodeY(i, j) * (1 - u) + nodeY(i + 1, j) * u) * (1 - v) + (nodeY(i, j + 1) * (1 - u) + nodeY(i + 1, j + 1) * u) * v;
+    }
     boolean modernStreets() { return !(culture.equals("cn") && (layout == Layout.TERRAIN)); }
     boolean oldTown(int lx, int lz) {
         return culture.equals("cn") && (layout == Layout.TERRAIN || (layout == Layout.SQUARE && Math.max(Math.abs(lx), Math.abs(lz)) < kIn * P - 4));
@@ -321,10 +337,10 @@ public final class City {
         Col c = new Col();
         double d = dist(lx, lz);
         c.h = G; c.kind = 0; c.top = "minecraft:grass_block";
-        if (layout == Layout.TERRAIN) c.h = blockY(blk(lx, true), blk(lz, false));
+        if (layout == Layout.TERRAIN) c.h = d > edge() ? landY(lx, lz) : blockY(blk(lx, true), blk(lz, false));
         if (d > edge()) {
-            if (layout == Layout.RING && Math.abs(Math.hypot(lx, lz) - ring) <= 6) {
-                double e = Math.abs(Math.hypot(lx, lz) - ring);
+            if (layout == Layout.RING && Math.abs(dist(lx, lz) - ring) <= 6) {
+                double e = Math.abs(dist(lx, lz) - ring);
                 c.kind = 4;
                 c.top = e > 4 ? (e > 5 ? WALK : CURB) : e < 0.5 && Math.floorMod((int) (Math.atan2(lz, lx) * ring), 8) < 4 ? "minecraft:yellow_concrete" : ASPHALT;
             }
@@ -342,7 +358,7 @@ public final class City {
         boolean old = oldTown(lx, lz);
         if (river && riverSD(lx, lz) < 7) {                       // the river and its banks; only bridges carry streets across
             int k = riverX ? kx : kz; boolean across = riverX ? onV : onH;
-            if (!(across && bridged(k) && Math.abs(line(k, riverX)) < riverEnd() - 34)) { c.kind = 5; return c; }
+            if (!(across && bridged(k) && Math.abs(line(k, riverX)) < riverEnd(line(k, riverX)) - 34)) { c.kind = 5; return c; }
             c.kind = 6; int w = 2 * hw(k), p = (riverX ? dx : dz) + hw(k); c.top = road(p, w, riverX ? lz : lx, 99); if (w == 16 && (p == 7 || p == 8)) c.top = "minecraft:yellow_concrete"; return c;
         }
         if (diag && diagSD(lx, lz) < 0) {                         // boulevard: pavements, two lanes each way, tram tracks on grass
@@ -420,12 +436,12 @@ public final class City {
                 if (c.kind == 1 && c.h - t >= 0.5) { String sl = slabOf(c.top); if (sl != null) o.set(x, t + 1, z, sl); }
             } else {
                 double t = Math.max(0, Math.min(1, Math.min(d - R, lk - 6) / BLEND)), s = t * t * (3 - 2 * t);
-                double edgeH = layout == Layout.TERRAIN ? column(clampToEdge(lx, lz, true), clampToEdge(lx, lz, false)).h : G;
+                double edgeH = layout == Layout.TERRAIN ? landY(lx, lz) : G;
                 int target = (int) Math.round(edgeH + (g - edgeH) * s);
                 o.clearAbove(x, z, Math.max(g, target), false);
                 if (target < g) { o.air(x, target + 1, z, x, g, z); o.set(x, target, z, "minecraft:grass_block"); }
                 else if (target > g) { o.box(x, g + 1, z, x, target - 1, z, "minecraft:dirt"); o.set(x, target, z, "minecraft:grass_block"); }
-                if (s < 0.9 && Math.floorMod(Rand.hash(seed, x, z), 61) == 0 && x - o.minX >= 3 && o.maxX - x >= 3 && z - o.minZ >= 3 && o.maxZ - z >= 3)
+                if (s < 0.9 && Math.floorMod(Rand.hash(seed, x, z), 41) == 0 && (x & 15) >= 4 && (x & 15) <= 11 && (z & 15) >= 4 && (z & 15) <= 11)
                     Parts.tree(o, x, target, z, new Rand(Rand.hash(seed, x, z, 5)), treeKind(x, z));
             }
         }
@@ -452,7 +468,7 @@ public final class City {
         if (g < G - 10) o.box(x, g + 1, z, x, G - 10, z, "minecraft:stone");
         o.set(x, G - 9, z, "minecraft:gravel");
         String wall = culture.equals("cn") ? BRICK : culture.equals("nordic") ? "minecraft:cobblestone" : "minecraft:stone_bricks";
-        boolean quay = !lake && rt > 0 && sd >= -4 && sd < 0 && Math.abs(al) < riverEnd() - 30; int m = Math.floorMod(al, 56);
+        boolean quay = !lake && rt > 0 && sd >= -4 && sd < 0 && Math.abs(al) < riverEnd(al) - 30; int m = Math.floorMod(al, 56);
         if (sd < 0) {
             if (quay && !deck) {                                   // low quay one block above the water, with steps down from the street
                 o.box(x, G - 9, z, x, G - 4, z, wall); o.set(x, G - 3, z, sd < -3 ? "minecraft:polished_andesite" : "minecraft:stone_bricks");
@@ -471,7 +487,7 @@ public final class City {
                 if (sd >= 3 && sd < 4 && m == 40 && Math.floorMod(Rand.hash(seed, al, 5), 3) > 0) o.npc(x, G + 1, z, "resident");
             }
         }
-        double rd = layout == Layout.RING ? Math.hypot(lx, lz) - ring : 99;
+        double rd = layout == Layout.RING ? dist(lx, lz) - ring : 99;
         if (Math.abs(rd) <= 6) {                                   // the ring road crosses the river mouth on a low bridge
             double e = Math.abs(rd);
             o.set(x, G, z, e > 5 ? WALK : e > 4 ? CURB : e < .5 && Math.floorMod((int) (Math.atan2(lz, lx) * ring), 8) < 4 ? "minecraft:yellow_concrete" : ASPHALT); o.set(x, G - 1, z, "minecraft:light_gray_concrete");
@@ -482,10 +498,6 @@ public final class City {
             o.set(x, G, z, c.top); int k = riverX ? near(lx, true) : near(lz, false), p = (riverX ? lx - line(k, true) : lz - line(k, false)) + hw(k);
             Street.bridge(this, o, x, z, p, 2 * hw(k), rt, bridgeType(k), riverX);
         }
-    }
-    private int clampToEdge(int lx, int lz, boolean xAxis) {
-        double d = dist(lx, lz), k = d > 0 ? (R - 1) / d : 0;
-        return (int) Math.round((xAxis ? lx : lz) * Math.min(1, k));
     }
     String treeKind(long x, long z) {
         int k = Math.floorMod(Rand.hash(x, z), 4);
@@ -502,8 +514,8 @@ public final class City {
         double d = dist(lx, lz);
         if (d > R) return;
         if (d > edge()) {
-            if (layout == Layout.RING && Math.abs(Math.hypot(lx, lz) - ring) <= 6) {
-                double e = Math.abs(Math.hypot(lx, lz) - ring);
+            if (layout == Layout.RING && Math.abs(dist(lx, lz) - ring) <= 6) {
+                double e = Math.abs(dist(lx, lz) - ring);
                 if (Math.abs(e - 5) < 0.5 && Math.floorMod((int) Math.round(Math.atan2(lz, lx) * ring), 18) == 0 && Rand.hash(x, z) % 2 == 0) Parts.lamp(o, x, G, z);
                 return;
             }
@@ -682,6 +694,9 @@ public final class City {
                 case GARDEN: China.garden(o, lot, r); break;
                 case TVTOWER: Landmarks.tvTower(o, lot, r); break;
                 case FUNFAIR: Landmarks.funfair(o, lot, r); break;
+                case FOODBANK: Food.bank(o, lot, r); break;
+                case MARKET: Food.market(o, lot, r); break;
+                case FARM: Food.tower(o, lot, r); break;
                 default:
                     Civic.park(o, lot, r, !culture.equals("nordic"));
                     if (culture.equals("jp") || culture.equals("nordic")) {
@@ -750,13 +765,14 @@ public final class City {
         if (cn && layout == Layout.TERRAIN) { if (q < 7) China.garden(o, all, r); else rows(o, r, x0, z0, x1, z1, y, "siheyuan"); return; }
         if (cn && layout == Layout.SQUARE) {   // the new business district hugs one side of the old wall and thins out round the corners
             double a0 = Math.floorMod(Rand.hash(seed, 71), 628) / 100.0, side = Math.cos(Math.atan2((z0 + z1) / 2.0, (x0 + x1) / 2.0) - a0);
-            d = Math.min(d < .34 ? .4 : d, Math.max(.1, Math.abs(dist((x0 + x1) / 2.0, (z0 + z1) / 2.0) / P - kIn - 1.2) * .15) + Math.max(0, .75 - side) * .45);
+            d = Math.min(d < .34 ? .4 : d, Math.max(.1, Math.abs(radial((x0 + x1) / 2.0, (z0 + z1) / 2.0) / P - kIn - 1.2) * .15) + Math.max(0, .75 - side) * .45);
         }
         if (d < (nd ? .22 : hk ? .33 : .34)) { downtown(o, r, d, rc, y, nd ? .62 : hk ? 1.12 : 1, cn ? "pagoda" : hk ? "flat" : "spire"); return; }
         if (style.equals("villa") && d >= .5) { if (q < 45) Houses.villa(o, lot(x0, z0, x1, z1, y, r.chance(.5) ? Dir.N : Dir.S), r); else rows(o, r, x0, z0, x1, z1, y, "luxury"); return; }
         if (q < 6) { if (cn) China.garden(o, all, r); else Civic.park(o, all, r, !nd); return; }
         if (q < 10) { Landmarks.school(o, all, r); return; }
         if (q < 13) { Landmarks.hospital(o, all, r); return; }
+        if (q < (d > .55 ? 21 : 15)) { if (r.chance(.6)) Food.allotments(o, all, r); else Food.greenhouse(o, all, r); return; }      // farming inside the city
         int k = r.nextInt(100);
         if (d < .62) {                                             // inner city
             if (nd) { if (k < 78) fabric(o, rc, y, r.next(), d); else if (k < 88) Landmarks.mall(o, all, r); else { Houses.nordicRow(o, lot(x0, z0, x1, zm, y, Dir.N), new Rand(r.next())); Houses.nordicRow(o, lot(x0, zm + 1, x1, z1, y, Dir.S), new Rand(r.next())); } }
@@ -771,13 +787,13 @@ public final class City {
         else { if (k < 45) HongKong.estate(o, all, r, r.range(50, 85)); else if (k < 80) fabric(o, rc, y, r.next(), d); else quads(o, r, d, x0, z0, x1, z1, y, bi, bj); }
     }
     private void quads(Out o, Rand r, double d, int x0, int z0, int x1, int z1, int y, int bi, int bj) {
-        int xm = (x0 + x1) / 2, zm = (z0 + z1) / 2;
+        int zm = (z0 + z1) / 2;
         int fl = Math.max(3, (int) (r.range(5, 10) * (1.4 - d)));
         boolean avenue = Math.floorMod(bi, 3) == 0 || Math.floorMod(bj, 3) == 0;
-        Lot[] q = {lot(x0, z0, xm, zm, y, Dir.N), lot(xm + 1, z0, x1, zm, y, Dir.N), lot(x0, zm + 1, xm, z1, y, Dir.S), lot(xm + 1, zm + 1, x1, z1, y, Dir.S)};
-        for (int i = 0; i < 4; i++) {
+        Lot[] q = {lot(x0, z0, x1, zm, y, Dir.N), lot(x0, zm + 1, x1, z1, y, Dir.S)};
+        for (int i = 0; i < 2; i++) {
             Rand ri = new Rand(r.next());
-            if (i == 3 && ri.chance(0.25)) { Towers.konbini(o, q[i], ri); continue; }
+            if (i == 1 && ri.chance(0.12)) { Towers.konbini(o, q[i], ri); continue; }
             Towers.midrise(o, q[i], ri, fl + ri.range(-1, 2), ri.chance(0.4), avenue || ri.chance(0.3));
         }
     }
@@ -785,10 +801,10 @@ public final class City {
     /** two rows of lots (north row faces the north street, south row the south street) */
     void rows(Out o, Rand r, int x0, int z0, int x1, int z1, int y, String kind) {
         int zm = (z0 + z1) / 2;
-        int wmin = 12, wmax = 16;
-        if (kind.equals("machiya")) { wmin = 7; wmax = 9; }
-        if (kind.equals("siheyuan")) { wmin = 18; wmax = 22; }
-        if (kind.equals("modern") || kind.equals("luxury")) { wmin = 17; wmax = 22; }
+        int wmin = 15, wmax = 19;
+        if (kind.equals("machiya")) { wmin = 10; wmax = 13; }
+        if (kind.equals("siheyuan")) { wmin = 24; wmax = 28; }
+        if (kind.equals("modern") || kind.equals("luxury")) { wmin = 21; wmax = 25; }
         for (int row = 0; row < 2; row++) {
             int a = x0;
             while (a <= x1) {

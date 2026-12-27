@@ -44,6 +44,12 @@ public class AmanCity {
     public static final RegistryObject<EntityType<Citizen>> CITIZEN = ENTITIES.register("citizen",
             () -> EntityType.Builder.<Citizen>of(Citizen::new, MobCategory.CREATURE).sized(0.6f, 1.8f).clientTrackingRange(10).build("amancity:citizen"));
 
+    public static final RegistryObject<Block> LIFT_SHAFT = BLOCKS.register("lift_shaft", () -> new LiftBlocks.Shaft(LiftBlocks.metal().noCollission())),
+            LIFT_DOOR = BLOCKS.register("lift_door", () -> new LiftBlocks.Door(LiftBlocks.metal())),
+            LIFT_CALL = BLOCKS.register("lift_call", () -> new LiftBlocks.Call(LiftBlocks.metal().noCollission().lightLevel(s -> s.getValue(LiftBlocks.LIT) ? 7 : 3)));
+    public static final RegistryObject<EntityType<LiftCar>> LIFT_CAR = ENTITIES.register("lift_car",
+            () -> EntityType.Builder.<LiftCar>of(LiftCar::new, MobCategory.MISC).sized(1.9f, 0.0625f).clientTrackingRange(8).updateInterval(1).setShouldReceiveVelocityUpdates(false).noSave().noSummon().fireImmune().build("amancity:lift_car"));
+
     public AmanCity() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         FEATURES.register(bus);
@@ -53,6 +59,11 @@ public class AmanCity {
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> { if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) e.accept(ELEVATOR_ITEM.get()); });
         MinecraftForge.EVENT_BUS.addListener(Elevator::onJump);
         MinecraftForge.EVENT_BUS.addListener(Elevator::onTick);
+        MinecraftForge.EVENT_BUS.addListener(LiftCar::onMount);
+        MinecraftForge.EVENT_BUS.addListener(LiftCar::onLogin);
+        MinecraftForge.EVENT_BUS.addListener(LiftCar::onLogout);
+        Net.init();
+        CityLife.init();
         bus.addListener((EntityAttributeCreationEvent e) -> e.put(CITIZEN.get(), Citizen.attributes().build()));
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> CityCommand.register(e.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener(AmanCity::onFinalizeSpawn);

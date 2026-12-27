@@ -1,5 +1,16 @@
 {
   "entity.amancity.citizen": "市民",
   "block.amancity.elevator": "电梯",
-  "amancity.elevator.hint": "电梯 %s / %s 层　跳跃 = 上楼　潜行 = 下楼"
+  "amancity.elevator.hint": "电梯 %s / %s 层　跳跃 = 上楼　潜行 = 下楼",
+  "block.amancity.lift_shaft": "电梯井",
+  "block.amancity.lift_door": "电梯门",
+  "block.amancity.lift_call": "电梯按钮",
+  "entity.amancity.lift_car": "电梯轿厢",
+  "amancity.lift.title": "电梯",
+  "amancity.lift.open": "开门",
+  "amancity.lift.close": "关门",
+  "amancity.lift.at": "当前楼层  %s",
+  "amancity.lift.up": "▲  %s 层  →  %s 层",
+  "amancity.lift.down": "▼  %s 层  →  %s 层",
+  "amancity.lift.here": "%s 层到了"
 }

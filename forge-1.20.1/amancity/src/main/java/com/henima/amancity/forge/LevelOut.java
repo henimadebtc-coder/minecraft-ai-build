@@ -23,6 +23,7 @@ public final class LevelOut extends Out {
         net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity.setLootTable(level, level.getRandom(), new BlockPos(x, y, z), new net.minecraft.resources.ResourceLocation(AmanCity.MOD_ID, "chests/" + table));
     }
 
+    @Override protected void text(int x, int y, int z, String[] lines) { CityLife.sign(level.getBlockEntity(new BlockPos(x, y, z)), lines); level.getChunkSource().blockChanged(new BlockPos(x, y, z)); }
     @Override protected void spawn(int x, int y, int z, String role) {
         Citizen c = AmanCity.CITIZEN.get().create(level);
         if (c == null) return;

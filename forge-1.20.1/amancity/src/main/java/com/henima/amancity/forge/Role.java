@@ -9,7 +9,12 @@ public enum Role {
     POLICE("police", "警察", 2, 40, true, false),
     SOLDIER("soldier", "士兵", 2, 24, true, false),
     FARMER("farmer", "农民", 2, 14, false, true),
-    MONK("monk", "僧人", 2, 10, false, true);
+    MONK("monk", "僧人", 2, 10, false, true),
+    // new jobs go at the end: saved NPCs remember the number
+    VOLUNTEER("volunteer", "志愿者", 2, 2, false, false),
+    ENGINEER("engineer", "工程师", 2, 8, false, false),
+    WORKER("worker", "工人", 2, 10, false, false),
+    SCIENTIST("scientist", "科学家", 2, 8, false, false);
 
     public final String id, zh;
     public final int variants, radius;
