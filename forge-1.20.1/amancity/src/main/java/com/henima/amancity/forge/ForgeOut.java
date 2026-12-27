@@ -50,6 +50,8 @@ public final class ForgeOut extends Out {
 
     /** unknown block ids met so far (for the self test) */
     public static final java.util.Set<String> UNKNOWN = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** the same for Yuushya's blocks, which have fallbacks; only meaningful when Yuushya is installed */
+    static final java.util.Set<String> YUUSHYA = new java.util.concurrent.ConcurrentSkipListSet<>();
 
     /** "id[props]|fallback[props]" -> BlockState; unknown properties are ignored, unknown blocks fall back. */
     public static BlockState state(String s) {
@@ -62,7 +64,7 @@ public final class ForgeOut extends Out {
             int b = alt.indexOf('[');
             String id = b < 0 ? alt : alt.substring(0, b);
             ResourceLocation rl = ResourceLocation.tryParse(id);
-            if (rl == null || !ForgeRegistries.BLOCKS.containsKey(rl)) continue;
+            if (rl == null || !ForgeRegistries.BLOCKS.containsKey(rl)) { if (rl != null && rl.getNamespace().equals("yuushya")) YUUSHYA.add(id); continue; }
             Block block = ForgeRegistries.BLOCKS.getValue(rl);
             BlockState st = block.defaultBlockState();
             if (b >= 0) for (String kv : alt.substring(b + 1, alt.length() - 1).split(",")) {
@@ -71,6 +73,7 @@ public final class ForgeOut extends Out {
                 Property<?> prop = block.getStateDefinition().getProperty(p[0]);
                 if (prop != null && prop.getValue(p[1]).isPresent()) st = with(st, prop, p[1]);
                 else if (rl.getNamespace().equals("minecraft")) UNKNOWN.add("bad property " + alt);
+                else if (rl.getNamespace().equals("yuushya")) YUUSHYA.add(id + "[" + kv + "]");
             }
             return st;
         }

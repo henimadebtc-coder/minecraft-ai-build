@@ -56,6 +56,7 @@ public class AmanCity {
         bus.addListener((EntityAttributeCreationEvent e) -> e.put(CITIZEN.get(), Citizen.attributes().build()));
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> CityCommand.register(e.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener(AmanCity::onFinalizeSpawn);
+        Guns.init();
         if (System.getProperty("amancity.selftest") != null) SelfTest.install();
     }
 

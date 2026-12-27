@@ -7,3 +7,14 @@ apply from: '../common.gradle'
 
 // the generator itself is version independent and lives in city/core
 sourceSets.main.java.srcDirs += '../../city/core/src/main/java'
+
+// optional link: police and soldiers carry TaCZ guns when TaCZ is installed (only its API is called, nothing of it goes into the jar)
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+dependencies {
+    compileOnly fg.deobf("maven.modrinth:timeless-and-classics-zero:${tacz_version}")
+}

@@ -36,24 +36,14 @@ jobs:
             echo "::endgroup::"
           done
           mkdir -p /tmp/dist && cp amanbuild/build/libs/*.jar amancity/build/libs/*.jar /tmp/dist/ && ls -la /tmp/dist
-      - name: Self-test amancity on a real 1.20.1 server
+      - name: Self-test amancity on real 1.20.1 servers, without and with TaCZ
         working-directory: forge-1.20.1/amancity
-        run: |
-          mkdir -p run && echo "eula=true" > run/eula.txt
-          printf 'level-seed=amancity\nonline-mode=false\nview-distance=4\nsimulation-distance=4\nspawn-protection=0\nmax-tick-time=-1\nsync-chunk-writes=false\n' > run/server.properties
-          timeout 1500 ./gradlew runServer -Pselftest=1 -Pforge_version="$FORGE" > /tmp/server.log 2>&1 < /dev/null || true
-          grep -a "\[selftest\]" /tmp/server.log | sed -E 's/^.*\[selftest\]/[selftest]/' | cut -c1-2000 || true
-          if ! grep -aq "\[selftest\] RESULT PASS" /tmp/server.log; then
-            echo "--- self-test did not pass; errors and end of log:"
-            grep -aiE "exception|error|caused by" /tmp/server.log | grep -v "DEBUG" | head -60 | cut -c1-400
-            tail -80 /tmp/server.log | cut -c1-400
-            exit 1
-          fi
+        run: ./test-server.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: server-log
-          path: /tmp/server.log
+          path: ${{ runner.temp }}/city-server/*.log
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
@@ -83,7 +73,8 @@ jobs:
           安装：把 \`$(basename "$JAR")\` 放进 1.20.1 Forge 的 \`mods\` 文件夹。只在**新生成的区块**里出现，旧地图要往没去过的地方走。
           命令：\`/amancity city\` 列出最近的城市，\`/amancity village\` 列出最近的村庄，点坐标会填好传送命令。
           **电梯**：踩在电梯方块上，跳跃上楼、潜行下楼。**地铁**：站台箱子里有矿车，放到停车轨上，按黄线上的按钮发车。
-          装了方块小镇会自动用它的沥青、做旧混凝土和枫叶，没装也能用。"
+          装了方块小镇会自动用它的沥青、做旧混凝土和枫叶，没装也能用。
+          **枪**：装了 [TaCZ 永恒枪械工坊：零](https://modrinth.com/mod/timeless-and-classics-zero)，警察和士兵就拿枪打怪，会瞄准、点射、换弹；不会伤到玩家、市民、村民和宠物，也不会打碎玻璃。没装 TaCZ 就还是剑和弓。旧存档里的警察和士兵读档后自动换装。"
             else
               TITLE="安缦建材 Aman Build $V（MC 1.20.1 Forge）"
               BODY="把 \`$(basename "$JAR")\` 放进 1.20.1 Forge 的 \`mods\` 文件夹。方块都在创造模式物品栏的「安缦建材」标签页里。"
@@ -95,3 +86,27 @@ jobs:
               gh release create "$TAG" "$JAR" --target "$GITHUB_SHA" --title "$TITLE" --notes-file /tmp/notes.md
             fi
           done
+
+  # A real client with TaCZ in front of the guards, to look at how they hold their guns. Only for commits that say [screens].
+  screens:
+    if: contains(github.event.head_commit.message, '[screens]')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { java-version: '17', distribution: 'temurin' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick xdotool >/dev/null && pip install -q --break-system-packages portablemc==4.4.1
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Take the pictures
+        working-directory: forge-1.20.1/amancity
+        run: |
+          V=$(curl -s https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml | grep -o '<version>1\.20\.1-47\.[^<]*</version>' | sed 's/<[^>]*>//g; s/^1\.20\.1-//' | sort -V | tail -1)
+          chmod +x gradlew && ./gradlew build -Pforge_version="$V" > /tmp/build.log 2>&1 || { tail -60 /tmp/build.log; exit 1; }
+          FORGE=$V ./test-client.sh
+      - name: Put them on the branch amancity-screens
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          T=$(mktemp -d); cd "$T"; cp "$RUNNER_TEMP"/city-client/shots/*.jpg "$RUNNER_TEMP"/city-client/*.log . || true
+          git init -q . && git config user.name github-actions && git config user.email actions@github.com && git add -A && git commit -qm "screenshots (${GITHUB_SHA::7})"
+          git push -fq "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/amancity-screens
