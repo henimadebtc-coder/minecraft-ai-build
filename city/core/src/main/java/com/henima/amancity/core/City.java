@@ -771,13 +771,13 @@ public final class City {
         else { if (k < 45) HongKong.estate(o, all, r, r.range(50, 85)); else if (k < 80) fabric(o, rc, y, r.next(), d); else quads(o, r, d, x0, z0, x1, z1, y, bi, bj); }
     }
     private void quads(Out o, Rand r, double d, int x0, int z0, int x1, int z1, int y, int bi, int bj) {
-        int xm = (x0 + x1) / 2, zm = (z0 + z1) / 2;
+        int zm = (z0 + z1) / 2;
         int fl = Math.max(3, (int) (r.range(5, 10) * (1.4 - d)));
         boolean avenue = Math.floorMod(bi, 3) == 0 || Math.floorMod(bj, 3) == 0;
-        Lot[] q = {lot(x0, z0, xm, zm, y, Dir.N), lot(xm + 1, z0, x1, zm, y, Dir.N), lot(x0, zm + 1, xm, z1, y, Dir.S), lot(xm + 1, zm + 1, x1, z1, y, Dir.S)};
-        for (int i = 0; i < 4; i++) {
+        Lot[] q = {lot(x0, z0, x1, zm, y, Dir.N), lot(x0, zm + 1, x1, z1, y, Dir.S)};
+        for (int i = 0; i < 2; i++) {
             Rand ri = new Rand(r.next());
-            if (i == 3 && ri.chance(0.25)) { Towers.konbini(o, q[i], ri); continue; }
+            if (i == 1 && ri.chance(0.12)) { Towers.konbini(o, q[i], ri); continue; }
             Towers.midrise(o, q[i], ri, fl + ri.range(-1, 2), ri.chance(0.4), avenue || ri.chance(0.3));
         }
     }
@@ -785,10 +785,10 @@ public final class City {
     /** two rows of lots (north row faces the north street, south row the south street) */
     void rows(Out o, Rand r, int x0, int z0, int x1, int z1, int y, String kind) {
         int zm = (z0 + z1) / 2;
-        int wmin = 12, wmax = 16;
-        if (kind.equals("machiya")) { wmin = 7; wmax = 9; }
-        if (kind.equals("siheyuan")) { wmin = 18; wmax = 22; }
-        if (kind.equals("modern") || kind.equals("luxury")) { wmin = 17; wmax = 22; }
+        int wmin = 15, wmax = 19;
+        if (kind.equals("machiya")) { wmin = 10; wmax = 13; }
+        if (kind.equals("siheyuan")) { wmin = 24; wmax = 28; }
+        if (kind.equals("modern") || kind.equals("luxury")) { wmin = 21; wmax = 25; }
         for (int row = 0; row < 2; row++) {
             int a = x0;
             while (a <= x1) {

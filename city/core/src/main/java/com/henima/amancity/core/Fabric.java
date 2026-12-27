@@ -16,10 +16,11 @@ public final class Fabric {
 
     /** one house in the row */
     static final class House {
-        final long id; final int w, lift, floors, top, win, roof; final String wall, trim, glass, awning, use; final boolean balcony, signs, big; final int sign;
+        int[] rect; boolean measured;                                         // largest rectangle of free floor {x0, z0, x1, z1}, see plan()
+        final long id; final int w, floors, top, win, roof; final String wall, trim, glass, awning, use; final boolean balcony, signs, big; final int sign;
         House(long id, int w, String culture, int fmin, int fmax, boolean busy) {
             boolean corner = w == CORNER;
-            this.id = id; this.w = w; lift = corner ? 9 : w / 2; Rand r = new Rand(id);
+            this.id = id; this.w = w; Rand r = new Rand(id);
             boolean nd = culture.equals("nordic"), jp = culture.equals("jp"), hk = culture.equals("hk");
             floors = corner ? fmax : r.range(fmin, fmax); top = SHOP + floors * FH;
             wall = r.pick(nd ? NORDIC : jp ? JP : hk ? HK : CN);
@@ -35,9 +36,9 @@ public final class Fabric {
     /** draws every column of the block that lies in this chunk; (ox, oz) = world position of the local origin */
     public static void block(Out o, int ox, int oz, int[] rc, int G, Edge e, long seed, String culture, int fmin, int fmax, boolean busy) {
         boolean nd = culture.equals("nordic");
-        int base = nd ? 9 : culture.equals("cn") ? 14 : busy ? 8 : 9;
+        int base = nd ? 13 : culture.equals("cn") ? 15 : 13;
         int[] w = new int[4], off = new int[4]; Rand r0 = new Rand(seed);
-        for (int i = 0; i < 4; i++) { w[i] = base + r0.nextInt(4); off[i] = r0.nextInt(w[i]); }
+        for (int i = 0; i < 4; i++) { int run = (i % 2 == 0 ? rc[2] - rc[0] : rc[3] - rc[1]) + 1 - 2 * CORNER; off[i] = Math.max(1, run); w[i] = Math.max(1, (int) Math.round(run / (double) (base + r0.nextInt(3)))); }     // off: free length between the corners, w: houses on it
         int gate = (rc[0] + rc[2]) / 2;                                  // archway through the south row
         java.util.HashMap<Long, House> houses = new java.util.HashMap<>();
         int x0 = Math.max(rc[0], o.minX - ox - 1), x1 = Math.min(rc[2], o.maxX - ox + 1), z0 = Math.max(rc[1], o.minZ - oz - 1), z1 = Math.min(rc[3], o.maxZ - oz + 1);
@@ -49,6 +50,7 @@ public final class Fabric {
             if (s >= DP) { court(o, x, z, G, s, seed, culture); continue; }
             long[] q = seat(e, rc, lx, lz, w, off, seed);
             House h = houses.computeIfAbsent(q[0], k -> new House(k, (int) q[3], culture, fmin, fmax, busy));
+            if (!h.measured) plan(h, e, rc, lx, lz, w, off, seed, side(e, rc, q[0], (int) q[1], lx, lz));
             int t = (int) q[2]; Dir out = Dir.values()[(int) q[1]];
             boolean arch = q[1] == 2 && Math.abs(lx - gate) <= 1;
             if (s < 1) { front(o, x, z, G, h, t, out, arch, culture); continue; }
@@ -62,24 +64,23 @@ public final class Fabric {
                 if (n[0] == q[0]) continue;
                 if (k < 2) party = true; else { House g = houses.computeIfAbsent(n[0], i -> new House(i, (int) n[3], culture, fmin, fmax, busy)); if (g.top < h.top) over = Math.min(over, g.top); }
             }
-            boolean lift = !fr && !bk && !party && t == h.lift && s >= 7 && s < 8, edge = fr || bk || party;
+            boolean edge = fr || bk || party;
             // pitched roofs: a ridge in the middle of the depth
             double rise = h.roof == 0 ? 0 : Math.min(Math.min(s - 1, DP - s), 6) * (h.roof == 1 ? .9 : .7);
             for (int y = 0; y <= h.top; y++) {
                 boolean shop = y < SHOP, slab = y == 0 || y >= SHOP && (y - SHOP) % FH == 0;
                 String b;
                 if (arch && y >= 1 && y <= 4) { o.set(x, G + y, z, y == 4 && s < 2 ? h.trim : Parts.AIR); continue; }
-                if (y == 0) b = lift ? Props.ELEVATOR : arch ? "minecraft:stone_bricks" : s < 2 ? "minecraft:polished_andesite" : shop && h.use.equals("home") ? "minecraft:spruce_planks" : "minecraft:smooth_quartz";
+                if (y == 0) b = arch ? "minecraft:stone_bricks" : s < 2 ? "minecraft:polished_andesite" : shop && h.use.equals("home") ? "minecraft:spruce_planks" : "minecraft:smooth_quartz";
                 else if (fr) b = shop ? shopFront(h, t, y) : facade(h, t, y, slab);
                 else if (party || y > over) b = h.wall;
                 else if (bk) b = slab ? h.trim : (y - SHOP) % FH == 2 && Math.floorMod(t, 3) == 1 && !shop ? h.glass : h.wall;
-                else if (slab) b = lift ? Props.ELEVATOR : Math.floorMod(t, 4) == 2 && ((int) s == 4 || (int) s == 9) ? (Math.floorMod(Rand.hash(h.id, y, (int) s), 10) < 7 ? "minecraft:shroomlight" : "minecraft:sea_lantern") : y == h.top ? "minecraft:light_gray_concrete" : "minecraft:spruce_planks";
+                else if (slab) b = Math.floorMod(t, 4) == 2 && ((int) s == 4 || (int) s == 9) ? (Math.floorMod(Rand.hash(h.id, y, (int) s), 10) < 7 ? "minecraft:shroomlight" : "minecraft:sea_lantern") : y == h.top ? "minecraft:light_gray_concrete" : "minecraft:spruce_planks";
                 else b = Parts.AIR;
                 if (b != Parts.AIR || !edge) if (b != Parts.AIR) o.set(x, G + y, z, b);
             }
             if (h.roof == 0) {
                 if (edge || over < 999) o.set(x, G + h.top + 1, z, h.trim);
-                else if (lift) { o.set(x, G + h.top, z, Props.ELEVATOR); }
                 else clutter(o, x, z, G + h.top + 1, h, t, s, out, culture);
             } else {
                 int half = (int) Math.round(rise * 2), ry = h.top + half / 2;
@@ -91,27 +92,47 @@ public final class Fabric {
                 if (dormer) { o.set(x, G + h.top + 1, z, h.trim); o.set(x, G + h.top + 2, z, "minecraft:glass"); o.set(x, G + h.top + 3, z, full); }
                 if (t == 1 && s >= 6 && s < 7) for (int y = ry; y <= ry + 3; y++) o.set(x, G + y, z, "minecraft:bricks");
             }
-            if (lift) {                                                   // a lamp over the lift in the shop and the keeper beside it
-                o.set(x, G + SHOP - 1, z, "minecraft:lantern[hanging=true]");
-                if (Math.floorMod(h.id, 10) < 6) o.npc(x + (out.alongX() ? 0 : 1), G + 1, z + (out.alongX() ? 1 : 0), Math.floorMod(h.id, 3) == 0 ? "chef" : "shopkeeper");
-                if (Math.floorMod(h.id >> 5, 10) < 5) o.npc(x + (out.alongX() ? 0 : 1), G + SHOP + 1, z + (out.alongX() ? 1 : 0), h.use.equals("office") ? "office" : "resident");
-            }
         }
-        // furniture, one storey at a time
-        Frame f = new Frame(o, new Lot(ox + rc[0], oz + rc[1], ox + rc[2], oz + rc[3], G, Dir.N));
-        for (int y = 0, fl = 0; y < SHOP + fmax * FH; y = y == 0 ? SHOP : y + FH, fl++) {
-            final int yy = y; String kind = fl == 0 ? (Math.floorMod(seed, 3) == 0 ? "restaurant" : "shop") : Math.floorMod(Rand.hash(seed, fl), 4) == 0 ? "office" : "home";
-            Interior.fit(f, 0, 0, f.W - 1, f.D - 1, y, 3, kind, Rand.hash(seed, 9, fl), (u, v) -> {
-                int lx = f.x(u, v) - ox, lz = f.z(u, v) - oz; double s = e.s(lx, lz);
-                if (s < 3 || s >= DP - 2 || s >= 6 && s < 9) return false;   // keep a corridor past the lift
-                if (Math.abs(lx - gate) <= 2 && lz > (rc[1] + rc[3]) / 2) return false;
-                long[] q = seat(e, rc, lx, lz, w, off, seed);
-                House h = houses.get(q[0]); if (h == null) h = new House(q[0], (int) q[3], culture, fmin, fmax, busy);
-                int t = (int) q[2];
-                return t > 0 && t < h.w - 1 && Math.abs(t - h.lift) > 1 && yy < h.top && (yy == 0 || (yy - SHOP) % FH == 0);
-            });
-        }
+        for (House h : houses.values()) rooms(o, ox, oz, rc, G, e, h, w, off, seed, gate, culture);
     }
+    /** stairs along one party wall from a street door to the top floor; a shop below, a flat on every storey above */
+    private static void rooms(Out o, int ox, int oz, int[] rc, int G, Edge e, House h, int[] w, int[] off, long seed, int gate, String culture) {
+        int[] q = h.rect; if (q == null || q[2] - q[0] < 6 || q[3] - q[1] < 6 || !o.touches(ox + q[0] - 3, oz + q[1] - 3, ox + q[2] + 3, oz + q[3] + 3)) return;
+        Dir side = Dir.values()[q[4]]; Frame f = new Frame(o, new Lot(ox + q[0], oz + q[1], ox + q[2], oz + q[3], G, side)); int W = f.W, D = f.D;
+        boolean arch = q[4] == 2 && q[0] <= gate + 1 && q[2] >= gate - 1; int gu = arch ? f.u(ox + gate, oz + q[3]) : -99; if (arch && gu < 5) { if (W - gu < 6) return; }
+        boolean shift = arch && gu < 5; int su = shift ? gu + 2 : 0; if (W - su < 8 && su > 0) return; if (D < SHOP + 2) return;
+        int[] ys = new int[h.floors]; for (int i = 0; i < h.floors; i++) ys[i] = i == 0 ? 0 : SHOP + (i - 1) * FH; String wall = "minecraft:white_terracotta"; Rand r = new Rand(Rand.hash(h.id, 5));
+        // ground floor: stair hall and shop
+        int L0 = su + 3; f.box(su + 2, 1, 0, su + 2, SHOP - 1, D - 1, wall); f.box(su, 1, D - 1, su + 1, SHOP - 1, D - 1, wall);
+        for (int v = -1; v >= -3; v--) { int lx = f.x(su + 1, v) - ox, lz = f.z(su + 1, v) - oz; double s = e.s(lx, lz); if (s >= 2) { f.box(su + 1, 1, v, su + 1, 3, v, AIR0); continue; } if (s >= 1) Rooms.door(f, su + 1, 1, v, Frame.BACK); break; }
+        final int g0 = gu; String kind = h.use.equals("restaurant") ? "restaurant" : "shop"; long fs = Rand.hash(h.id, 9);
+        Interior.fit(f, L0, 0, W - 1, D - 1, 0, SHOP - 1, kind, fs, (u, v) -> u >= L0 && u < W && v >= 1 && v < D && Math.abs(u - g0) > 2 && !(u == f.u(ox + (q[0] + q[2]) / 2, oz + (q[1] + q[3]) / 2)));
+        f.set((L0 + W) / 2, SHOP - 1, D / 2, "minecraft:lantern[hanging=true]");
+        if (Math.floorMod(h.id, 10) < 6 && Math.abs((L0 + W) / 2 - g0) > 2) f.npc((L0 + W) / 2, 1, 0, Math.floorMod(h.id, 3) == 0 ? "chef" : "shopkeeper");
+        for (int i = 1; i < h.floors; i++) {
+            int y = ys[i]; f.box(su, y, 0, su + 1, y, D - 1, "minecraft:smooth_stone"); f.box(su + 2, y + 1, 0, su + 2, y + FH - 1, D - 1, wall); int dv = 0; f.set(su + 1, y + 3, 0, "minecraft:lantern[hanging=true]");
+            if (su > 0) { f.box(su - 1, y + 1, 0, su - 1, y + FH - 1, D - 1, wall); if (su >= 5) { Rooms.door(f, su - 1, y + 1, D - 1, Frame.LEFT); Rooms.flat(f, 0, 0, su - 2, D - 1, y, FH - 1, su - 1, D - 1, r.next()); } }
+            if (h.use.equals("office") && i < 4) { Rooms.door(f, su + 2, y + 1, dv, Frame.RIGHT); Interior.fit(f, L0, 1, W - 1, D - 1, y, FH - 1, "office", r.next(), (u, v) -> u > L0 && u < W && v >= 1 && v < D); }
+            else { Rooms.door(f, su + 2, y + 1, dv, Frame.RIGHT); Rooms.flat(f, L0, 0, W - 1, D - 1, y, FH - 1, su + 2, dv, r.next()); }
+            if (Math.floorMod(h.id >> 5, 10) < 5 && i == 1) f.npc(su + 1, y + 1, 1, h.use.equals("office") ? "office" : "resident");
+        }
+        Rooms.stairs(f, su, Math.max(0, D - 2 - SHOP), ys, "spruce");
+    }
+    private static final String AIR0 = Parts.AIR;
+    /** the largest rectangle of free floor of this house; the same whatever chunk asks */
+    private static void plan(House h, Edge e, int[] rc, int x, int z, int[] w, int[] off, long seed, int side) {
+        h.measured = true; boolean ax = side == 0 || side == 2; int R = h.w + 2, x0 = Math.max(rc[0], x - (ax ? R : 60)), x1 = Math.min(rc[2], x + (ax ? R : 60)), z0 = Math.max(rc[1], z - (ax ? 60 : R)), z1 = Math.min(rc[3], z + (ax ? 60 : R));
+        int W = x1 - x0 + 1, D = z1 - z0 + 1; boolean[][] in = new boolean[W][D]; int bx0 = 999, bx1 = -999, bz0 = 999, bz1 = -999;
+        for (int a = 0; a < W; a++) for (int b = 0; b < D; b++) { double s = e.s(x0 + a, z0 + b); if (s < 2 || s >= DP - 1) continue; in[a][b] = mine(h, e, rc, x0 + a, z0 + b, w, off, seed, side) && mine(h, e, rc, x0 + a + 1, z0 + b, w, off, seed, side) && mine(h, e, rc, x0 + a, z0 + b + 1, w, off, seed, side); }
+        // largest rectangle by area (columns of heights)
+        int[] up = new int[W]; int best = 0; int[] q = null;
+        for (int b = 0; b < D; b++) for (int a = 0; a < W; a++) up[a] = in[a][b] ? up[a] + 1 : 0;
+        java.util.Arrays.fill(up, 0);
+        for (int b = 0; b < D; b++) { for (int a = 0; a < W; a++) up[a] = in[a][b] ? up[a] + 1 : 0; for (int a = 0; a < W; a++) { int m = up[a]; for (int c = a; c < W && m > 0; c++) { m = Math.min(m, up[c]); int area = m * (c - a + 1); if (area > best && m >= 5 && c - a >= 4) { best = area; q = new int[]{x0 + a, z0 + b - m + 1, x0 + c, z0 + b, side}; } } } }
+        h.rect = q;
+    }
+    /** does this cell belong to the house, or lie outside every house (the back or front wall)? */
+    private static boolean mine(House h, Edge e, int[] rc, int x, int z, int[] w, int[] off, long seed, int side) { double s = e.s(x, z); if (s < 1 || s >= DP) return true; return seat(e, rc, x, z, w, off, seed)[0] == h.id; }
     /** {house id, side the house faces (Dir ordinal), position along its front, width}. Block corners belong to one corner house. */
     private static long[] seat(Edge e, int[] rc, int x, int z, int[] w, int[] off, long seed) {
         double gx = e.s(x + 1, z) - e.s(x - 1, z), gz = e.s(x, z + 1) - e.s(x, z - 1);
@@ -123,8 +144,14 @@ public final class Fabric {
             if (e.s(qx, qz) >= 0 && Math.abs(e.s(x, z) - Math.min(cx, cz)) < .5)          // a corner that no river or boulevard cuts off
                 return new long[]{Rand.hash(seed, 77, qx, qz), side, side == 1 || side == 3 ? cz : cx, CORNER};
         }
-        int n = Math.floorDiv(along + off[side], w[side]);
-        return new long[]{Rand.hash(seed, side, n), side, Math.floorMod(along + off[side], w[side]), w[side]};
+        int p = along - (side % 2 == 0 ? rc[0] : rc[1]) - CORNER, run = off[side], N = w[side];
+        if (p < 0) return new long[]{Rand.hash(seed, side, -1), side, p + CORNER, CORNER}; if (p >= run) return new long[]{Rand.hash(seed, side, 99), side, p - run, CORNER};
+        int n = p * N / run; while (n > 0 && p < run * n / N) n--; while (p >= run * (n + 1) / N) n++; int a = run * n / N;
+        return new long[]{Rand.hash(seed, side, n), side, p - a, run * (n + 1) / N - a};
+    }
+    /** which street the stairs of a house open to: its own side, for a corner house always the north or south street */
+    private static int side(Edge e, int[] rc, long id, int side, int x, int z) {
+        int cx = Math.min(x - rc[0], rc[2] - x), cz = Math.min(z - rc[1], rc[3] - z); if (cx < CORNER && cz < CORNER) return z - rc[1] < rc[3] - z ? 0 : 2; return side;
     }
     private static String shopFront(House h, int t, int y) {
         if (t == 0) return h.trim;
@@ -169,8 +196,8 @@ public final class Fabric {
         if (!nd && t > 0 && Math.floorMod(k, 5) == 0 && !h.big) { int y = SHOP + 1 + FH * (int) Math.floorMod(k >> 4, (long) h.floors); if (!h.balcony) o.set(x, G + y, z, Parts.ac(in)); }
         if (h.signs && t == h.w - 1) { int n = Math.min(h.top - SHOP - 2, 4 + (int) Math.floorMod(h.id >> 9, 6)); for (int i = 0; i < n; i++) o.set(x, G + SHOP + 1 + i, z, Parts.sign((h.sign + i / 2) % 29, in)); }
         if (h.signs && t == h.w / 2) o.set(x, G + SHOP, z, Parts.hanzi((int) Math.floorMod(h.id, 16), in));
-        if (!arch && t == 1 && Math.floorMod(h.id, 4) == 0) o.set(x, G + 1, z, Props.plant(in));
-        if (!arch && t == h.w - 2 && Math.floorMod(h.id, 5) == 1 && !nd) Props.vending(o, x, G + 1, z, in, h.sign);
+        if (!arch && t == 4 && t != h.w / 2 && Math.floorMod(h.id, 4) == 0) o.set(x, G + 1, z, Props.plant(in));
+        if (!arch && t == h.w - 5 && t != h.w / 2 && Math.floorMod(h.id, 5) == 1 && !nd) Props.vending(o, x, G + 1, z, in, h.sign);
         if (nd && t % 3 == 1 && !arch) { o.set(x, G + SHOP + 1, z, "minecraft:spruce_trapdoor[facing=" + out.id + ",half=top,open=false]"); o.set(x, G + SHOP + 2, z, Math.floorMod(k, 2) == 0 ? "minecraft:poppy" : "minecraft:allium"); }
     }
     private static void clutter(Out o, int x, int z, int y, House h, int t, double s, Dir out, String culture) {

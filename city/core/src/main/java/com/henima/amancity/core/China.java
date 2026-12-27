@@ -43,14 +43,14 @@ public final class China {
         for (int u = 0; u < W; u++) for (int v : new int[]{0, D - 1}) { f.box(u, 1, v, u, 4, v, GRAY); f.set(u, 5, v, "minecraft:deepslate_tile_slab[type=bottom]"); }
         for (int v = 1; v < D - 1; v++) for (int u : new int[]{0, W - 1}) { f.box(u, 1, v, u, 4, v, GRAY); f.set(u, 5, v, "minecraft:deepslate_tile_slab[type=bottom]"); }
         // main hall at the back (faces the courtyard), side halls, front row
-        int mv0 = D - 8, mv1 = D - 2;
-        hall(f, 2, W - 3, mv0, mv1, 6, Frame.FRONT, "gray", false);
-        int sv0 = 7, sv1 = mv0 - 3;
+        int mv0 = D - 9, mv1 = D - 2;
+        hall(f, 2, W - 3, mv0, mv1, 6, Frame.FRONT, "gray", false); furnish(f, 3, mv0 + 1, W - 4, mv1 - 1, 4, Frame.FRONT, 0, r.next());
+        int sv0 = 9, sv1 = mv0 - 2;
         if (sv1 - sv0 >= 5) {
-            hall(f, 1, 5, sv0, sv1, 5, Frame.RIGHT, "gray", false);
-            hall(f, W - 6, W - 2, sv0, sv1, 5, Frame.LEFT, "gray", false);
+            hall(f, 1, 7, sv0, sv1, 5, Frame.RIGHT, "gray", false); furnish(f, 2, sv0 + 1, 6, sv1 - 1, 3, Frame.RIGHT, 1, r.next());
+            hall(f, W - 8, W - 2, sv0, sv1, 5, Frame.LEFT, "gray", false); furnish(f, W - 7, sv0 + 1, W - 3, sv1 - 1, 3, Frame.LEFT, 1, r.next());
         }
-        hall(f, 1, W - 6, 1, 4, 5, Frame.BACK, "gray", false);
+        hall(f, 1, W - 8, 1, 6, 5, Frame.BACK, "gray", false); furnish(f, 2, 2, W - 9, 5, 3, Frame.BACK, 2, r.next());
         // gate in the front-right corner: red doors under a little roof, stone steps, lanterns
         int gu = W - 4;
         f.box(gu - 1, 1, 0, gu + 1, 4, 0, Parts.AIR);
@@ -66,6 +66,17 @@ public final class China {
         f.set(cu + 3, 1, cv, "minecraft:cauldron");
         f.set(cu + 3, 1, cv + 2, "minecraft:potted_bamboo"); f.set(cu - 1, 1, mv0 - 1, "minecraft:potted_red_tulip");
         if (r.chance(0.6)) f.npc(cu + 1, 1, cv - 2, "resident");
+    }
+
+    /** furnish a hall whose door side is `front`; kind 0 main hall, 1 bedroom, 2 kitchen and dining */
+    static void furnish(Frame f, int u0, int v0, int u1, int v1, int head, int front, int kind, long seed) {
+        if (!f.touches(u0, v0, u1, v1) || u1 - u0 < 2 || v1 - v0 < 2) return;
+        Rooms.Room m = new Rooms.Room(f, u0, v0, u1, v1, 1, head, new Rand(seed)); boolean alongU = front == Frame.FRONT || front == Frame.BACK;
+        for (int i = 0; i <= (alongU ? u1 - u0 : v1 - v0); i++) m.keep(alongU ? u0 + i : front == Frame.LEFT ? u0 : u1, alongU ? front == Frame.FRONT ? v0 : v1 : v0 + i);   // doors all along that side
+        String c = m.r.pick("red", "white", "brown"); m.light();
+        if (kind == 0) { Rooms.dining(m, "dark_oak"); Rooms.sofa(m, "red"); Rooms.books(m); Rooms.books(m); Rooms.bed(m, c, true); Rooms.wardrobe(m); Rooms.store(m, "home"); Rooms.plant(m); }
+        else if (kind == 1) { Rooms.bed(m, c, true); Rooms.wardrobe(m); Rooms.desk(m); Rooms.bed(m, "white", false); Rooms.plant(m); }
+        else { Rooms.kitchen(m); Rooms.dining(m, "spruce"); Rooms.store(m, "home"); Rooms.plant(m); }
     }
 
     /** a Chinese temple compound: red walls, gate hall, tall brick pagoda, main hall with orange-tile hip roof */

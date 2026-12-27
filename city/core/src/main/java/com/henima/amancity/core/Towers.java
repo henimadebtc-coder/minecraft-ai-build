@@ -15,57 +15,6 @@ public final class Towers {
                 o.set(x, lot.y, z, ((x + z) & 3) == 0 ? PAVE2 : PAVE);
     }
 
-    public static void skyscraper(Out o, Lot lot, Rand r, int h) { skyscraper(o, lot, r, h, "spire"); }
-    /** glass skyscraper, height h above ground; crown: spire, flat (helipad) or pagoda (Chinese tiered roofs) */
-    public static void skyscraper(Out o, Lot lot, Rand r, int h, String crownType) {
-        pave(o, lot);
-        Frame f = new Frame(o, lot);
-        String frame = r.pick(FRAME), glass = r.pick(GLASS);
-        if (frame.contains("black") && glass.equals("minecraft:glass")) glass = "minecraft:gray_stained_glass";
-        int m = r.range(3, 4);
-        int u0 = m, u1 = f.W - 1 - m, v0 = m, v1 = f.D - 1 - m;
-        int shape = r.nextInt(4);                        // 0 box, 1 setbacks, 2 round, 3 slender + podium
-        int pitch = r.range(2, 3);
-        boolean bands = r.chance(0.5);
-        // planters with trees in the plaza corners
-        for (int[] c : new int[][]{{1, 1}, {f.W - 2, 1}}) {
-            f.set(c[0], 0, c[1], "minecraft:grass_block");
-            Parts.tree(o, f.x(c[0], c[1]), lot.y, f.z(c[0], c[1]), r, "small");
-        }
-        if (shape == 2 && Math.min(u1 - u0, v1 - v0) >= 16) {
-            round(f, (u0 + u1) / 2.0, (v0 + v1) / 2.0, Math.min(u1 - u0, v1 - v0) / 2.0, 1, h, frame, glass, pitch, r);
-            if (crownType.equals("pagoda")) pagodaCrown(f, (u0 + u1) / 2, (v0 + v1) / 2, Math.min(u1 - u0, v1 - v0) / 2 - 2, h + 2, r);
-            else crown(f, (u0 + u1) / 2, (v0 + v1) / 2, h, r, true);
-            return;
-        }
-        if (shape == 3 && Math.min(u1 - u0, v1 - v0) >= 18) {
-            prism(f, u0, v0, u1, v1, 1, 12, frame, glass, pitch, bands, r);
-            Parts.flatRoof(f, u0, u1, v0, v1, 13, frame, frame);
-            int k = (u1 - u0) / 4;
-            u0 += k; u1 -= k; v0 += k / 2; v1 -= k / 2;
-            prism(f, u0, v0, u1, v1, 13, h, frame, glass, pitch, bands, r);
-        } else if (shape == 1 && Math.min(u1 - u0, v1 - v0) >= 16) {
-            int h1 = (int) (h * 0.55), h2 = (int) (h * 0.8);
-            prism(f, u0, v0, u1, v1, 1, h1, frame, glass, pitch, bands, r);
-            Parts.flatRoof(f, u0, u1, v0, v1, h1 + 1, frame, frame);
-            prism(f, u0 + 3, v0 + 3, u1 - 3, v1 - 3, h1 + 2, h2, frame, glass, pitch, bands, r);
-            Parts.flatRoof(f, u0 + 3, u1 - 3, v0 + 3, v1 - 3, h2 + 1, frame, frame);
-            u0 += 6; u1 -= 6; v0 += 6; v1 -= 6;
-            prism(f, u0, v0, u1, v1, h2 + 2, h, frame, glass, pitch, bands, r);
-        } else {
-            prism(f, u0, v0, u1, v1, 1, h, frame, glass, pitch, bands, r);
-        }
-        Parts.flatRoof(f, u0, u1, v0, v1, h + 1, frame, frame);
-        // entrance on the street side
-        int mid = (u0 + u1) / 2;
-        f.box(mid - 1, 1, v0, mid + 1, 3, v0, Parts.AIR);
-        f.box(mid - 2, 4, v0 - 2, mid + 2, 4, v0 - 1, frame);           // canopy
-        f.npc(mid, 1, v0 + 3, "office");
-        if (r.chance(0.5)) f.npc(mid + 2, 1, v0 - 2, "office");
-        if (crownType.equals("pagoda")) pagodaCrown(f, (u0 + u1) / 2, (v0 + v1) / 2, Math.min(u1 - u0, v1 - v0) / 2 - 1, h + 2, r);
-        else if (crownType.equals("flat")) helipad(f, (u0 + u1) / 2, (v0 + v1) / 2, Math.min(u1 - u0, v1 - v0) / 2 - 1, h + 1, r);
-        else crown(f, (u0 + u1) / 2, (v0 + v1) / 2, h, r, false);
-    }
     /** Chinese crown: three shrinking storeys with gold bands, each under a glazed hip roof, gold finial */
     static void pagodaCrown(Frame f, int cu, int cv, int s, int y, Rand r) {
         String roof = r.pick("orange", "pale", "dark");
@@ -91,45 +40,6 @@ public final class Towers {
         f.set(cu + rad + 1, y + 13, cv - rad, "minecraft:redstone_block");
     }
 
-    /** box body from y0 to y1 (inclusive); floors every 4, frame columns every `pitch` */
-    static void prism(Frame f, int u0, int v0, int u1, int v1, int y0, int y1, String frame, String glass, int pitch, boolean bands, Rand r) {
-        if (!f.touches(u0 - 1, v0 - 1, u1 + 1, v1 + 1)) return;
-        for (int y = y0; y <= y1; y++) {
-            boolean floor = (y - 1) % 4 == 0;
-            if (floor) {
-                f.box(u0 + 1, y, v0 + 1, u1 - 1, y, v1 - 1, "minecraft:smooth_stone");
-                for (int u = u0 + 3; u < u1 - 1; u += 6) for (int v = v0 + 3; v < v1 - 1; v += 6) f.set(u, y, v, "minecraft:sea_lantern");
-            }
-            for (int u = u0; u <= u1; u++) {
-                boolean col = u == u0 || u == u1 || (u - u0) % pitch == 0;
-                String s = col || (floor && bands) ? frame : floor ? frame : glass;
-                f.set(u, y, v0, s); f.set(u, y, v1, s);
-            }
-            for (int v = v0 + 1; v < v1; v++) {
-                boolean col = (v - v0) % pitch == 0;
-                String s = col || floor ? frame : glass;
-                f.set(u0, y, v, s); f.set(u1, y, v, s);
-            }
-        }
-    }
-    static void round(Frame f, double cu, double cv, double rad, int y0, int y1, String frame, String glass, int pitch, Rand r) {
-        int R = (int) Math.ceil(rad);
-        for (int du = -R; du <= R; du++) for (int dv = -R; dv <= R; dv++) {
-            double d = Math.hypot(du, dv);
-            if (d > rad) continue;
-            int u = (int) Math.round(cu + du), v = (int) Math.round(cv + dv);
-            boolean edge = d > rad - 1.2;
-            double ang = Math.atan2(dv, du) * rad;
-            boolean col = Math.floorMod((int) Math.round(ang), pitch * 2) == 0;
-            for (int y = y0; y <= y1; y++) {
-                boolean floor = (y - 1) % 4 == 0;
-                if (edge) f.set(u, y, v, col || floor ? frame : glass);
-                else if (floor) f.set(u, y, v, (Math.floorMod(du, 6) == 3 && Math.floorMod(dv, 6) == 3) ? "minecraft:sea_lantern" : "minecraft:smooth_stone");
-            }
-            f.set(u, y1 + 1, v, frame);
-            if (edge) f.set(u, y1 + 2, v, frame);
-        }
-    }
     /** rooftop: plant room, antenna or spire, red aircraft light */
     static void crown(Frame f, int cu, int cv, int h, Rand r, boolean round) {
         int k = r.range(2, 4);
@@ -151,8 +61,8 @@ public final class Towers {
         pave(o, lot);
         Frame f = new Frame(o, lot);
         String wall = r.pick(WALL), glass = office ? r.pick(GLASS) : "minecraft:glass", trim = r.pick("minecraft:gray_concrete", "minecraft:smooth_stone", "minecraft:polished_andesite", "minecraft:dark_oak_planks");
-        int FH = office ? 4 : 3;
-        int u0 = 1, u1 = f.W - 2, v0 = office ? 2 : 3, v1 = f.D - 2;
+        int FH = 4;
+        int u0 = 1, u1 = f.W - 2, v0 = 2, v1 = f.D - 2;
         int top = floors * FH + (shops ? 1 : 0);
         int base = shops ? 5 : 1;               // shops occupy y1..y4
         for (int y = 1; y <= top; y++) {
@@ -170,19 +80,19 @@ public final class Towers {
                 else if (shop) s = (side == 0 && !slab) ? "minecraft:glass" : slab ? trim : wall;
                 else if (slab) s = office ? trim : wall;
                 else if (office) s = glass;
-                else s = ((u - u0) % 4 == 1 || (u - u0) % 4 == 2) ? glass : wall;
+                else s = fy >= 2 && ((u - u0) % 4 == 1 || (u - u0) % 4 == 2) ? glass : wall;
                 f.set(u, y, v, s);
             }
             for (int v = v0 + 1; v < v1; v++) for (int side = 0; side < 2; side++) {
                 int u = side == 0 ? u0 : u1;
-                String s = slab ? trim : (office && (v - v0) % 3 != 0) ? glass : (!office && (v - v0) % 5 == 2) ? glass : wall;
+                String s = slab ? trim : (office && (v - v0) % 3 != 0) ? glass : (!office && fy >= 2 && (v - v0) % 4 == 2) ? glass : wall;
                 f.set(u, y, v, s);
             }
         }
         // balconies on the street facade
         if (!office) {
             for (int y = base + FH; y <= top - 1; y += FH)
-                for (int u = u0 + 1; u + 3 <= u1; u += 4) {
+                for (int u = u0 + 1; u + 3 <= u1; u += 8) {
                     f.box(u, y, v0 - 1, u + 2, y, v0 - 1, "minecraft:smooth_stone_slab[type=top]");
                     Parts.line(f, "minecraft:iron_bars", true, u, u + 2, v0 - 1, y + 1);
                 }
@@ -194,12 +104,16 @@ public final class Towers {
         // entrance and shop awnings
         int mid = (u0 + u1) / 2;
         if (shops) { f.npc(u0 + 3, 1, v0 + 2, r.chance(0.3) ? "chef" : "shopkeeper"); if (r.chance(0.4)) f.npc(u1 - 3, 1, v0 + 2, "shopkeeper"); }
-        f.npc(mid, base + 1, v0 + 3, office ? "office" : "resident");
-        {   // stairs, lift and furniture
-            int[] ys = new int[floors + 3]; int n = 0; if (shops) ys[n++] = 0; for (int y = base; y <= top - 2; y += FH) ys[n++] = y; ys[n++] = top + 1; int run = 3; for (int i = 1; i < n; i++) run = Math.max(run, ys[i] - ys[i - 1]);
-            int ku = mid - 1, kv = v1 - run - 4; long ks = Rand.hash(lot.x0, lot.z0, floors); final int kw = kv;
-            for (int i = 0; i < n - 1; i++) Interior.fit(f, u0 + 1, v0 + 1, u1 - 1, v1 - 1, ys[i], FH - 1, shops && i == 0 ? "shop" : office ? "office" : "home", Rand.hash(ks, i), (u, v) -> u > u0 && u < u1 && v > v0 + 1 && v < v1 && !(u >= ku - 1 && u <= ku + 4 && v >= kw - 2));
-            Interior.core(f, ku, kv, java.util.Arrays.copyOf(ys, n), run, "minecraft:light_gray_concrete", true, 5);
+        f.npc(mid, base + 1, office ? v0 + 3 : v1 - 10, office ? "office" : "resident");
+        {   // stairs and lift at the back, a corridor in front of them, flats or offices
+            int[] ys = new int[floors + 3]; int n = 0; if (shops) ys[n++] = 0; for (int y = base; y <= top - 2; y += FH) ys[n++] = y; ys[n++] = top + 1; int run = 4; for (int i = 1; i < n; i++) run = Math.max(run, ys[i] - ys[i - 1]);
+            final int ku = mid - 3, kv = v1 - run - 3; long ks = Rand.hash(lot.x0, lot.z0, floors);
+            for (int i = 0; i < n - 1; i++) {
+                if (office || shops && i == 0) Interior.fit(f, u0 + 1, v0 + 1, u1 - 1, v1 - 1, ys[i], FH - 1, shops && i == 0 ? "shop" : "office", Rand.hash(ks, i), (u, v) -> u > u0 && u < u1 && v > v0 + 1 && v < v1 && !(u >= ku - 1 && u <= ku + 7 && v >= kv - 2) && !(v < kv && Math.abs(u - ku - 3) <= 1));
+                else Rooms.storey(f, u0 + 1, v0 + 1, u1 - 1, v1 - 1, new int[][]{{ku, kv, ku + 6, v1}}, ys[i], FH - 1, 10, Rand.hash(ks, i), (u, v) -> u > u0 && u < u1 && v > v0 && v < v1, (u, v) -> u > u0 && u < u1 && v > v0 && v < v1);
+            }
+            Interior.core(f, ku, kv, java.util.Arrays.copyOf(ys, n), run, "minecraft:light_gray_concrete", true, 1);
+            if (!shops && !office) { f.box(mid, 1, v0 + 1, mid + 1, 3, kv - 1, Parts.AIR); for (int s = -1; s <= 2; s += 3) f.box(mid + s, base + 1, v0 + 1, mid + s, base + 3, kv - 3, "minecraft:white_terracotta"); }
         }
         if (shops) {
             String aw = r.pick(AWNING);

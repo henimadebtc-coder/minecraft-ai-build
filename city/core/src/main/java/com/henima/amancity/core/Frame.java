@@ -4,12 +4,12 @@ package com.henima.amancity.core;
  *  street into the lot, y is height above the lot's ground (y=0 is the ground block itself).
  *  Directions FRONT/BACK/LEFT/RIGHT are turned into world facings with dir(). */
 public final class Frame {
-    public final Out o;
+    public final Out o; private final Lot lot;
     public final int W, D, y0;
     public final Dir in, right;
     private final int ox, oz;
     public Frame(Out o, Lot lot) {
-        this.o = o; this.y0 = lot.y;
+        this.o = o; this.lot = lot; this.y0 = lot.y;
         in = lot.front.opp(); right = in.cw();
         if (in.alongX()) { D = lot.w(); W = lot.d(); } else { D = lot.d(); W = lot.w(); }
         int x, z;
@@ -17,6 +17,8 @@ public final class Frame {
         if (in == Dir.S) z = lot.z0; else if (in == Dir.N) z = lot.z1; else z = right.dz < 0 ? lot.z1 : lot.z0;
         ox = x; oz = z;
     }
+    /** the same lot seen from behind: u' = W-1-u, v' = D-1-v */
+    public Frame flip() { return new Frame(o, new Lot(lot.x0, lot.z0, lot.x1, lot.z1, lot.y, lot.front.opp())); }
     public int x(int u, int v) { return ox + u * right.dx + v * in.dx; }
     public int z(int u, int v) { return oz + u * right.dz + v * in.dz; }
     /** world -> lot coordinates */

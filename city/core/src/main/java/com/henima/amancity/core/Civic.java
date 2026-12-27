@@ -33,6 +33,10 @@ public final class Civic {
             }
         }
         for (int u = u0 + 3; u < u1; u += 6) for (int v = v0 + 3; v < v1; v += 6) for (int y = 3 + FH; y < top; y += FH) f.set(u, y, v, "minecraft:sea_lantern");
+        // doors, offices on every floor, stairs and lift
+        f.box(cu - 2, 4, v0, cu + 2, 6, v0, Parts.AIR); f.box(cu - 2, 3, v0 - 1, cu + 2, 3, v0 - 1, "minecraft:quartz_stairs[facing=" + f.f(Frame.BACK) + "]"); long cs = r.next(); final int hu = cu, hv = v1 - 8;
+        for (int i = 0; i < floors; i++) Interior.fit(f, u0 + 1, v0 + 1, u1 - 1, v1 - 1, 3 + i * FH, FH - 1, i == 0 ? "lobby" : i == 2 ? "library" : "office", Rand.hash(cs, i), (u, v) -> Math.abs(u - hu) > 5 && v > v0 + 1 && v < v1 - 1 && u > u0 + 1 && u < u1 - 1);
+        Interior.core(f, cu - 3, hv, new int[]{3, 8, 13, 18}, FH, wall, false, 1); f.npc(cu + 4, 4, v0 + 4, "office"); f.npc(cu - 4, 4, v0 + 5, "police");
         // colonnade portico in front of the central bay
         int pu0 = cu - 13, pu1 = cu + 13, pv = v0 - 3;
         for (int u = pu0; u <= pu1; u += 2) f.box(u, 3, pv, u, 13, pv, "minecraft:quartz_pillar[axis=y]");

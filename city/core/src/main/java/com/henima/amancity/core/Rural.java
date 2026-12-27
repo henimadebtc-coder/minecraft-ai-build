@@ -61,8 +61,7 @@ public final class Rural {
         for (int i = 0; i < 2; i++) { f.set(m, 2 - i + 0, v0 - 4 - i + 0, "minecraft:spruce_stairs[facing=" + f.f(Frame.BACK) + "]"); f.box(m, 0, v0 - 4 - i, m, 1 - i, v0 - 4 - i, "minecraft:spruce_planks"); }
         f.set(m, 3, v0 - 3, "minecraft:spruce_stairs[facing=" + f.f(Frame.BACK) + "]");
         Parts.gable(f, u0, u1, v0, v1, 8, true, Parts.SPRUCE, wall, 1, false);
-        Interior.fit(f, u0 + 1, v0 + 2, u1 - 1, v1 - 1, 3, 3, "home", r.next(), (u, v) -> u > u0 && u < u1 && v > v0 + 1 && v < v1 && Math.abs(u - m) > 0);
-        f.set(m + 1, 7, (v0 + v1) / 2, "minecraft:lantern[hanging=true]"); f.npc(m, 4, v0 + 2, "resident"); f.set(u0 - 1, 4, v0 - 2, "minecraft:barrel[facing=up]"); f.set(u1 + 1, 4, v0 - 2, "minecraft:barrel[facing=up]");
+        Rooms.house(f, u0 + 1, v0 + 1, u1 - 1, v1 - 1, new int[]{3}, new int[]{4}, m, v0, r.next()); f.npc(m, 4, v0 + 2, "resident"); f.set(u0 - 1, 4, v0 - 2, "minecraft:barrel[facing=up]"); f.set(u1 + 1, 4, v0 - 2, "minecraft:barrel[facing=up]");
     }
     /** a small brick pagoda in a walled yard */
     public static void pagoda(Out o, Lot lot, Rand r) {

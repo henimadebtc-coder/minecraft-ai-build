@@ -2,10 +2,14 @@
 Usage: python3 voxprep.py <dir with palette.txt>"""
 import sys, os, struct, json
 sys.path.insert(0, "/home/claude/yjar")
-import mcr, vanilla_colors as vc
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import vanilla_colors as vc
+try: import mcr                      # reads real Yuushya models; without that jar the vanilla fallbacks are shown
+except ImportError: mcr = None
 A = "/home/claude/yjar/x/assets"
 AB = "/home/claude/minecraft-ai-build/mod/src/main/resources/assets"
-def exists(ns, n): return os.path.exists(f"{A}/{ns}/blockstates/{n}.json")
+MOD = {"mekanism": (92, 104, 110), "mekanismgenerators": (110, 120, 126)}
+def exists(ns, n): return ns in MOD and "MEK" in os.environ or mcr is not None and os.path.exists(f"{A}/{ns}/blockstates/{n}.json")
 def resolve(s):
     for alt in s.split("|"):
         ns, rest = alt.split(":", 1)
@@ -35,6 +39,7 @@ def shape(n, p):
         if p.get("open") == "true": return [{"north": (0, 0, 13, 16, 16, 16), "south": (0, 0, 0, 16, 16, 3), "west": (13, 0, 0, 16, 16, 16), "east": (0, 0, 0, 3, 16, 16)}[p.get("facing", "north")]]
         return [(0, 13, 0, 16, 16, 16)] if p.get("half") == "top" else [(0, 0, 0, 16, 3, 16)]
     if n.endswith("_door"): return [{"north": (0, 0, 13, 16, 16, 16), "south": (0, 0, 0, 16, 16, 3), "west": (13, 0, 0, 16, 16, 16), "east": (0, 0, 0, 3, 16, 16)}[p.get("facing", "north")]]
+    if n == "campfire": return [(0, 0, 0, 16, 7, 16)]
     if n.endswith("_carpet") or "pressure_plate" in n or n.endswith("rail") or n == "lily_pad" or n == "redstone_wire": return [(0, 0, 0, 16, 1, 16)]
     if n.endswith("_bed"): return [(0, 3, 0, 16, 9, 16)]
     if "lantern" in n and n != "sea_lantern" and "jack" not in n: return [(5, 1, 5, 11, 9, 11)]
@@ -74,7 +79,11 @@ with open(OUT + "/palette.bin", "wb") as f:
             kind = 1 if ("glass" in n and "tinted" not in n) else 2 if n == "water" else 3 if n.endswith("leaves") else 0
             boxes = [(b, c, kind) for b in shape(n, p)]
         elif ns == "amancity":
-            boxes = [(FULL[0], (90, 200, 230), 0)]; light = 9
+            if n == "lift_door": boxes = [((0, 0, 7, 16, 16, 9) if p.get("facing") in ("north", "south") else (7, 0, 0, 9, 16, 16), (176, 184, 190), 0)]
+            elif n == "lift_call": boxes = [((5, 3, 5, 11, 13, 11), (240, 170, 60), 0)]; light = 6
+            elif n == "lift_shaft": boxes = []
+            else: boxes = [(FULL[0], (90, 200, 230), 0)]; light = 9
+        elif ns in MOD: boxes = [(FULL[0], (90, 160, 90) if "glass" in n else (60, 200, 90) if "fuel" in n or "coil" in n else MOD[ns], 1 if "glass" in n else 0)]
         else:
             if n in ("oriental_lantern", "road_light", "street_light", "cove_light", "hinoki_lamp_niche"): light = 13
             if n.startswith(("sign_", "traffic")): light = 9
