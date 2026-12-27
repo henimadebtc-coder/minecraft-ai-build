@@ -55,7 +55,7 @@ public final class Interior {
         f.box(u, ys[n - 1] + 4, v, u + 1, ys[n - 1] + 4, v + 1, wall);
         for (int y : ys) {
             for (int s = 0; s < 2; s++) for (int h = 0; h < 2; h++) f.set(u + s, y + 1 + h, v - 1, "amancity:lift_door[facing=" + f.f(Frame.FRONT) + ",half=" + (h == 0 ? "lower" : "upper") + ",hinge=" + (s == 0 ? "left" : "right") + ",open=false]|minecraft:air");
-            f.set(u - 1, y + 2, v - 2, "amancity:lift_call[facing=" + f.f(Frame.FRONT) + "]|minecraft:air");
+            f.set(u - 1, y + 2, v - 2, "amancity:lift_call[facing=" + f.f(Frame.FRONT) + ",ground=" + (y == 0) + "]|minecraft:air");
         }
     }
 

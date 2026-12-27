@@ -21,6 +21,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** /amancity city | village   — nearest cities / villages (click a coordinate to fill in /tp)
+ *  /amancity guide            — food bank, market, farm and industry of the nearest city, and its food stock
+ *  /amancity industry         — nearest industrial districts
  *  /amancity build <building> — place one building in front of you (operators only) */
 public final class CityCommand {
     private CityCommand() {}
@@ -28,6 +30,8 @@ public final class CityCommand {
         d.register(Commands.literal("amancity")
                 .then(Commands.literal("city").executes(c -> list(c.getSource(), true)))
                 .then(Commands.literal("village").executes(c -> list(c.getSource(), false)))
+                .then(Commands.literal("guide").executes(c -> guide(c.getSource())))
+                .then(Commands.literal("industry").executes(c -> industry(c.getSource())))
                 .then(Commands.literal("npc").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("role", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(Role.values()).map(r -> r.id), b))
@@ -62,6 +66,24 @@ public final class CityCommand {
             src.sendSuccess(() -> line, false);
         }
         return found.size();
+    }
+    private static int guide(CommandSourceStack src) {
+        Vec3 p = src.getPosition(); java.util.Optional<com.henima.amancity.core.City> c = CityLife.city(src.getLevel(), p.x, p.z);
+        if (c.isEmpty()) { src.sendFailure(Component.literal("附近没有城市 / No city nearby")); return 0; }
+        for (Component m : CityLife.guide(src.getLevel(), c.get(), (int) p.x, (int) p.z, true)) src.sendSuccess(() -> m, false);
+        return 1;
+    }
+    private static int industry(CommandSourceStack src) {
+        ServerLevel level = src.getLevel(); Vec3 p = src.getPosition(); int n = 0;
+        if (level.dimension() == Level.OVERWORLD) {
+            WorldPlan plan = Plans.get(level, level.getChunkSource().getGenerator());
+            for (int[] e : plan.nearby((int) p.x, (int) p.z, true, 5)) {
+                com.henima.amancity.core.Site s = plan.cityNear(e[0], e[1]).flatMap(plan::siteOf).orElse(null); if (s == null) continue;
+                String tp = "/tp @s " + s.gateX + " " + (s.G + 2) + " " + s.gateZ; if (n++ == 0) src.sendSuccess(() -> Component.literal("最近的工业园（点坐标可传送）:").withStyle(ChatFormatting.GOLD), false);
+                src.sendSuccess(() -> Component.literal("  " + plan.cityType(e[0], e[1]) + "郊外  距离 " + (int) Math.hypot(s.gateX - p.x, s.gateZ - p.z) + "  ").append(Component.literal("[" + s.gateX + ", " + s.gateZ + "]").withStyle(q -> q.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, tp)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(tp))))), false);
+            }
+        }
+        if (n == 0) src.sendFailure(Component.literal("附近没有工业园 / No industrial district nearby")); return n;
     }
     private static int npc(CommandSourceStack src, String role) {
         ServerLevel level = src.getLevel();

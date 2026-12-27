@@ -155,6 +155,13 @@ public final class WorldPlan {
         }
         return cul;
     }
+    /** the closest city, looking at the neighbouring cells too */
+    public Optional<City> cityNear(int x, int z) {
+        City r = null; int ci = Math.floorDiv(x, CITY_CELL), cj = Math.floorDiv(z, CITY_CELL);
+        for (int a = ci - 1; a <= ci + 1; a++) for (int b = cj - 1; b <= cj + 1; b++) { Optional<City> c = city(a, b); if (c.isPresent() && (r == null || Math.hypot(c.get().cx - x, c.get().cz - z) < Math.hypot(r.cx - x, r.cz - z))) r = c.get(); }
+        return Optional.ofNullable(r);
+    }
+    public Optional<Site> siteOf(City c) { return site(Math.floorDiv(c.cx, CITY_CELL), Math.floorDiv(c.cz, CITY_CELL)); }
     public String cityType(int x, int z) {
         for (int a = Math.floorDiv(x, CITY_CELL) - 1; a <= Math.floorDiv(x, CITY_CELL) + 1; a++)
             for (int b = Math.floorDiv(z, CITY_CELL) - 1; b <= Math.floorDiv(z, CITY_CELL) + 1; b++) {

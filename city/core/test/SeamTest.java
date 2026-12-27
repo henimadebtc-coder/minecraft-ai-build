@@ -13,7 +13,7 @@ public class SeamTest {
     }
     public static void main(String[] a) {
         int bad = 0;
-        if (a.length == 0 || !a[0].equals("site")) for (Map.Entry<String, int[]> e : Registry.SIZE.entrySet()) if (a.length == 0 || Arrays.asList(a).contains(e.getKey())) for (int seed = 1; seed <= 4; seed++) {
+        if (a.length == 0 || !a[0].equals("site") && !a[0].equals("cities")) for (Map.Entry<String, int[]> e : Registry.SIZE.entrySet()) if (a.length == 0 || Arrays.asList(a).contains(e.getKey())) for (int seed = 1; seed <= 4; seed++) {
             int w = e.getValue()[0], d = e.getValue()[1];
             Dir front = Dir.values()[seed % 4];
             Lot lot = front.alongX() ? new Lot(5, 7, 5 + d - 1, 7 + w - 1, 64, front) : new Lot(5, 7, 5 + w - 1, 7 + d - 1, 64, front);
@@ -28,7 +28,7 @@ public class SeamTest {
         }
         // whole neighbourhoods of real cities, streets and metro included
         Sampler hills = new Sampler() { public int height(int x, int z) { return 72 + (int) (9 * Math.sin(x / 80.0) * Math.cos(z / 95.0)); } public int seaLevel() { return 63; } };
-        if (a.length == 0) for (String c : new String[]{"jp", "nordic", "hk", "cn"}) for (City.Layout l : City.Layout.values()) {
+        if (a.length == 0 || a[0].equals("cities")) for (String c : new String[]{"jp", "nordic", "hk", "cn"}) for (City.Layout l : City.Layout.values()) {
             City city = new City(0, 0, 340, 72, 7 + l.ordinal(), c, l, hills); int diff = 0, n = 0;
             for (int[] w : new int[][]{{-224, -96}, {80, 128}}) {
                 Map<Long, String> whole = new HashMap<>(), parts = new HashMap<>();

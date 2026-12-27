@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "amancity:elevator"
+    "amancity:elevator",
+    "amancity:lift_door",
+    "amancity:lift_call"
   ]
 }

@@ -35,6 +35,7 @@ final class FarmGoal extends Goal {
             if (s.getBlock() instanceof CropBlock crop && crop.isMaxAge(s)) {
                 c.swing(c.getUsedItemHand());
                 c.level().setBlock(target, crop.getStateForAge(0), 3);
+                CityLife.harvest(c, 1);
             }
             target = null;
         }

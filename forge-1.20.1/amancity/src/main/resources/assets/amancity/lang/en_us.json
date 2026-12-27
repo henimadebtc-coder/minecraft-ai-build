@@ -1,5 +1,16 @@
 {
   "entity.amancity.citizen": "Citizen",
   "block.amancity.elevator": "Lift",
-  "amancity.elevator.hint": "Lift: floor %s of %s - jump to go up, sneak to go down"
+  "amancity.elevator.hint": "Lift: floor %s of %s - jump to go up, sneak to go down",
+  "block.amancity.lift_shaft": "Lift Shaft",
+  "block.amancity.lift_door": "Lift Door",
+  "block.amancity.lift_call": "Lift Button",
+  "entity.amancity.lift_car": "Lift",
+  "amancity.lift.title": "Lift",
+  "amancity.lift.open": "Open",
+  "amancity.lift.close": "Close",
+  "amancity.lift.at": "Floor  %s",
+  "amancity.lift.up": "▲  %s  →  %s",
+  "amancity.lift.down": "▼  %s  →  %s",
+  "amancity.lift.here": "Floor %s"
 }

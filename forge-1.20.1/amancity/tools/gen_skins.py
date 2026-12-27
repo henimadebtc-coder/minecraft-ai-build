@@ -150,6 +150,25 @@ def outfit(name, seed, skin_i=0, hair_i=0, style="short"):
         s.box("body", robe); limbs(s, skin, robe, (0, 10), robe, (110, 80, 50), (0, 11))
         for y in range(12): s.dot("body", "front", min(7, y * 8 // 12), y, sash); s.dot("body", "back", 7 - min(7, y * 8 // 12), y, sash)
         for y in range(6): s.dot("body", "front", 3, y + 5, tuple(int(c * 0.85) for c in robe))
+    elif name == "volunteer":
+        vest = r.choice([(70, 160, 80), (232, 120, 50)]); shirt = (240, 240, 236)
+        s.box("body", vest); limbs(s, skin, shirt, (0, 6), (62, 72, 104), (240, 240, 240)); s.face("body", "front", shirt, (0, 1))
+        for x, y in ((2, 3), (3, 3), (4, 3), (5, 3), (3, 2), (4, 2), (2, 4), (5, 4), (3, 4), (4, 4)): s.dot("body", "front", x, y, (250, 236, 190))     # a loaf on the chest
+        for x in range(1, 7): s.dot("body", "back", x, 3, (250, 250, 250)); s.dot("body", "back", x, 6, (250, 250, 250))
+        s.box("hat", vest, (0, 2)); s.face("hat", "top", vest)
+    elif name in ("engineer", "worker"):
+        eng = name == "engineer"; suit = (44, 92, 160) if eng else r.choice([(232, 120, 40), (70, 78, 92)]); hi = (236, 230, 90); hat = (246, 246, 246) if eng else (246, 196, 40)
+        s.box("body", suit); limbs(s, skin, suit, (0, 11), suit, (46, 40, 34))
+        s.ring("body", 5, hi); s.ring("body", 6, (214, 216, 220)); [s.ring(a, 5, hi) for a in ("rarm", "larm")]; [s.ring(l, 6, hi) for l in ("rleg", "lleg")]
+        for y in range(0, 12): s.dot("body", "front", 3, y, tuple(int(c * .7) for c in suit))
+        s.dot("body", "front", 6, 2, (250, 250, 250)); s.box("hat", hat, (0, 3)); s.face("hat", "top", hat); s.ring("hat", 2, tuple(int(c * .82) for c in hat)); s.dot("hat", "front", 3, 1, (60, 110, 200)); s.dot("hat", "front", 4, 1, (60, 110, 200))
+    elif name == "scientist":
+        coat = (244, 246, 248); s.box("body", coat); limbs(s, skin, coat, (0, 11), (56, 60, 74), (34, 34, 38)); inner = r.choice([(90, 130, 190), (120, 70, 140)])
+        for y in range(0, 6): s.dot("body", "front", 3, y, inner); s.dot("body", "front", 4, y, inner)
+        for l in ("rleg", "lleg"): s.box(l, coat, (0, 5))
+        for y in range(6, 12): s.dot("body", "front", 4, y, (206, 210, 216))
+        s.dot("body", "front", 1, 3, (60, 90, 200)); s.dot("body", "front", 6, 3, (230, 70, 60))
+        for x in (0, 1, 2, 3, 4, 5, 6, 7): s.dot("head", "front", x, 4, (40, 40, 46)) if x in (0, 3, 4, 7) else s.dot("head", "front", x, 4, (170, 214, 236))     # glasses
     return s.im
 
 SKINS = {
@@ -162,6 +181,8 @@ SKINS = {
     "soldier_0": ("soldier", 14, 1, 0, "short"), "soldier_1": ("soldier", 15, 3, 3, "short"),
     "farmer_0": ("farmer", 16, 2, 2, "short"), "farmer_1": ("farmer", 17, 1, 4, "short"),
     "monk_0": ("monk", 21, 0, 0, "bald"), "monk_1": ("monk", 22, 2, 0, "bald"),
+    "volunteer_0": ("volunteer", 23, 0, 1, "short"), "volunteer_1": ("volunteer", 24, 1, 0, "long"), "engineer_0": ("engineer", 25, 0, 0, "short"), "engineer_1": ("engineer", 26, 2, 1, "long"),
+    "worker_0": ("worker", 27, 2, 3, "short"), "worker_1": ("worker", 28, 3, 0, "short"), "scientist_0": ("scientist", 29, 0, 4, "short"), "scientist_1": ("scientist", 30, 1, 3, "long"),
 }
 for fn, (kind, seed, sk, hr, st) in SKINS.items():
     outfit(kind, seed, sk, hr, st).save(os.path.join(OUT, fn + ".png"))

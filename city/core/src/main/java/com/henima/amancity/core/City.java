@@ -441,7 +441,7 @@ public final class City {
                 o.clearAbove(x, z, Math.max(g, target), false);
                 if (target < g) { o.air(x, target + 1, z, x, g, z); o.set(x, target, z, "minecraft:grass_block"); }
                 else if (target > g) { o.box(x, g + 1, z, x, target - 1, z, "minecraft:dirt"); o.set(x, target, z, "minecraft:grass_block"); }
-                if (s < 0.9 && Math.floorMod(Rand.hash(seed, x, z), 61) == 0 && x - o.minX >= 3 && o.maxX - x >= 3 && z - o.minZ >= 3 && o.maxZ - z >= 3)
+                if (s < 0.9 && Math.floorMod(Rand.hash(seed, x, z), 41) == 0 && (x & 15) >= 4 && (x & 15) <= 11 && (z & 15) >= 4 && (z & 15) <= 11)
                     Parts.tree(o, x, target, z, new Rand(Rand.hash(seed, x, z, 5)), treeKind(x, z));
             }
         }

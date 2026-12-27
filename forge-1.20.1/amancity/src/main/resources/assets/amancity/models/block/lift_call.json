@@ -1,0 +1,68 @@
+{
+ "textures": {
+  "particle": "amancity:block/lift_rail",
+  "t": "amancity:block/lift_call",
+  "s": "amancity:block/lift_rail"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    1,
+    15
+   ],
+   "to": [
+    11,
+    13,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#t",
+     "uv": [
+      5,
+      3,
+      11,
+      15
+     ]
+    },
+    "east": {
+     "texture": "#s",
+     "uv": [
+      0,
+      0,
+      1,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#s",
+     "uv": [
+      0,
+      0,
+      1,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#s",
+     "uv": [
+      0,
+      0,
+      1,
+      12
+     ]
+    },
+    "down": {
+     "texture": "#s",
+     "uv": [
+      0,
+      0,
+      1,
+      12
+     ]
+    }
+   }
+  }
+ ]
+}

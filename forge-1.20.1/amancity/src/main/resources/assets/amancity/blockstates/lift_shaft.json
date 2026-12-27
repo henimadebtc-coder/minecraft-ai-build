@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "facing=north,rail=true": {
+   "model": "amancity:block/lift_rail"
+  },
+  "facing=north,rail=false": {
+   "model": "amancity:block/lift_empty"
+  },
+  "facing=east,rail=true": {
+   "model": "amancity:block/lift_rail",
+   "y": 90
+  },
+  "facing=east,rail=false": {
+   "model": "amancity:block/lift_empty",
+   "y": 90
+  },
+  "facing=south,rail=true": {
+   "model": "amancity:block/lift_rail",
+   "y": 180
+  },
+  "facing=south,rail=false": {
+   "model": "amancity:block/lift_empty",
+   "y": 180
+  },
+  "facing=west,rail=true": {
+   "model": "amancity:block/lift_rail",
+   "y": 270
+  },
+  "facing=west,rail=false": {
+   "model": "amancity:block/lift_empty",
+   "y": 270
+  }
+ }
+}

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs the self test on real Forge 1.20.1 servers with the jar people download (needs $FORGE and Java 17):
 #   city  - no other mod;  guns - the same world with TaCZ;  after - the same world with TaCZ removed;
+#   mek - with Mekanism and its Generators: the industrial district, are the reactors real?
 #   guns on a fresh world with an older TaCZ;  town - with Yuushya Townscape, to see which of its block ids do not exist.
 set -eu
 JAR=$(ls "$PWD"/build/libs/amancity-forge-*.jar | grep -v sources | head -1)
@@ -25,6 +26,7 @@ t = versions("timeless-and-classics-zero")
 fetch(t[0], "tacz")
 old = [v for v in t if v["version_number"].startswith("1.1.6")] or [t[-1]]
 fetch(old[0], "tacz-old")
+for m in ("mekanism", "mekanism-generators"): fetch(versions(m)[0], "mek")
 try: fetch(versions("yuushya-townscape")[0], "yuushya")
 except Exception as e: print("no Yuushya:", e)
 P
@@ -51,5 +53,7 @@ phase guns guns tacz
 phase after after ""
 rm -rf world
 phase guns-old-tacz "guns -Damancity.selftest.old=1" tacz-old
+rm -rf world
+phase mek mek mek
 if [ -d lib/yuushya ]; then rm -rf world; phase town city yuushya; fi
 exit $bad

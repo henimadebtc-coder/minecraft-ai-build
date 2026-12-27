@@ -35,6 +35,8 @@ final class SelfTest {
     private static Husk husk;
     private static final String MODE = System.getProperty("amancity.selftest", "city");
     private static GunTest range;
+    private static PlantTest mek;
+    private static LiftTest lift;
     static void fail(String why) { fails++; log("FAIL " + why); }
     static void log(String s) { System.out.println("[selftest] " + s); }
 
@@ -60,12 +62,12 @@ final class SelfTest {
                 for (Dir d : Dir.values()) Registry.draw(b.getKey(), probe, new Lot(0, 0, b.getValue()[0] - 1, b.getValue()[1] - 1, 64, d), new Rand(7));
             }
             log("buildings drawn: " + Registry.SIZE.size());
-            // 1b) the lift finds its next stop, and every chest table exists
+            // 1b) the old lift block (cities of 0.5 and before) finds its next stop, and every chest table exists
             BlockPos lp = new BlockPos(0, 250, 0);
             level.setBlock(lp, AmanCity.ELEVATOR.get().defaultBlockState(), 2); level.setBlock(lp.above(5), AmanCity.ELEVATOR.get().defaultBlockState(), 2);
             boolean lift = lp.above(5).equals(Elevator.next(level, lp, 1)) && lp.equals(Elevator.next(level, lp.above(5), -1)) && Elevator.next(level, lp, -1) == null;
             log("lift: " + lift); if (!lift) fails++;
-            for (String n : new String[]{"home", "shop", "office", "metro", "temple"}) {
+            for (String n : new String[]{"home", "shop", "office", "metro", "temple", "food"}) {
                 net.minecraft.world.level.storage.loot.LootTable lt = server.getLootData().getLootTable(new net.minecraft.resources.ResourceLocation("amancity", "chests/" + n));
                 int items = lt == net.minecraft.world.level.storage.loot.LootTable.EMPTY ? 0 : lt.getRandomItems(new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.ZERO).create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST)).size();
                 log("chest table " + n + ": " + items + " stacks"); if (items == 0) fails++;
@@ -84,12 +86,20 @@ final class SelfTest {
             }
             // 2) the nearest city
             WorldPlan plan = Plans.get(level, level.getChunkSource().getGenerator());
+            if (MODE.equals("mek")) { mek = new PlantTest(level, plan.cityNear(0, 0).flatMap(plan::siteOf).orElseThrow()); t = 0; return; }
             List<int[]> cities = plan.nearby(0, 0, true, 1);
             if (cities.isEmpty()) { log("FAIL no city found near spawn"); fails++; finish(); return; }
             cx = cities.get(0)[0]; cz = cities.get(0)[1];
             log("city at " + cx + "," + cz + " R=" + cities.get(0)[2] + " " + plan.cityType(cx, cz));
             log("monster ban at the centre: " + plan.protectedAt(cx, cz) + ", far outside: " + plan.protectedAt(cx + 5000, cz + 5000));
             if (!plan.protectedAt(cx, cz)) fails++;
+            com.henima.amancity.core.Site site = plan.cityNear(cx, cz).flatMap(plan::siteOf).orElse(null);
+            if (site == null) fail("no industrial site"); else { log("industrial site at " + site.x0 + "," + site.z0 + " .. " + site.x1 + "," + site.z1 + " height " + site.G + ", gate " + site.gateX + "," + site.gateZ + ", monster ban " + plan.protectedAt(site.gateX, site.gateZ));
+                site.generate(new Out(site.x0 - 300, site.z0 - 300, site.x1 + 300, site.z1 + 300, -64, 320) {
+                    @Override protected void put(int x, int y, int z, String q) { ForgeOut.state(q); }
+                    @Override public int ground(int x, int z) { return 64; }
+                    @Override public void clearAbove(int x, int z, int y, boolean all) {}
+                }); }
             long t0 = System.currentTimeMillis();
             for (int dx = -4; dx <= 11; dx++) for (int dz = -4; dz <= 4; dz++) {
                 level.setChunkForced((cx >> 4) + dx, (cz >> 4) + dz, true);
@@ -112,6 +122,8 @@ final class SelfTest {
         if (t < 0) return;
         t++;
         try {
+            if (mek != null) { if (mek.tick()) finish(); return; }
+            if (lift != null && lift.tick()) lift = null;
             if (t == 200) {
                 List<Citizen> all = level.getEntitiesOfClass(Citizen.class, new AABB(cx - 72, level.getMinBuildHeight(), cz - 72, cx + 72, level.getMaxBuildHeight(), cz + 72));
                 Map<String, Integer> count = new TreeMap<>();
@@ -122,8 +134,10 @@ final class SelfTest {
                 if (MODE.equals("after")) { finish(); return; }
                 int chests = 0, lifts = 0;
                 for (int dx = -4; dx <= 11; dx++) for (int dz = -4; dz <= 4; dz++) for (net.minecraft.world.level.block.entity.BlockEntity be : level.getChunk((cx >> 4) + dx, (cz >> 4) + dz).getBlockEntities().values()) if (be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity) chests++;
-                for (int x = cx - 64; x < cx + 176; x++) for (int z = cz - 64; z < cz + 64; z++) for (int y = 40; y < 200; y++) if (Elevator.isLift(level, new BlockPos(x, y, z))) lifts++;
+                for (int x = cx - 64; x < cx + 176; x++) for (int z = cz - 64; z < cz + 64; z++) for (int y = 40; y < 200; y++) if (level.getBlockState(new BlockPos(x, y, z)).is(AmanCity.LIFT_CALL.get())) { lifts++; if (lift == null) lift = LiftTest.at(level, new BlockPos(x, y, z)); }
                 log("chests: " + chests + ", lift stops: " + lifts); if (lifts == 0 || chests == 0) fails++;
+                if (lift == null) fail("no lift with four floors");
+                food();
                 if (all.isEmpty()) { log("FAIL no citizens"); fails++; }
                 Citizen guard = all.stream().filter(c -> c.role().guard).findFirst().orElse(null);
                 if (guard == null) { log("no guard close by; spawning a police officer"); BlockPos p = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(cx, 0, cz));
@@ -138,7 +152,7 @@ final class SelfTest {
             }
             if (t == 220 && MODE.equals("guns")) { range = new GunTest(level, cx, cz); range.build(); }
             if (t > 220 && range != null) { if (!range.tick()) return; range = null; }
-            if (t >= 900) {
+            if (t >= 900 && lift == null) {
                 if (husk != null) { log("husk dead after 35 s: " + !husk.isAlive()); if (husk.isAlive()) fails++; }
                 if (net.minecraftforge.fml.ModList.get().isLoaded("yuushya")) log("yuushya ids or properties that do not exist: " + ForgeOut.YUUSHYA.size() + " " + ForgeOut.YUUSHYA);
                 if (!ForgeOut.UNKNOWN.isEmpty()) { log("unknown blocks: " + ForgeOut.UNKNOWN); fails++; }
@@ -151,6 +165,20 @@ final class SelfTest {
             finish();
         }
     }
+    /** a volunteer feeds a hungry player once, tells him to wait the second time, and takes donations */
+    private static void food() {
+        net.minecraftforge.common.util.FakePlayer p = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level); p.getInventory().clearContent();
+        BlockPos b = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(cx, 0, cz)); LevelOut o = new LevelOut(level, cx - 1, cz - 1, cx + 1, cz + 1); o.npc(cx, b.getY(), cz, "volunteer");
+        Citizen v = level.getEntitiesOfClass(Citizen.class, new AABB(cx - 2, b.getY() - 2, cz - 2, cx + 2, b.getY() + 3, cz + 2), c -> c.role() == Role.VOLUNTEER).stream().findFirst().orElse(null);
+        if (v == null) { fail("no volunteer"); return; }
+        com.henima.amancity.core.City c = CityLife.city(level, cx, cz).orElseThrow(); int before = CityLife.Stock.of(level).at(c, level)[0];
+        CityLife.serve(v, p); int one = count(p); CityLife.serve(v, p); int two = count(p); int after = CityLife.Stock.of(level).at(c, level)[0];
+        p.getInventory().selected = 0; p.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 5)); p.setShiftKeyDown(true); CityLife.serve(v, p); p.setShiftKeyDown(false); int given = CityLife.Stock.of(level).at(c, level)[0]; v.discard();
+        int[] bank = CityLife.at(c, CityLife.FOODBANK, cx, cz); log("food: parcel of " + one + " pieces, again at once: " + (two - one) + ", stock " + before + " -> " + after + " -> " + given + ", food bank at " + java.util.Arrays.toString(bank));
+        for (net.minecraft.network.chat.Component m : CityLife.guide(level, c, cx, cz, true)) log("guide " + m.getString());
+        if (one < 5 || two != one || after >= before || given != after + 5 || bank == null) fail("food bank");
+    }
+    private static int count(net.minecraft.world.entity.player.Player p) { int n = 0; for (net.minecraft.world.item.ItemStack s : p.getInventory().items) if (s.isEdible()) n += s.getCount(); return n; }
     private static void weapons(List<Citizen> all, String where) {
         Map<String, Integer> held = new TreeMap<>();
         int wrong = 0;
