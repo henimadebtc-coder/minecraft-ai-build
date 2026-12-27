@@ -1,4 +1,5 @@
 #!/bin/bash
+# TOUR= ./test-client.sh starts with the gun pictures of 0.5; by default only the 0.6 tour (lift, food bank, flat, plants) is taken.
 # A Forge server and a real client on a virtual screen, both with TaCZ. The server says what to do ("[act] shot name"), this script takes the picture.
 set -u
 JAR=$(ls "$PWD"/build/libs/amancity-forge-*.jar | grep -v sources | head -1)
@@ -11,7 +12,7 @@ for m in mekanism mekanism-generators; do curl -fsSLo "mods/$m.jar" "$(curl -fsS
 cp "$JAR" mods/; cp mods/*.jar ../game/mods/
 echo "eula=true" > eula.txt
 printf 'level-type=minecraft\\:flat\ngenerate-structures=false\nonline-mode=false\nspawn-monsters=false\nspawn-protection=0\nview-distance=9\nmax-tick-time=-1\nallow-flight=true\n' > server.properties
-echo "-Xmx3G -Damancity.selftest=play" > user_jvm_args.txt
+echo "-Xmx3G -Damancity.selftest=play ${TOUR--Damancity.tour=true}" > user_jvm_args.txt
 bash run.sh --nogui > ../server.log 2>&1 < /dev/null &
 export DISPLAY=:99
 Xvfb :99 -screen 0 1280x720x24 >/dev/null 2>&1 &

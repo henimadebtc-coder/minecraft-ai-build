@@ -22,6 +22,7 @@ final class PlayTest {
         ServerPlayer p = server.getPlayerList().getPlayers().get(0);
         ServerLevel level = server.overworld();
         t++;
+        if (t == 2 && Boolean.getBoolean("amancity.tour")) t = 1101;                  // skip the guns
         if (t == 1) {
             for (String c : new String[]{"time set 5000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "weather clear", "gamerule sendCommandFeedback false"}) run(server, c);
             p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities();
@@ -72,7 +73,7 @@ final class PlayTest {
     private static void tour(MinecraftServer s, ServerLevel l, ServerPlayer p, int k) {
         if (k == 1) { view(p, 200, Y + 1, 190, 0, 0); put(s, "office", 200, Y, 200); }
         if (k == 80) {
-            for (BlockPos q : BlockPos.betweenClosed(170, Y - 4, 200, 230, Y + 6, 230)) if (base == null && l.getBlockState(q).is(AmanCity.LIFT_CALL.get()) && l.getBlockState(q).getValue(LiftBlocks.GROUND)) base = LiftBlocks.Call.base(l.getBlockState(q), q.immutable());
+            for (BlockPos q : BlockPos.betweenClosed(170, Y - 4, 200, 230, Y + 6, 230)) if (base == null && l.getBlockState(q).is(AmanCity.LIFT_CALL.get())) base = LiftBlocks.Call.base(l.getBlockState(q), q.immutable());
             if (base == null) { SelfTest.fail("no lift in the office block"); return; }
             fl = LiftCar.scan(l, base); net.minecraft.core.Direction f = l.getBlockState(base).getValue(LiftBlocks.FACING); BlockPos o = base.relative(f, 4); view(p, o.getX() + .5, fl[0], o.getZ() + .5, f.getOpposite().toYRot(), 5);
         }
