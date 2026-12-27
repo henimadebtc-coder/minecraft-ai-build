@@ -40,7 +40,7 @@ public final class Guns {
             GLOCK = new Gun("tacz:glock_17", 7, 2, 12, 20, 1.3f), MP5 = new Gun("tacz:hk_mp5a5", 3, 4, 14, 22, 1.4f),
             QBZ191 = new Gun("tacz:qbz_191", 9, 3, 14, 30, 1.0f), QBZ95 = new Gun("tacz:qbz_95", 6, 3, 14, 30, 1.0f), TYPE81 = new Gun("tacz:type_81", 2, 3, 16, 30, 1.2f),
             M4A1 = new Gun("tacz:m4a1", 8, 3, 14, 30, 1.0f), HK416 = new Gun("tacz:hk416d", 8, 3, 14, 30, 1.0f), G36K = new Gun("tacz:g36k", 5, 3, 14, 30, 1.0f),
-            M249 = new Gun("tacz:m249", 2, 7, 22, 30, 1.9f),
+            M249 = new Gun("tacz:m249", 2, 8, 18, 30, 1.4f),
             KAR98 = new Gun("tacz:kar98", 2, 1, 14, 40, 0.4f), SVD = new Gun("tacz:svd", 2, 1, 26, 40, 0.5f), M700 = new Gun("tacz:m700", 2, 1, 14, 40, 0.4f);
     // no gun that explodes or sets fire (rpg7, m320 ...): it would take the city apart
     private static final List<Gun> POLICE = List.of(GLOCK, MP5);

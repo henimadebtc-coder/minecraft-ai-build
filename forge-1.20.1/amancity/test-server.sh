@@ -50,6 +50,6 @@ phase city city ""
 phase guns guns tacz
 phase after after ""
 rm -rf world
-phase guns-old-tacz guns tacz-old
+phase guns-old-tacz "guns -Damancity.selftest.old=1" tacz-old
 if [ -d lib/yuushya ]; then rm -rf world; phase town city yuushya; fi
 exit $bad
