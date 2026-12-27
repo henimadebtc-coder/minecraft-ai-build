@@ -62,6 +62,13 @@ public final class WorldPlan {
         return new City(cx, cz, R, G, Rand.hash(seed, 2002, ci, cj), culture, layout, sampler);
     }
 
+    final ConcurrentHashMap<Long, Optional<Site>> sites = new ConcurrentHashMap<>();
+    /** the industrial district that belongs to the city of this cell */
+    public Optional<Site> site(int ci, int cj) {
+        Optional<City> c = city(ci, cj); if (c.isEmpty()) return Optional.empty();
+        return sites.computeIfAbsent(key(ci, cj), k -> Optional.ofNullable(Site.find(c.get(), ci * CITY_CELL, cj * CITY_CELL, CITY_CELL, sampler)).map(s -> s.sample(sampler)));
+    }
+
     public Optional<Village> village(int vi, int vj) {
         return villages.computeIfAbsent(key(vi, vj), k -> Optional.ofNullable(makeVillage(vi, vj)));
     }
@@ -76,6 +83,7 @@ public final class WorldPlan {
             Optional<City> c = city(a, b);
             if (c.isPresent() && Math.hypot(c.get().cx - cx, c.get().cz - cz) < c.get().extent() + City.BLEND + R + Village.BLEND + 60) return null;
         }
+        Optional<Site> site = site(ci, cj); if (site.isPresent() && site.get().contains(cx, cz, R + Village.BLEND + Site.BLEND)) return null;
         int sea = sampler.seaLevel();
         int[] h = new int[9];
         int n = 0;
@@ -96,6 +104,7 @@ public final class WorldPlan {
             Optional<City> c = city(a, b);
             if (c.isPresent() && c.get().covers(o.minX, o.minZ, o.maxX, o.maxZ)) c.get().generate(o);
         }
+        Optional<Site> s = site(ci0, cj0); if (s.isPresent() && s.get().covers(o.minX, o.minZ, o.maxX, o.maxZ)) s.get().generate(o);
         int vi0 = Math.floorDiv(o.minX, VILLAGE_CELL), vj0 = Math.floorDiv(o.minZ, VILLAGE_CELL);
         for (int a = vi0 - 1; a <= vi0 + 1; a++) for (int b = vj0 - 1; b <= vj0 + 1; b++) {
             Optional<Village> v = village(a, b);
@@ -110,6 +119,7 @@ public final class WorldPlan {
             Optional<City> c = city(a, b);
             if (c.isPresent() && Math.abs(x - c.get().cx) < c.get().extent() + 40 && Math.abs(z - c.get().cz) < c.get().extent() + 40 && c.get().dist(x - c.get().cx, z - c.get().cz) <= c.get().R + 16) return true;
         }
+        Optional<Site> s = site(ci, cj); if (s.isPresent() && s.get().contains(x, z, 12)) return true;
         int vi = Math.floorDiv(x, VILLAGE_CELL), vj = Math.floorDiv(z, VILLAGE_CELL);
         for (int a = vi - 1; a <= vi + 1; a++) for (int b = vj - 1; b <= vj + 1; b++) {
             Optional<Village> v = village(a, b);

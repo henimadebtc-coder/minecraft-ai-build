@@ -76,6 +76,7 @@ public class TestRun {
         City c = fc != null ? fc : plan.city(0, 0).orElseThrow(() -> new RuntimeException("no home city for this seed"));
         int ext = c.extent() + City.BLEND + 40, ccx = c.cx, ccz = c.cz;
         if (a.length > 2 && a[2].equals("at")) { ccx = Integer.parseInt(a[3]); ccz = Integer.parseInt(a[4]); ext = Integer.parseInt(a[5]); first = 6; }
+        if (a.length > 2 && a[2].equals("site")) { Site t = plan.site(0, 0).orElseThrow(() -> new RuntimeException("no site")); System.out.println("site " + t.x0 + "," + t.z0 + " .. " + t.x1 + "," + t.z1 + " G=" + t.G + " front " + t.front + " gate " + t.gateX + "," + t.gateZ); ccx = (t.x0 + t.x1) / 2; ccz = (t.z0 + t.z1) / 2; ext = 300; first = 3; }
         int x0 = ccx - ext, z0 = ccz - ext, x1 = ccx + ext, z1 = ccz + ext;
         System.out.println("city " + c.cx + "," + c.cz + " R=" + c.R + " G=" + c.G + " " + c.label() + " " + c.features());
         for (int[] lm : c.landmarks()) System.out.println("landmark " + lm[4] + " " + lm[0] + "," + lm[1] + " .. " + lm[2] + "," + lm[3]);
