@@ -74,7 +74,7 @@ public final class WorldPlan {
         int ci = Math.floorDiv(cx, CITY_CELL), cj = Math.floorDiv(cz, CITY_CELL);
         for (int a = ci - 1; a <= ci + 1; a++) for (int b = cj - 1; b <= cj + 1; b++) {
             Optional<City> c = city(a, b);
-            if (c.isPresent() && Math.hypot(c.get().cx - cx, c.get().cz - cz) < c.get().R + City.BLEND + R + Village.BLEND + 60) return null;
+            if (c.isPresent() && Math.hypot(c.get().cx - cx, c.get().cz - cz) < c.get().extent() + City.BLEND + R + Village.BLEND + 60) return null;
         }
         int sea = sampler.seaLevel();
         int[] h = new int[9];
@@ -108,7 +108,7 @@ public final class WorldPlan {
         int ci = Math.floorDiv(x, CITY_CELL), cj = Math.floorDiv(z, CITY_CELL);
         for (int a = ci - 1; a <= ci + 1; a++) for (int b = cj - 1; b <= cj + 1; b++) {
             Optional<City> c = city(a, b);
-            if (c.isPresent() && c.get().dist(x - c.get().cx, z - c.get().cz) <= c.get().R + 16) return true;
+            if (c.isPresent() && Math.abs(x - c.get().cx) < c.get().extent() + 40 && Math.abs(z - c.get().cz) < c.get().extent() + 40 && c.get().dist(x - c.get().cx, z - c.get().cz) <= c.get().R + 16) return true;
         }
         int vi = Math.floorDiv(x, VILLAGE_CELL), vj = Math.floorDiv(z, VILLAGE_CELL);
         for (int a = vi - 1; a <= vi + 1; a++) for (int b = vj - 1; b <= vj + 1; b++) {

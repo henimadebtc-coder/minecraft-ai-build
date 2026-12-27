@@ -53,6 +53,23 @@ public final class Registry {
         add("barn", 16, 15, Rural::barn);
         add("stilt_house", 16, 15, Rural::stilt);
         add("village_pagoda", 21, 25, Rural::pagoda);
+        add("food_bank", 44, 44, Food::bank);
+        add("market", 44, 44, Food::market);
+        add("greenhouse", 44, 44, Food::greenhouse);
+        add("allotments", 44, 44, Food::allotments);
+        add("farm_tower", 44, 44, Food::tower);
+        add("reactor_hall", 120, 90, Industry::reactorHall);
+        add("containment", 64, 64, Industry::containment);
+        add("cooling_tower", 60, 60, Industry::coolingTower);
+        add("turbine_hall", 120, 56, Industry::turbineHall);
+        add("switchyard", 90, 60, Industry::switchyard);
+        add("collider", 210, 168, Industry::collider);
+        add("fusion_hall", 70, 70, Industry::fusionHall);
+        add("refinery", 130, 80, Industry::refinery);
+        add("ore_works", 130, 80, Industry::oreWorks);
+        add("depot", 100, 60, Industry::depot);
+        add("wind_turbine", 40, 40, Industry::windTurbine);
+        add("solar_field", 60, 60, Industry::solar);
         add("rainbow_estate", 44, 44, HongKong::rainbow);
     }
     public static boolean draw(String name, Out o, Lot lot, Rand r) {

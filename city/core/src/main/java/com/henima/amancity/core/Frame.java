@@ -29,6 +29,9 @@ public final class Frame {
         o.box(x(u0, v0), y0 + y0_, z(u0, v0), x(u1, v1), y0 + y1, z(u1, v1), s);
     }
     public void npc(int u, int y, int v, String role) { o.npc(x(u, v), y0 + y, z(u, v), role); }
+    public void sign(int u, int y, int v, int facingLocal, String... lines) { o.sign(x(u, v), y0 + y, z(u, v), dir(facingLocal), lines); }
+    /** a lot inside this one, given in local coordinates, whose street side is `front` (local); dy raises it */
+    public Lot sub(int u0, int v0, int u1, int v1, int dy, int front) { return new Lot(x(u0, v0), z(u0, v0), x(u1, v1), z(u1, v1), y0 + dy, dir(front)); }
     public boolean touches(int u0, int v0, int u1, int v1) { return o.touches(x(u0, v0), z(u0, v0), x(u1, v1), z(u1, v1)); }
     public static final int FRONT = 0, RIGHT = 1, BACK = 2, LEFT = 3;
     /** local direction -> world direction */

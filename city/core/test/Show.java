@@ -12,7 +12,7 @@ public class Show {
         List<String> names = Arrays.asList(a).subList(3, a.length);
         int cw = 0, cd = 0;
         for (String n : names) { cw = Math.max(cw, Registry.SIZE.get(n)[0] + 10); cd = Math.max(cd, Registry.SIZE.get(n)[1] + 10); }
-        int rows = (names.size() + cols - 1) / cols, W = cw * cols + 20, L = cd * rows + 20, H = 230, Y0 = 50;
+        int rows = (names.size() + cols - 1) / cols, W = cw * cols + 20, L = cd * rows + 20, H = 270, Y0 = 8;
         short[] v = new short[W * L * H];
         List<String> pal = new ArrayList<>(List.of("minecraft:air")); Map<String, Short> idx = new HashMap<>(Map.of("minecraft:air", (short) 0));
         Out o = new Out(0, 0, W - 1, L - 1, Y0, Y0 + H) {
@@ -20,7 +20,7 @@ public class Show {
             public int ground(int x, int z) { return 64; }
             public void clearAbove(int x, int z, int y, boolean all) {}
         };
-        o.box(0, 60, 0, W - 1, 63, L - 1, "minecraft:dirt"); o.box(0, 64, 0, W - 1, 64, L - 1, "minecraft:grass_block");
+        o.box(0, 9, 0, W - 1, 63, L - 1, "minecraft:dirt"); o.box(0, 64, 0, W - 1, 64, L - 1, "minecraft:grass_block");
         for (int i = 0; i < names.size(); i++) {
             int[] s = Registry.SIZE.get(names.get(i)); int x = 10 + (i % cols) * cw, z = 10 + (i / cols) * cd;
             Registry.draw(names.get(i), o, new Lot(x, z, x + s[0] - 1, z + s[1] - 1, 64, Dir.S), new Rand(seed + i * 31L));

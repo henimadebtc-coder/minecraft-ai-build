@@ -74,7 +74,7 @@ public class TestRun {
         final City fc = forced;
         WorldPlan plan = new WorldPlan(SEED, smp);
         City c = fc != null ? fc : plan.city(0, 0).orElseThrow(() -> new RuntimeException("no home city for this seed"));
-        int ext = c.R + City.BLEND + 60, ccx = c.cx, ccz = c.cz;
+        int ext = c.extent() + City.BLEND + 40, ccx = c.cx, ccz = c.cz;
         if (a.length > 2 && a[2].equals("at")) { ccx = Integer.parseInt(a[3]); ccz = Integer.parseInt(a[4]); ext = Integer.parseInt(a[5]); first = 6; }
         int x0 = ccx - ext, z0 = ccz - ext, x1 = ccx + ext, z1 = ccz + ext;
         System.out.println("city " + c.cx + "," + c.cz + " R=" + c.R + " G=" + c.G + " " + c.label() + " " + c.features());

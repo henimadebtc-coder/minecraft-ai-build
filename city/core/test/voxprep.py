@@ -11,6 +11,7 @@ AB = "/home/claude/minecraft-ai-build/mod/src/main/resources/assets"
 MOD = {"mekanism": (92, 104, 110), "mekanismgenerators": (110, 120, 126)}
 def exists(ns, n): return ns in MOD and "MEK" in os.environ or mcr is not None and os.path.exists(f"{A}/{ns}/blockstates/{n}.json")
 def resolve(s):
+    if s.startswith("?"): m, _, r = s[1:].partition("?"); return r.split("|")[0 if exists(m, "") else 1]
     for alt in s.split("|"):
         ns, rest = alt.split(":", 1)
         if ns in ("minecraft", "amancity") or exists(ns, rest.split("[")[0]): return alt

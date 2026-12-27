@@ -5,7 +5,7 @@ import java.util.*;
  *  player and reports: indoor floor cells, the share that can be reached, the share in rooms at least 4 blocks wide, and
  *  furniture per 100 floor cells. Usage: java Audit [-v] [name...]   Exits with 1 when a building is below the limits. */
 public class Audit {
-    static final int H = 250, Y0 = 40;
+    static final int H = 230, Y0 = 40;
     static int W, L; static String[] pal; static short[] v;
     static byte[] cls; static boolean[] furn, door; static BitSet seen;
     static int id(int x, int y, int z) { return x < 0 || z < 0 || x >= W || z >= L || y < 0 || y >= H ? 0 : v[(z * W + x) * H + y] & 0xffff; }
@@ -34,7 +34,7 @@ public class Audit {
             public int ground(int x, int z) { return 100; }
             public void clearAbove(int x, int z, int y, boolean all) {}
         };
-        o.box(0, 60, 0, W - 1, 99, L - 1, "minecraft:dirt"); o.box(0, 100, 0, W - 1, 100, L - 1, "minecraft:grass_block");
+        o.box(0, Y0 + 1, 0, W - 1, 99, L - 1, "minecraft:dirt"); o.box(0, 100, 0, W - 1, 100, L - 1, "minecraft:grass_block");
         Registry.draw(name, o, new Lot(M, M, M + sz[0] - 1, M + sz[1] - 1, 100, Dir.N), new Rand(seed));
         pal = p.toArray(new String[0]); classify();
         seen = new BitSet(W * L * H); int[] q = new int[W * L * 60 + 1000000]; int h = 0, t = 0, g = 101 - Y0;
