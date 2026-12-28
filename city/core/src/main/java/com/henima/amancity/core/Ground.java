@@ -65,7 +65,7 @@ final class Ground {
         switch (a[0]) {
             case "sky": case "hotel": { int lo = a.length > 1 ? Integer.parseInt(a[1]) : 90, hi = a.length > 1 ? Integer.parseInt(a[2]) : 200, h = Math.min(lo + r.nextInt(hi - lo), cap); if (h < 40) { park(o, l, s, 1); return; } Sky.tower(o, f, r, h, null, r.pick(CROWN)); return; }
             case "giant": { int lo = Integer.parseInt(a[1]), hi = Integer.parseInt(a[2]), h = Math.min(lo + r.nextInt(hi - lo), cap); if (h < 90) { park(o, l, s, 1); return; } String k = a.length > 3 ? a[3] : r.pick(Sky.GIANTS); if (h > 700 && (k.equals("ziggurat") || k.equals("drum") || k.equals("twist"))) k = "vase"; Sky.tower(o, l, r, h, k, "spire"); return; }
-            case "supertall": { park(o, l, s, 0); Lot c = centre(l, 104, 104); int h = Math.min(700 + r.nextInt(690), cap); if (h > 100) Sky.tower(o, c, r, h, r.pick("vase", "empire", "shard", "gherkin", "loop", "arch"), "spire"); return; }
+            case "supertall": { park(o, l, s, 0); Lot c = room(o, centre(l, 104, 104)); int h = Math.min(700 + r.nextInt(690), cap); if (h > 100) Sky.tower(o, c, r, h, r.pick("vase", "empire", "shard", "gherkin", "loop", "arch"), "spire"); return; }
             case "fabric": Fabric.lot(o, l, r, a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), ward == Mega.NEON || ward == Mega.ESTATE || ward == Mega.CBD); return;
             case "estate": { int lo = Integer.parseInt(a[1]), hi = Integer.parseInt(a[2]); HongKong.estate(o, l, r, Math.min(cap - 20, lo + r.nextInt(hi - lo))); return; }
             case "rows": rows(o, l, a[1], s); return;
@@ -74,22 +74,24 @@ final class Ground {
             case "konbini4": { int mx = l.cx(), mz = l.cz(); for (int i = 0; i < 4; i++) { Lot q = new Lot(i % 2 == 0 ? l.x0 : mx + 1, i < 2 ? l.z0 : mz + 1, i % 2 == 0 ? mx : l.x1, i < 2 ? mz : l.z1, l.y, i < 2 ? Dir.N : Dir.S); long t = r.next(); if (i == 0) Towers.konbini(o, q, new Rand(t)); else Towers.midrise(o, q, new Rand(t), 6 + (int) Math.floorMod(t, 7), i % 2 == 0, true); } return; }
             case "nordicrow": { int mz = l.cz(); Houses.nordicRow(o, new Lot(l.x0, l.z0, l.x1, mz, l.y, Dir.N), new Rand(r.next())); Houses.nordicRow(o, new Lot(l.x0, mz + 1, l.x1, l.z1, l.y, Dir.S), new Rand(r.next())); return; }
             case "depot2": fabricated(o, l, r); return;
-            case "tv2": park(o, l, s, 1); Landmarks.tvTower(o, centre(l, 44, 44), r); return;
-            case "cn_temple2": park(o, l, s, 0); China.temple(o, centre(l, 44, 60), r); return;
-            case "chapel2": park(o, l, s, 0); Modern.chapel(o, centre(l, 62, 40), r); return;
-            case "sensoji2": park(o, l, s, 0); Civic.shrine(o, centre(l, 44, 44), r); return;
+            case "tv2": park(o, l, s, 1); Landmarks.tvTower(o, room(o, centre(l, 44, 44)), r); return;
+            case "cn_temple2": park(o, l, s, 0); China.temple(o, room(o, centre(l, 44, 60)), r); return;
+            case "chapel2": park(o, l, s, 0); Modern.chapel(o, room(o, centre(l, 62, 40)), r); return;
+            case "sensoji2": park(o, l, s, 0); Civic.shrine(o, room(o, centre(l, 44, 44)), r); return;
             case "funfair2": Civic.park(o, l, r, false); return;
-            case "funfair3": park(o, l, s, 0); Landmarks.funfair(o, centre(l, 100, 46), r); return;
-            case "stationwide": { park(o, l, s, 1); Services.station(o, centre(l, 99, 99), r); return; }
+            case "funfair3": park(o, l, s, 0); Landmarks.funfair(o, room(o, centre(l, 100, 46)), r); return;
+            case "stationwide": { park(o, l, s, 1); Services.station(o, room(o, centre(l, 99, 99)), r); return; }
             case "campus3": { Lot u = new Lot(l.x0, l.z0, l.x0 + 98, l.z1, l.y, Dir.S), h = new Lot(l.x0 + 104, l.z0, l.x1, l.z0 + 46, l.y, Dir.E), q = new Lot(l.x0 + 104, l.z0 + 52, l.x1, l.z1, l.y, Dir.E); long x = r.next(), y = r.next(), z = r.next(); Services.university(o, u, new Rand(x)); Landmarks.hospital(o, h, new Rand(y)); Services.lab(o, q, new Rand(z)); return; }
-            case "incinerator2": park(o, l, s, 1); Services.incinerator(o, new Lot(l.x0, l.z1 - 59, l.x1, l.z1, l.y, Dir.S), r); return;
-            case "waterworks2": park(o, l, s, 1); Services.waterworks(o, new Lot(l.x0, l.z1 - 54, l.x1, l.z1, l.y, Dir.S), r); return;
+            case "incinerator2": park(o, l, s, 1); Services.incinerator(o, room(o, new Lot(l.x0, l.z1 - 59, l.x1, l.z1, l.y, Dir.S)), r); return;
+            case "waterworks2": park(o, l, s, 1); Services.waterworks(o, room(o, new Lot(l.x0, l.z1 - 54, l.x1, l.z1, l.y, Dir.S)), r); return;
             case "works3": { long x = r.next(), y = r.next(); Services.incinerator(o, new Lot(l.x0, l.z0, l.x0 + 98, l.z0 + 59, l.y, Dir.N), new Rand(x)); Services.fire(o, new Lot(l.x0 + 104, l.z0, l.x1, l.z0 + 46, l.y, Dir.E), new Rand(y)); park(o, new Lot(l.x0, l.z0 + 62, l.x1, l.z1, l.y, Dir.S), s, 1); return; }
-            case "palace": case "sensoji": { park(o, l, s, 0); Lot c = centre(l, 102, 152); Lot q = new Lot(c.x0, c.z0, c.x1, c.z1, l.y, Dir.S); if (a[0].equals("palace")) China.palace(o, q, r); else Temple.sensoji(o, q, r); return; }
+            case "palace": case "sensoji": { park(o, l, s, 0); Lot c = centre(l, 102, 152); Lot q = room(o, new Lot(c.x0, c.z0, c.x1, c.z1, l.y, Dir.S)); if (a[0].equals("palace")) China.palace(o, q, r); else Temple.sensoji(o, q, r); return; }
             case "stadium": Civic.stadium(o, new Lot(l.x0, l.z0, l.x1, l.z1, l.y, Dir.S), r); return;
             default: { if (Grand.draw(kind, o, l, s, cap)) return; int[] z = Registry.SIZE.get(a[0]); if (z == null) throw new IllegalArgumentException(kind); Registry.draw(a[0], o, z[0] > 60 || z[1] > 60 ? l : f, r); }
         }
     }
+    /** a building in a park: take away the trees and flowers where it is going to stand */
+    private static Lot room(Out o, Lot c) { o.box(c.x0, c.y + 1, c.z0, c.x1, c.y + 18, c.z1, Parts.AIR); o.box(c.x0, c.y, c.z0, c.x1, c.y, c.z1, "minecraft:smooth_stone"); return c; }
     private static void fabricated(Out o, Lot l, Rand r) { Frame f = new Frame(o, l); Services.apron(f, "minecraft:yellow_concrete", "minecraft:gray_concrete"); Industry.hall(f, 2, 18, f.W - 3, f.D - 3, 11, "minecraft:light_gray_concrete", "minecraft:orange_concrete", "minecraft:glass", 3); f.box(8, 1, 18, 16, 6, 18, Parts.AIR); for (int u = 6; u < f.W - 6; u += 5) for (int v = 24; v < f.D - 5; v++) for (int y = 1; y <= 6; y++) f.set(u, y, v, y % 3 == 0 ? "minecraft:orange_concrete" : (u * v + y) % 3 == 0 ? "minecraft:barrel[facing=up]" : (u + v + y) % 4 == 0 ? Parts.AIR : "minecraft:spruce_planks"); Plant.truck(f, 6, 6, 11, "minecraft:white_concrete"); f.npc(12, 1, 20, "worker"); f.npc(24, 1, 12, "worker"); }
 
     /** two rows of houses back to back */

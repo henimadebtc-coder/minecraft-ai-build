@@ -27,7 +27,7 @@ final class Grand {
             case "square": square(o, l, f, s); return true;
             case "jingshan": hill(o, l, f, s); return true;
             case "cityhall2": { floor(f, PAVE, DIOR, 6); int m = f.W / 2; Temple.gate(f, m, 10, 14, 12, true, "gray", r); lamps(f, 6, 6, f.W - 7, f.D - 7, 13); for (int i = -2; i <= 2; i++) if (i != 0) tree(f, m + i * 18, f.D - 9, s + i, "ginkgo"); f.npc(m - 6, 1, 5, "soldier"); f.npc(m + 6, 1, 5, "soldier"); f.npc(m, 1, 30, "resident"); return true; }
-            case "culture": { Ground.park(o, l, s, 0); floor2(f, 0, 0, f.W - 1, 14); put(o, "theatre", f, 4, 4, 44, 44, 0, s + 1); put(o, "library", f, f.W - 48, 4, 44, 44, 0, s + 2); put(o, "museum", f, f.W / 2 - 22, 4, 44, 44, 0, s + 3); return true; }
+            case "culture": { Ground.park(o, l, s, 0); f.box(0, 1, 0, f.W - 1, 18, 52, A); floor2(f, 0, 0, f.W - 1, 52); put(o, "theatre", f, 4, 4, 44, 44, 0, s + 1); put(o, "library", f, f.W - 48, 4, 44, 44, 0, s + 2); put(o, "museum", f, f.W / 2 - 22, 4, 44, 44, 0, s + 3); return true; }
             case "expo": expo(f, s); return true;
             case "medical": { floor(f, PAVE, STO, 8); int w = (f.W - 8) / 3; for (int i = 0; i < 3; i++) put(o, i == 1 ? "hospital" : i == 0 ? "clinic" : "laboratory", f, 3 + i * w, 3, 46, 46, 0, s + i); Ground.park(o, f.sub(2, 53, f.W - 3, f.D - 3, 0, 0), s, 1); pad(f, f.W - 14, 56, 0); return true; }
             case "circuit": circuit(o, l, f, s); return true;
@@ -46,7 +46,7 @@ final class Grand {
             case "quay": quay(o, l, a[1], s); return true;
             case "warehouse": { yard(f); Industry.hall(f, 2, 8, f.W - 3, f.D - 3, 10, "minecraft:light_gray_concrete", "minecraft:blue_concrete", GL, 3); f.box(f.W / 2 - 4, 1, 8, f.W / 2 + 4, 6, 8, A); racks(f, 5, 14, f.W - 6, f.D - 7, s); f.npc(f.W / 2, 1, 11, "worker"); f.npc(8, 1, 4, "worker"); truck(f, 4, 3, 11, WH); return true; }
             case "arena2": { floor(f, PAVE, DIOR, 7); put(o, "sports_hall", f, 3, 3, 44, 44, 0, s); put(o, "sports_hall", f, f.W - 47, 3, 44, 44, 0, s + 1); court(f, 4, 54, s); court(f, f.W / 2 + 4, 54, s + 1); return true; }
-            case "stadium9": Ground.park(o, l, s, 0); Civic.stadium(o, f.sub(0, 24, f.W - 1, 24 + 99, 0, 0), r); return true;
+            case "stadium9": Ground.park(o, l, s, 0); f.box(0, 1, 20, f.W - 1, 18, 127, A); Civic.stadium(o, f.sub(0, 24, f.W - 1, 24 + 99, 0, 0), r); return true;
             case "field": field(f, s); return true;
             case "pasture": pasture(f, s); return true;
             case "orchard": { grass(f, s); String t = r.pick("cherry", "oak", "birch", "maple"); for (int u = 5; u < f.W - 4; u += 8) for (int v = 5; v < f.D - 4; v += 8) tree(f, u, v, Rand.hash(s, u, v), t); f.npc(9, 1, 9, "farmer"); return true; }

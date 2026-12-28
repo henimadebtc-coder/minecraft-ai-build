@@ -116,9 +116,12 @@ public final class WorldPlan {
         return new Village(cx, cz, R, s[4], Rand.hash(seed, 4004, vi, vj), cul);
     }
 
-    /** draw everything that touches this chunk column */
+    /** the metropolis is drawn separately, after the natural plants, so that no wild trees grow on its lawns and roofs. Returns
+     *  the metropolis if this chunk belongs to it */
+    public Metropolis generateMetro(Out o) { Metropolis m = metroAt((o.minX + o.maxX) / 2, (o.minZ + o.maxZ) / 2); if (m != null) m.generate(o); return m; }
+
+    /** draw everything else that touches this chunk column */
     public void generate(Out o) {
-        Metropolis m = metroAt((o.minX + o.maxX) / 2, (o.minZ + o.maxZ) / 2); if (m != null) m.generate(o);
         int ci0 = Math.floorDiv(o.minX, CITY_CELL), cj0 = Math.floorDiv(o.minZ, CITY_CELL);
         for (int a = ci0 - 1; a <= ci0 + 1; a++) for (int b = cj0 - 1; b <= cj0 + 1; b++) {
             Optional<City> c = city(a, b);

@@ -48,7 +48,7 @@ final class Tube {
         }
         // entrances, vending machines, carts and staff
         for (int q = Math.floorDiv(b0 - 40, 6 * P) * 6; q * P <= b1 + 40; q += 6) {
-            if (Math.abs(q * P - (b0 + b1) / 2) > 60 || !station(m, t, q)) continue;
+            if (q * P < b0 - 40 || !station(m, t, q)) continue;
             int B = q * P, hx = 8;
             for (int s = -1; s <= 1; s += 2) for (int d = -1; d <= 1; d += 2) if (open(m, v, L, q, s, d)) entrance(m, o, v, L, B, hx, s, d, D, tile, col);
             o.sign(wx(v, L - 8, B + 6), D + 5, wz(v, L - 8, B + 6), v ? Dir.E : Dir.S, name(m, wx(v, L, B), wz(v, L, B)), (v ? "南北线" : "东西线") + " " + Math.floorMod(k / 6, 20)); o.sign(wx(v, L + 7, B + 6), D + 5, wz(v, L + 7, B + 6), v ? Dir.W : Dir.N, name(m, wx(v, L, B), wz(v, L, B)), "右键站务员", "直达全城");

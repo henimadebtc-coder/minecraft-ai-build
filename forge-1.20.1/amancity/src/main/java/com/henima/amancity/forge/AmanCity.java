@@ -41,6 +41,7 @@ public class AmanCity {
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(s -> 9)));
     public static final RegistryObject<Item> ELEVATOR_ITEM = ITEMS.register("elevator", () -> new BlockItem(ELEVATOR.get(), new Item.Properties()));
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> CITY = FEATURES.register("city", () -> new CityFeature(NoneFeatureConfiguration.CODEC));
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> METROPOLIS = FEATURES.register("metropolis", () -> new MetropolisFeature(NoneFeatureConfiguration.CODEC));
     public static final RegistryObject<EntityType<Citizen>> CITIZEN = ENTITIES.register("citizen",
             () -> EntityType.Builder.<Citizen>of(Citizen::new, MobCategory.CREATURE).sized(0.6f, 1.8f).clientTrackingRange(10).build("amancity:citizen"));
 
