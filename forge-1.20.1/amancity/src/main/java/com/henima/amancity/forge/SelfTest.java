@@ -41,12 +41,12 @@ final class SelfTest {
     static void fail(String why) { fails++; log("FAIL " + why); }
     static void log(String s) { System.out.println("[selftest] " + s); }
 
-    /** real overworld terrain for planning cities outside the game: heights of the solid ground every 32 blocks, 20 x 20 km, one file per seed */
+    /** real overworld terrain for planning cities outside the game: heights of the solid ground every 64 blocks, 16 x 16 km, one file per seed */
     private static void heights() throws java.io.IOException {
         net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator g = (net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator) level.getChunkSource().getGenerator();
-        for (long seed : new long[]{1, 2, 3, 4, 5, 6, 7, 8}) {
-            net.minecraft.world.level.levelgen.RandomState rs = net.minecraft.world.level.levelgen.RandomState.create(g.generatorSettings().value(), server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.NOISE), seed); long t0 = System.currentTimeMillis(); short[] h = new short[640 * 640];
-            java.util.stream.IntStream.range(0, 640).parallel().forEach(j -> { for (int i = 0; i < 640; i++) h[j * 640 + i] = (short) (g.getBaseHeight((i - 320) * 32, (j - 320) * 32, Heightmap.Types.OCEAN_FLOOR_WG, level, rs) - 1); });
+        for (long seed : new long[]{1, 2, 3, 4, 5, 6}) {
+            net.minecraft.world.level.levelgen.RandomState rs = net.minecraft.world.level.levelgen.RandomState.create(g.generatorSettings().value(), server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.NOISE), seed); long t0 = System.currentTimeMillis(); short[] h = new short[256 * 256];
+            java.util.stream.IntStream.range(0, 256).parallel().forEach(j -> { for (int i = 0; i < 256; i++) h[j * 256 + i] = (short) (g.getBaseHeight((i - 128) * 64, (j - 128) * 64, Heightmap.Types.OCEAN_FLOOR_WG, level, rs) - 1); });
             java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(h.length * 2); for (short v : h) b.putShort(v); java.nio.file.Files.write(java.nio.file.Path.of("heights-" + seed + ".bin"), b.array()); log("heights " + seed + ": " + (System.currentTimeMillis() - t0) + " ms");
         }
     }

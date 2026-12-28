@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-sys.path.insert(0, "/home/claude/yjar")
+import os; PREVIEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "preview"); sys.path.insert(0, PREVIEW)
 from common import Y, V, LEFT
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -291,7 +291,7 @@ def tf_state(s, mirror, rot):
         out[k] = v
     return n + "[" + ",".join(f"{k}={v}" for k, v in out.items()) + "]"
 
-HW, HH, HL, HB = pickle.load(open("/home/claude/yjar/out/hotaru3.pkl", "rb"))
+HW, HH, HL, HB = pickle.load(open(PREVIEW + "/out/hotaru3.pkl", "rb"))
 HX0, HX1, HZ0, HZ1 = 6, 106, 15, 40                     # crop around the building (core x 8..104, z 20..37)
 SKIP = ("_log", "leaves", "fern", "short_grass")
 hot = {(x, y, z): s for (x, y, z), s in HB.items() if HX0 <= x <= HX1 and HZ0 <= z <= HZ1 and not any(k in s for k in SKIP)}

@@ -2,7 +2,7 @@
 3D renders of chosen areas with the textured renderer. Usage: python3 render_site.py <outdir>"""
 import sys, json, numpy as np
 from PIL import Image
-sys.path.insert(0, "/home/claude/yjar")
+import os; PREVIEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "preview"); sys.path.insert(0, PREVIEW)
 import mcr
 OUT = sys.argv[1]
 vol = np.load(OUT + "/site_vol.npy", mmap_mode="r")

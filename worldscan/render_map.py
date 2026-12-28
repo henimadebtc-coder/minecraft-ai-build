@@ -2,7 +2,7 @@
 shaded by terrain slope.  Usage: python3 render_map.py <scan_dir> <out.png> [x0 z0 x1 z1 scale]"""
 import sys, json, numpy as np
 from PIL import Image
-sys.path.insert(0, "/home/claude/yjar")
+import os; PREVIEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "preview"); sys.path.insert(0, PREVIEW)
 import mcr
 d = json.load(open(sys.argv[1] + "/blocks.json"))
 s = np.load(sys.argv[1] + "/surface.npz")

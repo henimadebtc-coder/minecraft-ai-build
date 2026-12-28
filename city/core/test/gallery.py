@@ -1,8 +1,8 @@
 """Render Gallery output. Usage: python3 gallery.py <in.txt> <out.png> [az el scale]"""
 import sys, os
-sys.path.insert(0, "/home/claude/yjar")
+import os; PREVIEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools", "preview"); sys.path.insert(0, PREVIEW)
 import mcr
-YJ = "/home/claude/yjar/x/assets"
+YJ = os.environ.get("YUUSHYA_ASSETS", PREVIEW + "/x/assets")
 def resolve(s):
     for alt in s.split("|"):
         ns = alt.split(":")[0]
