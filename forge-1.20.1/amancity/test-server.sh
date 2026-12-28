@@ -9,12 +9,18 @@
 set -eu
 JAR=$(ls "$PWD"/build/libs/amancity-forge-*.jar | grep -v sources | head -1)
 W=${RUNNER_TEMP:-/tmp}/city-server; rm -rf "$W"; mkdir -p "$W/mods" "$W/lib"; cd "$W"
-curl -fsSLo installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-$FORGE/forge-1.20.1-$FORGE-installer.jar"
+curl --retry 6 --retry-all-errors --retry-delay 10 -fsSLo installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-$FORGE/forge-1.20.1-$FORGE-installer.jar"
 java -jar installer.jar --installServer > install.log 2>&1 || { tail -20 install.log; exit 1; }
 python3 - <<'P'
 import json, urllib.parse, urllib.request
 API = "https://api.modrinth.com/v2"
-def get(url): return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "henimadebtc-coder/minecraft-ai-build CI"}))
+def get(url):
+    import io, time
+    for i in range(6):
+        try: return io.BytesIO(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "henimadebtc-coder/minecraft-ai-build CI"}), timeout=60).read())
+        except OSError as e:
+            if i == 5: raise
+            print("download again:", e); time.sleep(10 * (i + 1))
 def versions(p): return json.load(get(f"{API}/project/{p}/version?" + urllib.parse.urlencode({"game_versions": '["1.20.1"]', "loaders": '["forge"]'})))
 def fetch(v, folder):
     import os

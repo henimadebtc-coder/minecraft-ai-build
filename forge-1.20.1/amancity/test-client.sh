@@ -6,11 +6,11 @@ set -u
 TOUR=${TOUR--Damancity.tour=metro}; case "$TOUR" in *metro) TYPE=normal ;; *) TYPE=flat ;; esac
 JAR=$(ls "$PWD"/build/libs/amancity-forge-*.jar | grep -v sources | head -1)
 W=${RUNNER_TEMP:-/tmp}/city-client; rm -rf "$W"; mkdir -p "$W/server/mods" "$W/game/mods" "$W/shots"; cd "$W/server"
-curl -fsSLo installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-$FORGE/forge-1.20.1-$FORGE-installer.jar"
+curl --retry 6 --retry-all-errors --retry-delay 10 -fsSLo installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-$FORGE/forge-1.20.1-$FORGE-installer.jar"
 java -jar installer.jar --installServer > install.log 2>&1 || { tail -20 install.log; exit 1; }
-URL=$(curl -fsSL -G https://api.modrinth.com/v2/project/timeless-and-classics-zero/version --data-urlencode 'game_versions=["1.20.1"]' --data-urlencode 'loaders=["forge"]' | python3 -c "import json,sys;print(json.load(sys.stdin)[0]['files'][0]['url'])")
-curl -fsSLo mods/tacz.jar "$URL"
-for m in mekanism mekanism-generators; do curl -fsSLo "mods/$m.jar" "$(curl -fsSL -G https://api.modrinth.com/v2/project/$m/version --data-urlencode 'game_versions=["1.20.1"]' --data-urlencode 'loaders=["forge"]' | python3 -c "import json,sys;v=json.load(sys.stdin)[0]['files'];print(next((f for f in v if f['primary']),v[0])['url'])")"; done
+URL=$(curl --retry 6 --retry-all-errors --retry-delay 10 -fsSL -G https://api.modrinth.com/v2/project/timeless-and-classics-zero/version --data-urlencode 'game_versions=["1.20.1"]' --data-urlencode 'loaders=["forge"]' | python3 -c "import json,sys;print(json.load(sys.stdin)[0]['files'][0]['url'])")
+curl --retry 6 --retry-all-errors --retry-delay 10 -fsSLo mods/tacz.jar "$URL"
+for m in mekanism mekanism-generators; do curl --retry 6 --retry-all-errors --retry-delay 10 -fsSLo "mods/$m.jar" "$(curl --retry 6 --retry-all-errors --retry-delay 10 -fsSL -G https://api.modrinth.com/v2/project/$m/version --data-urlencode 'game_versions=["1.20.1"]' --data-urlencode 'loaders=["forge"]' | python3 -c "import json,sys;v=json.load(sys.stdin)[0]['files'];print(next((f for f in v if f['primary']),v[0])['url'])")"; done
 cp "$JAR" mods/; cp mods/*.jar ../game/mods/
 echo "eula=true" > eula.txt
 printf 'level-seed=5\nlevel-type=minecraft\\:%s\ngenerate-structures=false\nonline-mode=false\nspawn-monsters=false\nspawn-protection=0\nview-distance=9\nmax-tick-time=-1\nallow-flight=true\n' $TYPE > server.properties
