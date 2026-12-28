@@ -106,7 +106,7 @@ jobs:
           V=$(curl -s https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml | grep -o '<version>1\.20\.1-47\.[^<]*</version>' | sed 's/<[^>]*>//g; s/^1\.20\.1-//' | sort -V | tail -1)
           chmod +x gradlew && ./gradlew build -Pforge_version="$V" > /tmp/build.log 2>&1 || { tail -60 /tmp/build.log; exit 1; }
           HEIGHTS=1 FORGE=$V ./test-server.sh
-          cd "$RUNNER_TEMP/city-server" && T=$(mktemp -d) && gzip -9 heights-*.bin && cp heights-*.gz "$T" && cd "$T" && git init -q . && git config user.name github-actions && git config user.email actions@github.com && git add -A && git commit -qm heights
+          cd "$RUNNER_TEMP/city-server" && T=$(mktemp -d) && gzip -9 heights-*.bin && cp heights-*.gz exact-*.txt "$T" && cd "$T" && git init -q . && git config user.name github-actions && git config user.email actions@github.com && git add -A && git commit -qm heights
           git push -fq "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/amancity-heights
 
   # A real client with TaCZ in front of the guards, to look at how they hold their guns. Only for commits that say [screens].
