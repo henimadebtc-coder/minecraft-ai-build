@@ -53,7 +53,7 @@ final class CityLife {
         }
         void add(City c, Level l, int n) { int[] v = at(c, l); v[0] = Math.max(0, Math.min(FULL * 2, v[0] + n)); setDirty(); }
     }
-    static Optional<City> city(ServerLevel l, double x, double z) { return l.dimension() == Level.OVERWORLD && !Megas.is(l) ? Plans.get(l, l.getChunkSource().getGenerator()).cityNear((int) x, (int) z) : Optional.empty(); }
+    static Optional<City> city(ServerLevel l, double x, double z) { return l.dimension() == Level.OVERWORLD && !Megas.is(l) && Megas.town(l, x, z) == null ? Plans.get(l, l.getChunkSource().getGenerator()).cityNear((int) x, (int) z) : Optional.empty(); }
     static void harvest(Citizen c, int n) { if (c.level() instanceof ServerLevel l) city(l, c.getX(), c.getZ()).ifPresent(k -> Stock.of(l).add(k, l, n)); }
 
     /** a volunteer is asked for food. Holding food while sneaking gives it to the food bank instead */
@@ -75,7 +75,7 @@ final class CityLife {
 
     private static void tick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 100 != 50 || p.serverLevel().dimension() != Level.OVERWORLD || Megas.is(p.serverLevel())) return;
-        WorldPlan plan = Plans.get(p.serverLevel(), p.serverLevel().getChunkSource().getGenerator()); int x = p.getBlockX(), z = p.getBlockZ();
+        WorldPlan plan = Plans.get(p.serverLevel(), p.serverLevel().getChunkSource().getGenerator()); int x = p.getBlockX(), z = p.getBlockZ(); if (plan.metroTown(x, z) != null) return;
         Optional<City> c = plan.cityNear(x, z); if (c.isEmpty()) return; City k = c.get();
         if (k.dist(x - k.cx, z - k.cz) > k.R && !plan.siteOf(k).map(s -> s.contains(x, z, 0)).orElse(false)) return;
         long id = BlockPos.asLong(k.cx, 0, k.cz); if (Long.valueOf(id).equals(SEEN.put(p.getUUID(), id))) return;

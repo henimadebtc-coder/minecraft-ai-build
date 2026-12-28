@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   build:
+    if: ${{ !contains(github.event.head_commit.message, '[heights]') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -71,7 +72,8 @@ jobs:
               BODY="自动生成能走进去、能住人的城市，每座城郊外还有一个工业园。
 
           **安装**：把 \`$(basename "$JAR")\` 放进 1.20.1 Forge 的 \`mods\` 文件夹，服务器和每个玩家都要换。只在**新生成的区块**里出现；旧存档能直接升级，但去过的地方不会变，新旧交界处会接不上。
-          **新：超一线城市**：单独的维度，上下 4064 格、没有边界、分八层。输入 \`/amancity mega\` 去，\`/amancity home\` 回；普通城市地铁站的站务员也能送。新建存档可以选世界类型「安缦超一线城市」。擎天柱里的高速电梯直达每一层，站务员右键选地方直接送到。建议给游戏 6–8 GB 内存、视距 8–12。
+          **新：超一线城市**：主世界自然生成，东西南北各五千多格，有机场、皇城、金融区、大学城、核电站、地铁和高架。新世界离出生点几千格就有一座；旧存档只在一万四千格以外，不碰去过的地方。输入 \`/amancity mega\` 去，\`/amancity home\` 回；地铁站的站务员也能送。
+          **立体城**：0.7 的那座上下 4064 格的城市，现在是单独的维度，输入 \`/amancity tower\` 去，建议给游戏 6–8 GB 内存。
           **住**：每套房有客厅、厨房、卧室、卫生间和家具，每层都有楼梯。不需要家具 mod；装了方块小镇会自动用它的家具。
           **电梯**：按门边的按钮，等门打开，走进去选楼层。
           **吃**：食物银行里右键志愿者，免费领饭。进城会提示位置，\`/amancity guide\` 随时再看。
@@ -89,6 +91,24 @@ jobs:
               gh release create "$TAG" "$JAR" --target "$GITHUB_SHA" --title "$TITLE" --notes-file /tmp/notes.md
             fi
           done
+
+  # Real overworld terrain for planning cities outside the game (only for commits that say [heights]) -> branch amancity-heights
+  heights:
+    if: contains(github.event.head_commit.message, '[heights]')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { java-version: '17', distribution: 'temurin' }
+      - uses: gradle/actions/setup-gradle@v4
+      - working-directory: forge-1.20.1/amancity
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=$(curl -s https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml | grep -o '<version>1\.20\.1-47\.[^<]*</version>' | sed 's/<[^>]*>//g; s/^1\.20\.1-//' | sort -V | tail -1)
+          chmod +x gradlew && ./gradlew build -Pforge_version="$V" > /tmp/build.log 2>&1 || { tail -60 /tmp/build.log; exit 1; }
+          HEIGHTS=1 FORGE=$V ./test-server.sh
+          cd "$RUNNER_TEMP/city-server" && T=$(mktemp -d) && gzip -9 heights-*.bin && cp heights-*.gz exact-*.txt "$T" && cd "$T" && git init -q . && git config user.name github-actions && git config user.email actions@github.com && git add -A && git commit -qm heights
+          git push -fq "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/amancity-heights
 
   # A real client with TaCZ in front of the guards, to look at how they hold their guns. Only for commits that say [screens].
   screens:

@@ -1,8 +1,6 @@
 # 安缦都市（amancity）交接说明
 
-写给接手这个 mod 的人。更新于 2026-12-28，当前版本 **0.7.0**（1.20.1 Forge）。整个仓库的总说明在 [`AGENTS.md`](../AGENTS.md)。
-
-**下一个任务：主世界里的平铺大都市（0.8），见 [`PLAN-0.8.md`](PLAN-0.8.md)。**
+写给接手这个 mod 的人。更新于 2026-12-28，当前版本 **0.8.0**（1.20.1 Forge）。整个仓库的总说明在 [`AGENTS.md`](../AGENTS.md)。
 
 ## 用户是谁、要什么
 
@@ -35,9 +33,31 @@
 - `Interior`：楼梯间 + 电梯（`core`、`lift`）和公共建筑的家具（`fit`）。`Metro`、`Street`、`Props`。
 - `Registry`：每种建筑的名字，自检和预览都靠它。加新建筑要登记。
 
-## 超一线城市（0.7.0）
+## 超一线城市：主世界里的平铺大都市（0.8.0）
 
-单独的维度 `amancity:megacity`，Y -2032 到 2031，没有边界。也有同名的世界类型，可以把主世界整个变成它。
+| 类 | 管什么 |
+| --- | --- |
+| `Metropolis` | 总图。`find` 选址；构造函数按顺序算地形、城市范围、河、城区、地标、农田、地块、桥和高架和地铁。128×128 个 56 格的块，全部存在数组里，约 0.3–0.6 秒算完，之后不变 |
+| `MetroDraw` | 逐区块画：铺平、河岸、海边步道、接回自然地形、桥、隧道、高架和匝道 |
+| `Tube` | 地铁，每隔 6 条街一条线 |
+| `Grand` `Airport` | 只有大都市才有的大地方，和城郊农田 |
+| `Ground` | 每个城区的建筑表，和立体城共用前 10 种；10 以后只给大都市用 |
+| `WorldPlan` | `metroNear`、`metroAt`、`metroTown`；大都市的 7168 格方框里不放普通城市和工业园，村庄只放在城外 |
+| `Megas`（Forge） | 站务员的路线、`/amancity mega`、进城提示 |
+| `Plans`（Forge） | `depth`：快速估计地形高度，每个点约 2 微秒，和准确值平均差 3 格，比 `getBaseHeight` 快一千倍 |
+
+- **生成顺序**：大都市在区块的最后一步（`MetropolisFeature`，`top_layer_modification`）画，普通城市在长树之前画。大都市要是提前，野树会长到屋顶和跑道上。
+- **块的状态** `st`：`SEA`、`WILD`、`HILL` 保持自然；`BUILT`、`FIELD`、`BANK` 铺平到 `G`。`column(x, z)` 返回地块编号或 `STREET`、`LANE`、`NATURE`、`OUT`。
+- **新旧存档**：世界文件夹里的 `amancity_metropolis.txt` 写着 `near` 或 `far`。第一次加载时，如果世界还没初始化就写 `near`，否则写 `far`。不要改这个判断，否则旧存档会在玩家去过的地方冒出半座城。
+- 改了 `Metropolis` 里任何随机数，已有存档里的城会在新旧区块之间错开。发布后要改总图，必须给旧世界留老算法，或者在发布说明里讲清楚。
+- 动物用 `o.npc(x, y, z, "mob:panda")`。
+- 离线工具：先把 `amancity-heights` 分支的 `heights-N.bin.gz` 解压成 `/tmp/ht/N.bin`（1280×1280 个点，每 16 格一个），然后 `java -cp /tmp/cc:/tmp/ct MetroRun plan 4 out.ppm` 出总图，`spots 4` 列地点，`seam 4 区块x 区块z 6` 查接缝，`time 4 x z n` 测速；`city/core/tools/metroview.sh` 出立体图；步行检查是 `MetroRun view 4 /tmp/mw x0 z0 x1 z1 28 320 1` 再 `Walk /tmp/mw x z 39`。
+- 每种地块查一遍接缝：`java -cp /tmp/cc:/tmp/ct com.henima.amancity.core.MetroKinds 4 | grep "|" > /tmp/k.txt`，再 `java -Xmx5g -cp /tmp/cc:/tmp/ct MetroSeam 4 /tmp/k.txt`。
+- 自检模式 `metro`、`metro-again`、`metro-old`（当成旧存档）、`metro-mek`；客户端巡游 `-Damancity.tour=metro`。
+
+## 立体城：单独的维度（0.7.0）
+
+指令是 `/amancity tower`。维度编号 `amancity:megacity` 不能改，否则已有存档会丢。Y -2032 到 2031，没有边界。也有同名的世界类型，可以把主世界整个变成它。
 
 | 类 | 管什么 |
 | --- | --- |
@@ -77,9 +97,9 @@ city/core/tools/show.sh out.png 2 7 "相机xyz 目标xyz 视角" 1500 900 0 apar
 city/core/tools/cityview.sh jp SQUARE 400 1 5 /tmp/a "1700 950 -330 270 430 10 70 10 52 0"   # 末尾 0 白天，1 夜晚
 ```
 
-推送到 main 后 CI 约 25 分钟：编译、接缝检查、在真实 1.20.1 服务器上自检 10 轮（没装别的 → 同一存档装 TaCZ → 再拆掉 → 旧版 TaCZ → 装 Mekanism，生成整个工业园并检查多方块是否成型 → 超一线城市 4 轮 → 装方块小镇），然后更新 Release（版本号在 `forge-1.20.1/amancity/gradle.properties`）。自检日志里搜 `[selftest]`。
+推送到 main 后 CI 约 25 分钟：编译、接缝检查、在真实 1.20.1 服务器上自检 14 轮（没装别的 → 同一存档装 TaCZ → 再拆掉 → 旧版 TaCZ → 装 Mekanism，生成整个工业园并检查多方块是否成型 → 大都市 4 轮 → 立体城 4 轮 → 装方块小镇），然后更新 Release（版本号在 `forge-1.20.1/amancity/gradle.properties`）。自检日志里搜 `[selftest]`。
 
-先推到别的分支可以只测试不发布。提交说明里写 `[screens]` 会另外开一个真实客户端，巡游超一线城市并坐一趟高速电梯（`TOUR=-Damancity.tour=true` 是 0.6 的那套：食物银行、住宅、反应堆、对撞机），放到 `amancity-screens` 分支。
+先推到别的分支可以只测试不发布。提交说明里写 `[screens]` 会另外开一个真实客户端，巡游大都市（`TOUR=-Damancity.tour=mega` 是立体城并坐一趟高速电梯，`TOUR=-Damancity.tour=true` 是 0.6 的那套：食物银行、住宅、反应堆、对撞机），放到 `amancity-screens` 分支。
 
 ## 检查过的和没检查过的
 
@@ -87,7 +107,7 @@ city/core/tools/cityview.sh jp SQUARE 400 1 5 /tmp/a "1700 950 -330 270 430 10 7
 
 **没检查过：**
 
-- 没有真人进游戏玩过 0.6.0 和 0.7.0；超一线城市没有多人同时玩过；电梯没有在多人同时乘坐或高延迟下测过。
+- 没有真人进游戏玩过 0.6.0 到 0.8.0；大都市和立体城都没有多人同时玩过；电梯没有在多人同时乘坐或高延迟下测过。
 - 矿车从头开到尾是否顺畅；枪声。
 - 反应堆装上燃料后真正运行。
 - TaCZ、Mekanism 其他版本。

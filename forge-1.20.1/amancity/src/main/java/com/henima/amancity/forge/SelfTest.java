@@ -25,7 +25,8 @@ import net.minecraftforge.event.server.ServerStartedEvent;
  *          monster loose next to a guard and checks that it gets killed. Guards must carry sword and bow (no TaCZ installed).
  *  guns  - the same world again with TaCZ: the guards saved earlier and those in new chunks must carry guns; then GunTest.
  *  after - the same world with TaCZ removed: everything loads and the guards are back to sword and bow.
- *  mega  - MegaTest, the megacity dimension.
+ *  mega  - MegaTest, the vertical city (its own dimension).
+ *  metro - MetroTest, the metropolis of the overworld.
  *  play  - PlayTest, with a real client. */
 final class SelfTest {
     private SelfTest() {}
@@ -36,10 +37,25 @@ final class SelfTest {
     private static Husk husk;
     private static final String MODE = System.getProperty("amancity.selftest", "city");
     private static GunTest range;
-    private static PlantTest mek; private static MegaTest mega;
+    private static PlantTest mek; private static MegaTest mega; private static MetroTest metro;
     private static LiftTest lift;
     static void fail(String why) { fails++; log("FAIL " + why); }
     static void log(String s) { System.out.println("[selftest] " + s); }
+
+    /** real overworld terrain for planning cities outside the game: quick estimate every 16 blocks, 20 x 20 km, one file per seed;
+     *  and how far the estimate is from the exact height */
+    private static void heights() throws java.io.IOException {
+        net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator g = (net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator) level.getChunkSource().getGenerator(); int N = 1280;
+        for (long seed : new long[]{1, 2, 3, 4, 5, 6}) {
+            net.minecraft.world.level.levelgen.RandomState rs = net.minecraft.world.level.levelgen.RandomState.create(g.generatorSettings().value(), server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.NOISE), seed); long t0 = System.nanoTime(); short[] h = new short[N * N];
+            java.util.stream.IntStream.range(0, N).parallel().forEach(j -> { for (int i = 0; i < N; i++) h[j * N + i] = (short) Plans.depth(rs, (i - N / 2) * 16, (j - N / 2) * 16); });
+            java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(h.length * 2); for (short v : h) b.putShort(v); java.nio.file.Files.write(java.nio.file.Path.of("heights-" + seed + ".bin"), b.array()); long t1 = System.nanoTime();
+            StringBuilder q = new StringBuilder(); java.util.Random r = new java.util.Random(seed); double e = 0, ab = 0; int n = 2500, wet = 0; int[] ds = new int[n];
+            for (int k = 0; k < n; k++) { int i = r.nextInt(N), j = r.nextInt(N), t = g.getBaseHeight((i - N / 2) * 16, (j - N / 2) * 16, Heightmap.Types.OCEAN_FLOOR_WG, level, rs) - 1, a = h[j * N + i]; ds[k] = a - t; e += a - t; ab += Math.abs(a - t); if (a < 62 != t < 62) wet++; q.append(i).append(' ').append(j).append(' ').append(t).append(' ').append(a).append('\n'); }
+            java.nio.file.Files.writeString(java.nio.file.Path.of("exact-" + seed + ".txt"), q); java.util.Arrays.sort(ds);
+            log("heights " + seed + ": " + N * N + " estimates in " + (t1 - t0) / 1000000 + " ms; " + n + " exact ones in " + (System.nanoTime() - t1) / 1000000 + " ms; error mean " + String.format("%.1f", e / n) + " abs " + String.format("%.1f", ab / n) + ", 5% " + ds[n / 20] + " 50% " + ds[n / 2] + " 95% " + ds[n * 19 / 20] + ", land/water wrong " + wet);
+        }
+    }
 
     static void install() {
         MinecraftForge.EVENT_BUS.addListener(SelfTest::started);
@@ -50,6 +66,8 @@ final class SelfTest {
         level = server.overworld();
         log("mode " + MODE + ", guns linked: " + (Guns.link() != null));
         if (MODE.equals("play")) return;
+        if (MODE.equals("heights")) { try { heights(); } catch (Exception ex) { ex.printStackTrace(); fail("" + ex); } finish(); return; }
+        if (MODE.equals("metro")) { try { metro = MetroTest.start(server); } catch (Throwable ex) { ex.printStackTrace(); fail("exception " + ex); } if (metro == null) finish(); else t = 0; return; }
         if (MODE.equals("mega")) { try { mega = MegaTest.start(server); } catch (Throwable ex) { ex.printStackTrace(); fail("exception " + ex); } if (mega == null) finish(); else t = 0; return; }
         try {
             if (Guns.link() != null != MODE.equals("guns")) fail("gun link");
@@ -124,6 +142,7 @@ final class SelfTest {
         if (t < 0) return;
         t++;
         try {
+            if (metro != null) { if (metro.tick()) { metro = null; t = -1; finish(); } return; }
             if (mega != null) { if (mega.tick()) { mega = null; t = -1; finish(); } return; }
             if (mek != null) { if (mek.tick()) finish(); return; }
             if (lift != null && lift.tick()) lift = null;

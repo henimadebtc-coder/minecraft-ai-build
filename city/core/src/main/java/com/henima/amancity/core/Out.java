@@ -29,7 +29,7 @@ public abstract class Out {
         for (int x = ax; x <= bx; x++) for (int z = az; z <= bz; z++) for (int y = ay; y <= by; y++) put(x, y, z, s);
     }
     /** ask for a city NPC standing with its feet at (x, y, z); roles: resident, shopkeeper, chef, office,
-     *  police, soldier, farmer, monk. Only positions inside this chunk are used, so each NPC appears once. */
+     *  police, soldier, farmer, monk ... or "mob:cow" for an animal. Only positions inside this chunk are used, so each NPC appears once. */
     public final void npc(int x, int y, int z, String role) {
         if (x >= minX && x <= maxX && z >= minZ && z <= maxZ && y > minY && y < maxY - 2) spawn(x, y, z, role);
     }

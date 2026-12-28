@@ -5,4 +5,6 @@ package com.henima.amancity.core;
 public interface Sampler {
     int height(int x, int z);
     int seaLevel();
+    /** a quick estimate without the small bumps, for plans that look at thousands of places */
+    default int rough(int x, int z) { return height(x, z); }
 }

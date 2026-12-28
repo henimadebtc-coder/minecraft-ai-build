@@ -14,7 +14,25 @@ public final class WorldPlan {
     final ConcurrentHashMap<Long, Optional<City>> cities = new ConcurrentHashMap<>();
     final ConcurrentHashMap<Long, Optional<Village>> villages = new ConcurrentHashMap<>();
 
-    public WorldPlan(long seed, Sampler sampler) { this.seed = seed; this.sampler = sampler; }
+    /** metropolises: 0 = none, 1 = one within walking distance of the origin and more far away, 2 = only far away (worlds that
+     *  were started before there were any, so that nothing changes near places people know) */
+    final int metros; public static final int METRO_CELL = 24576, METRO_HALF = Metropolis.N * Metropolis.P / 2;
+    final ConcurrentHashMap<Long, Optional<int[]>> metroSites = new ConcurrentHashMap<>(); final ConcurrentHashMap<Long, Metropolis> metroPlans = new ConcurrentHashMap<>();
+    public WorldPlan(long seed, Sampler sampler) { this(seed, sampler, 0); }
+    public WorldPlan(long seed, Sampler sampler, int metros) { this.seed = seed; this.sampler = sampler; this.metros = metros; }
+    private Optional<int[]> metroSite(int a, int b) {
+        if (metros == 0 || metros == 2 && a == 0 && b == 0) return Optional.empty();
+        return metroSites.computeIfAbsent(key(a, b), k -> { if (a == 0 && b == 0) return Optional.ofNullable(Metropolis.find(sampler, seed, 0, 0, 5200, 7600)); Rand r = new Rand(Rand.hash(seed, 6006, a, b)); int[] p = Metropolis.find(sampler, seed, a * METRO_CELL + r.range(-3500, 3500), b * METRO_CELL + r.range(-3500, 3500), 0, 3500); return p == null || p[2] < 215 ? Optional.empty() : Optional.of(p); });
+    }
+    private int[] metroCell(int x, int z, int pad) { int a = Math.floorDiv(x + METRO_CELL / 2, METRO_CELL), b = Math.floorDiv(z + METRO_CELL / 2, METRO_CELL); Optional<int[]> s = metroSite(a, b); return s.isPresent() && Math.abs(x - s.get()[0]) < METRO_HALF + pad && Math.abs(z - s.get()[1]) < METRO_HALF + pad ? new int[]{a, b} : null; }
+    private Metropolis metro(int a, int b) { int[] s = metroSite(a, b).orElse(null); return s == null ? null : metroPlans.computeIfAbsent(key(a, b), k -> new Metropolis(s[0], s[1], seed, sampler, -64)); }
+    /** the metropolis whose square of 7 km contains (x, z), or null */
+    public Metropolis metroAt(int x, int z) { if (metros == 0) return null; int[] c = metroCell(x, z, 0); return c == null ? null : metro(c[0], c[1]); }
+    /** in the town itself? */
+    public Metropolis metroTown(int x, int z) { Metropolis m = metroAt(x, z); return m != null && m.contains(x, z, 30) ? m : null; }
+    public Metropolis metroNear(int x, int z) {
+        if (metros == 0) return null; int a = Math.floorDiv(x + METRO_CELL / 2, METRO_CELL), b = Math.floorDiv(z + METRO_CELL / 2, METRO_CELL), ba = 0, bb = 0; double d = 1e18; for (int r = 1; r <= 3 && d > 1e17; r++) for (int i = a - r; i <= a + r; i++) for (int j = b - r; j <= b + r; j++) { Optional<int[]> s = metroSite(i, j); if (s.isEmpty()) continue; double e = Math.hypot(s.get()[0] - x, s.get()[1] - z); if (e < d) { d = e; ba = i; bb = j; } } return d > 1e17 ? null : metro(ba, bb);
+    }
     static long key(int a, int b) { return ((long) a << 32) ^ (b & 0xffffffffL); }
 
     public Optional<City> city(int ci, int cj) {
@@ -24,7 +42,7 @@ public final class WorldPlan {
         Rand r = new Rand(Rand.hash(seed, 1001, ci, cj));
         boolean home = ci == 0 && cj == 0;
         if (!home && !r.chance(0.6)) return null;
-        for (int t = 0; t < (home ? 10 : 5); t++) { City c = tryCity(ci, cj, home, t, r); if (c != null) return c; }      // look for a site the terrain allows
+        for (int t = 0; t < (home ? 10 : 5); t++) { City c = tryCity(ci, cj, home, t, r); if (c != null) return metros > 0 && metroCell(c.cx, c.cz, c.extent() + City.BLEND + 60) != null ? null : c; }      // look for a site the terrain allows
         return null;
     }
     private City tryCity(int ci, int cj, boolean home, int t, Rand r) {
@@ -66,7 +84,7 @@ public final class WorldPlan {
     /** the industrial district that belongs to the city of this cell */
     public Optional<Site> site(int ci, int cj) {
         Optional<City> c = city(ci, cj); if (c.isEmpty()) return Optional.empty();
-        return sites.computeIfAbsent(key(ci, cj), k -> Optional.ofNullable(Site.find(c.get(), ci * CITY_CELL, cj * CITY_CELL, CITY_CELL, sampler)).map(s -> s.sample(sampler)));
+        return sites.computeIfAbsent(key(ci, cj), k -> Optional.ofNullable(Site.find(c.get(), ci * CITY_CELL, cj * CITY_CELL, CITY_CELL, sampler)).filter(s -> metros == 0 || metroCell((s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2, 330) == null).map(s -> s.sample(sampler)));
     }
 
     public Optional<Village> village(int vi, int vj) {
@@ -83,6 +101,7 @@ public final class WorldPlan {
             Optional<City> c = city(a, b);
             if (c.isPresent() && Math.hypot(c.get().cx - cx, c.get().cz - cz) < c.get().extent() + City.BLEND + R + Village.BLEND + 60) return null;
         }
+        Metropolis town = metroAt(cx, cz); if (town != null && town.contains(cx, cz, 55) || town != null && (town.contains(cx - 80, cz, 40) || town.contains(cx + 80, cz, 40) || town.contains(cx, cz - 80, 40) || town.contains(cx, cz + 80, 40) || town.river(cx, cz) < 130)) return null;
         Optional<Site> site = site(ci, cj); if (site.isPresent() && site.get().contains(cx, cz, R + Village.BLEND + Site.BLEND)) return null;
         int sea = sampler.seaLevel();
         int[] h = new int[9];
@@ -97,7 +116,11 @@ public final class WorldPlan {
         return new Village(cx, cz, R, s[4], Rand.hash(seed, 4004, vi, vj), cul);
     }
 
-    /** draw everything that touches this chunk column */
+    /** the metropolis is drawn separately, after the natural plants, so that no wild trees grow on its lawns and roofs. Returns
+     *  the metropolis if this chunk belongs to it */
+    public Metropolis generateMetro(Out o) { Metropolis m = metroAt((o.minX + o.maxX) / 2, (o.minZ + o.maxZ) / 2); if (m != null) m.generate(o); return m; }
+
+    /** draw everything else that touches this chunk column */
     public void generate(Out o) {
         int ci0 = Math.floorDiv(o.minX, CITY_CELL), cj0 = Math.floorDiv(o.minZ, CITY_CELL);
         for (int a = ci0 - 1; a <= ci0 + 1; a++) for (int b = cj0 - 1; b <= cj0 + 1; b++) {
@@ -114,6 +137,7 @@ public final class WorldPlan {
 
     /** is (x, z) inside a city or village (where monsters must not spawn)? */
     public boolean protectedAt(int x, int z) {
+        if (metroTown(x, z) != null) return true;
         int ci = Math.floorDiv(x, CITY_CELL), cj = Math.floorDiv(z, CITY_CELL);
         for (int a = ci - 1; a <= ci + 1; a++) for (int b = cj - 1; b <= cj + 1; b++) {
             Optional<City> c = city(a, b);
@@ -132,6 +156,7 @@ public final class WorldPlan {
     public List<int[]> nearby(int x, int z, boolean cityWanted, int count) {
         List<int[]> out = new ArrayList<>();
         if (cityWanted) {
+            Metropolis m = metroNear(x, z); if (m != null) { int[] d = m.door(m.spot("中央广场")); out.add(new int[]{d[0], d[2], 2800, 2, m.G}); }
             int ci = Math.floorDiv(x, CITY_CELL), cj = Math.floorDiv(z, CITY_CELL);
             for (int a = ci - 3; a <= ci + 3; a++) for (int b = cj - 3; b <= cj + 3; b++)
                 city(a, b).ifPresent(c -> out.add(new int[]{c.cx, c.cz, c.R, 1, c.G}));
@@ -145,6 +170,7 @@ public final class WorldPlan {
     }
     /** the culture of the city nearest to (x, z), "" if there is none in the neighbouring cells */
     public String cultureNear(int x, int z) {
+        if (metroTown(x, z) != null) return "cn";
         int ci = Math.floorDiv(x, CITY_CELL), cj = Math.floorDiv(z, CITY_CELL);
         String cul = ""; double best = 1e18;
         for (int a = ci - 1; a <= ci + 1; a++) for (int b = cj - 1; b <= cj + 1; b++) {
@@ -163,6 +189,7 @@ public final class WorldPlan {
     }
     public Optional<Site> siteOf(City c) { return site(Math.floorDiv(c.cx, CITY_CELL), Math.floorDiv(c.cz, CITY_CELL)); }
     public String cityType(int x, int z) {
+        if (metroAt(x, z) != null) return "超一线城市";
         for (int a = Math.floorDiv(x, CITY_CELL) - 1; a <= Math.floorDiv(x, CITY_CELL) + 1; a++)
             for (int b = Math.floorDiv(z, CITY_CELL) - 1; b <= Math.floorDiv(z, CITY_CELL) + 1; b++) {
                 Optional<City> c = city(a, b);

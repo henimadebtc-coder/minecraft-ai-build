@@ -51,6 +51,7 @@ public class Walk {
             if (y + Y0 < G - 5 && n.equals("minecraft:yellow_concrete")) { plat++; if (s) pg++; else miss.merge(((x + X0) / 40 * 40 + 5000) * 10000 + (z + Z0) / 40 * 40 + 5000, 1, Integer::sum); }
             if (y + Y0 == G + 9 && n.startsWith("yuushya:asphalt") && id(x, y + 1, z) == 0) { deck++; if (s) dg++; }
         }
+        if (a.length > 4) { int yy = Integer.parseInt(a[4]) - Y0, hit = 0, all = 0; for (int z = 1; z < L - 1; z++) for (int x = a.length > 6 ? Integer.parseInt(a[5]) : 1; x < (a.length > 6 ? Integer.parseInt(a[6]) : W - 1); x++) if (stand(x, yy, z)) { all++; if (seen.get((z * W + x) * H + yy)) hit++; } System.out.println("height " + a[4] + ": " + hit + " of " + all + " cells"); }
         System.out.println("reached cells " + t + "; lift stops " + got + "/" + stops + "; platform edge " + pg + "/" + plat + "; expressway " + dg + "/" + deck);
         miss.forEach((k, n) -> System.out.println("  missed platform near " + (k / 10000 - 5000) + "," + (k % 10000 - 5000) + ": " + n));
         Collections.shuffle(ex, new Random(1)); if (!ex.isEmpty()) System.out.println("missed lifts e.g. " + ex.subList(0, Math.min(8, ex.size())));

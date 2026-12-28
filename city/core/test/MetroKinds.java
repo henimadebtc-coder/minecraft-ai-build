@@ -1,0 +1,5 @@
+package com.henima.amancity.core;
+import java.util.*;
+/** lists one plot of every kind in the plan of a seed: input for MetroSeam */
+public class MetroKinds { public static void main(String[] a) throws Exception { java.lang.reflect.Method mk = Class.forName("MetroRun").getDeclaredMethod("make", int.class); mk.setAccessible(true); Metropolis m = (Metropolis) mk.invoke(null, Integer.parseInt(a[0])); Map<String, Metropolis.Plot> k = new TreeMap<>(); for (Metropolis.Plot p : m.plots) { String[] q = p.kind.split(":"); String n = q[0] + (q.length > 3 ? ":" + q[3] : q[0].equals("fabric") || q[0].equals("rows") ? ":" + q[1] : ""); int sz = (p.i1 - p.i0 + 1) * 10 + p.j1 - p.j0 + 1; k.putIfAbsent(n + " " + sz, p); }
+ for (var e : k.entrySet()) { Metropolis.Plot p = e.getValue(); if (p.kind.equals("airport")) continue; int n = Math.min(8, Math.max(p.x1 - p.x0, p.z1 - p.z0) / 16 + 3); System.out.println(e.getKey() + "|" + ((p.x0 >> 4) - (m.cx >> 4) - 1) + " " + ((p.z0 >> 4) - (m.cz >> 4) - 1) + " " + n); } } }

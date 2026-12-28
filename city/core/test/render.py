@@ -1,11 +1,11 @@
 """Render TestRun output: top-down map (top.bin) and 3D views of voxel areas (areaN.bin)."""
 import sys, struct, numpy as np, os
 from PIL import Image
-sys.path.insert(0, "/home/claude/yjar")
+import os; PREVIEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools", "preview"); sys.path.insert(0, PREVIEW)
 import mcr
 OUT = sys.argv[1]
 pal = open(OUT + "/palette.txt", encoding="utf-8").read().splitlines()
-YJ = "/home/claude/yjar/x/assets"
+YJ = os.environ.get("YUUSHYA_ASSETS", PREVIEW + "/x/assets")
 def resolve(s):
     for alt in s.split("|"):
         ns = alt.split(":")[0]

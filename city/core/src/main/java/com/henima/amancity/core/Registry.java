@@ -99,6 +99,7 @@ public final class Registry {
         add("waterworks", 99, 60, Services::waterworks);
         for (String k : Sky.GIANTS) add("giant_" + k, 99, 99, (o, l, r) -> Sky.tower(o, l, r, 230, k, "spire"));
         add("giant_flare", 214, 214, (o, l, r) -> Sky.tower(o, l, r, 230, "flare", "spire"));
+        for (String[] g : new String[][]{{"forbidden", "214", "326"}, {"square", "214", "158"}, {"jingshan", "214", "102"}, {"cityhall2", "99", "43"}, {"culture", "152", "99"}, {"expo", "211", "99"}, {"medical", "152", "99"}, {"circuit", "379", "264"}, {"zoo", "211", "152"}, {"nuclear", "326", "208"}, {"chemical", "267", "208"}, {"logistics", "211", "99"}, {"launch", "152", "152"}, {"barracks", "211", "152"}, {"garrison", "44", "44"}, {"prison", "99", "99"}, {"warehouse", "44", "44"}, {"arena2", "99", "99"}, {"field", "46", "46"}, {"pasture", "46", "46"}, {"orchard", "46", "46"}, {"farmstead", "46", "46"}, {"ponds", "46", "46"}}) { String k = g[0]; add(k, Integer.parseInt(g[1]), Integer.parseInt(g[2]), (o, l, r) -> Grand.draw(k, o, l, r.next(), 240)); }
         add("rainbow_estate", 44, 44, HongKong::rainbow);
     }
     public static boolean draw(String name, Out o, Lot lot, Rand r) {

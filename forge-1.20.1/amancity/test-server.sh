@@ -2,18 +2,25 @@
 # Runs the self test on real Forge 1.20.1 servers with the jar people download (needs $FORGE and Java 17):
 #   city  - no other mod;  guns - the same world with TaCZ;  after - the same world with TaCZ removed;
 #   mek - with Mekanism and its Generators: the industrial district, are the reactors real?
-#   mega - the megacity dimension; mega-again - loaded from disk; mega-world - a world of the type amancity:megacity;
+#   metro - the metropolis in the overworld; metro-again - loaded from disk; metro-old - as a world of 0.7 would see it;
+#   mega - the vertical city (dimension); mega-again - loaded from disk; mega-world - a world of the type amancity:megacity;
 #   mega-mek - the works level with Mekanism;
 #   guns on a fresh world with an older TaCZ;  town - with Yuushya Townscape, to see which of its block ids do not exist.
 set -eu
 JAR=$(ls "$PWD"/build/libs/amancity-forge-*.jar | grep -v sources | head -1)
 W=${RUNNER_TEMP:-/tmp}/city-server; rm -rf "$W"; mkdir -p "$W/mods" "$W/lib"; cd "$W"
-curl -fsSLo installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-$FORGE/forge-1.20.1-$FORGE-installer.jar"
+curl --retry 6 --retry-all-errors --retry-delay 10 -fsSLo installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-$FORGE/forge-1.20.1-$FORGE-installer.jar"
 java -jar installer.jar --installServer > install.log 2>&1 || { tail -20 install.log; exit 1; }
 python3 - <<'P'
 import json, urllib.parse, urllib.request
 API = "https://api.modrinth.com/v2"
-def get(url): return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "henimadebtc-coder/minecraft-ai-build CI"}))
+def get(url):
+    import io, time
+    for i in range(6):
+        try: return io.BytesIO(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "henimadebtc-coder/minecraft-ai-build CI"}), timeout=60).read())
+        except OSError as e:
+            if i == 5: raise
+            print("download again:", e); time.sleep(10 * (i + 1))
 def versions(p): return json.load(get(f"{API}/project/{p}/version?" + urllib.parse.urlencode({"game_versions": '["1.20.1"]', "loaders": '["forge"]'})))
 def fetch(v, folder):
     import os
@@ -50,6 +57,7 @@ phase() { # log name, mode, folder with extra mods
 		tail -25 "$1.log" | cut -c1-300
 	fi
 }
+if [ -n "${HEIGHTS:-}" ]; then phase heights heights ""; ls -la heights*; exit $bad; fi
 phase city city ""
 phase guns guns tacz
 phase after after ""
@@ -57,6 +65,13 @@ rm -rf world
 phase guns-old-tacz "guns -Damancity.selftest.old=1" tacz-old
 rm -rf world
 phase mek mek mek
+rm -rf world
+phase metro metro ""
+phase metro-again metro ""
+rm -f world/amancity_metropolis.txt
+phase metro-old "metro -Damancity.selftest.old=true" ""
+rm -rf world
+phase metro-mek metro mek
 rm -rf world
 phase mega mega ""
 phase mega-again mega ""

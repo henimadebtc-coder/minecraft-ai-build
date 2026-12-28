@@ -38,8 +38,14 @@ public final class ForgeOut extends Out {
     }
 
     @Override protected void text(int x, int y, int z, String[] lines) { CityLife.sign(level.getBlockEntity(new BlockPos(x, y, z)), lines); }
+    /** animals of the farms and the zoo; they stay for good */
+    static void animal(net.minecraft.world.level.ServerLevelAccessor acc, net.minecraft.server.level.ServerLevel l, int x, int y, int z, String id) {
+        net.minecraft.world.entity.EntityType<?> t = net.minecraft.world.entity.EntityType.byString("minecraft:" + id).orElse(null); if (t == null) { UNKNOWN.add("animal " + id); return; } net.minecraft.world.entity.Entity e = t.create(l); if (e == null) return; e.moveTo(x + .5, y, z + .5, acc.getRandom().nextFloat() * 360f, 0f);
+        if (e instanceof net.minecraft.world.entity.Mob m) { m.finalizeSpawn(acc, acc.getCurrentDifficultyAt(new BlockPos(x, y, z)), MobSpawnType.STRUCTURE, null, null); m.setPersistenceRequired(); } acc.addFreshEntity(e);
+    }
     /** create a citizen NPC during world generation (like village villagers) */
     @Override protected void spawn(int x, int y, int z, String role) {
+        if (role.startsWith("mob:")) { animal(level, level.getLevel(), x, y, z, role.substring(4)); return; }
         Citizen c = AmanCity.CITIZEN.get().create(level.getLevel());
         if (c == null) return;
         BlockPos p = new BlockPos(x, y, z);

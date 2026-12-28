@@ -1,13 +1,13 @@
 """palette.txt -> palette.bin for vox.c: every block state as up to 12 coloured boxes plus light level.
 Usage: python3 voxprep.py <dir with palette.txt>"""
 import sys, os, struct, json
-sys.path.insert(0, "/home/claude/yjar")
+import os; PREVIEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools", "preview"); sys.path.insert(0, PREVIEW)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vanilla_colors as vc
 try: import mcr                      # reads real Yuushya models; without that jar the vanilla fallbacks are shown
 except ImportError: mcr = None
-A = "/home/claude/yjar/x/assets"
-AB = "/home/claude/minecraft-ai-build/mod/src/main/resources/assets"
+A = os.environ.get("YUUSHYA_ASSETS", PREVIEW + "/x/assets")
+AB = PREVIEW + "/../../mod/src/main/resources/assets"
 MOD = {"mekanism": (92, 104, 110), "mekanismgenerators": (110, 120, 126)}
 def exists(ns, n): return ns in MOD and "MEK" in os.environ or mcr is not None and os.path.exists(f"{A}/{ns}/blockstates/{n}.json")
 def resolve(s):
