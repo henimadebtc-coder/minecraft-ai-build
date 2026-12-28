@@ -50,6 +50,7 @@ phase() { # log name, mode, folder with extra mods
 		tail -25 "$1.log" | cut -c1-300
 	fi
 }
+if [ -n "${HEIGHTS:-}" ]; then phase heights heights ""; ls -la heights*; exit $bad; fi
 phase city city ""
 phase guns guns tacz
 phase after after ""
