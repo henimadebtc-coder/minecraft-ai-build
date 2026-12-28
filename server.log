@@ -1,0 +1,819 @@
+2026-12-28 08:08:57,586 main WARN Advanced terminal features are not available in this environment
+[08:08:57] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserver, --fml.forgeVersion, 47.4.32, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412, --nogui]
+[08:08:57] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 17.0.21.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1020-azure
+[08:08:58] [main/WARN] [ne.mi.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/_temp/city-client/server/config/fml.toml is not correct. Correcting
+[08:08:58] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[08:08:58] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowLogHelpMessage] was corrected from null to true
+[08:08:58] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[08:08:58] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowShowCPU] was corrected from null to false
+[08:08:58] [main/INFO] [ne.mi.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserver
+[08:08:58] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/home/runner/work/_temp/city-client/server/libraries/org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar%2365!/ Service=ModLauncher Env=SERVER
+[08:08:58] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/work/_temp/city-client/server/libraries/net/minecraftforge/fmlcore/1.20.1-47.4.32/fmlcore-1.20.1-47.4.32.jar is missing mods.toml file
+[08:08:58] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/work/_temp/city-client/server/libraries/net/minecraftforge/javafmllanguage/1.20.1-47.4.32/javafmllanguage-1.20.1-47.4.32.jar is missing mods.toml file
+[08:08:58] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/work/_temp/city-client/server/libraries/net/minecraftforge/lowcodelanguage/1.20.1-47.4.32/lowcodelanguage-1.20.1-47.4.32.jar is missing mods.toml file
+[08:08:58] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file /home/runner/work/_temp/city-client/server/libraries/net/minecraftforge/mclanguage/1.20.1-47.4.32/mclanguage-1.20.1-47.4.32.jar is missing mods.toml file
+[08:08:58] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/]: Found 8 dependencies adding them to mods collection
+[08:09:00] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[08:09:00] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserver' with arguments [--nogui]
+[08:09:01] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.3.6).
+[08:09:05] [modloading-worker-0/INFO] [ne.mi.co.ForgeMod/FORGEMOD]: Forge mod loading, version 47.4.32, for MC 1.20.1 with MCP 20230612.114412
+[08:09:05] [modloading-worker-0/INFO] [ne.mi.co.MinecraftForge/FORGE]: MinecraftForge v47.4.32 Initialized
+[08:09:05] [modloading-worker-0/INFO] [co.he.am.fo.Guns/]: [amancity] TaCZ found: police and soldiers carry guns
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/_temp/city-client/server/config/tacz-common.toml is not correct. Correcting
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun.DefaultGunFireSoundDistance was corrected from null to its default, 64. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun.DefaultGunSilenceSoundDistance was corrected from null to its default, 16. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun.DefaultGunOtherSoundDistance was corrected from null to its default, 16. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun.EnableGunSoundAnger was corrected from null to its default, true. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun.DefaultGunSoundNeutralMobAngerDistance was corrected from null to its default, 24. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun.DefaultGunSoundHostileMobAngerDistance was corrected from null to its default, 32. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun.CreativePlayerConsumeAmmo was corrected from null to its default, true. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun.AutoReloadWhenRespawn was corrected from null to its default, false. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.ExplosiveAmmoDestroysBlock was corrected from null to its default, true. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.ExplosiveAmmoFire was corrected from null to its default, false. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.ExplosiveAmmoKnockBack was corrected from null to its default, true. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.ExplosiveAmmoVisibleDistance was corrected from null to its default, 192. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.PassThroughBlocks was corrected from null to its default, []. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.DestroyGlass was corrected from null to its default, true. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.DestroyBlocks was corrected from null to its default, [#forge:glass, #forge:glass_panes]. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.DestroyBlockHardnessThreshold was corrected from null to its default, 1.0. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.IgniteBlock was corrected from null to its default, true. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.IgniteEntity was corrected from null to its default, true. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.IgnoreTeamFriendlyFire was corrected from null to its default, false. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.EnableBulletDamageIgnoreList was corrected from null to its default, false. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.BulletDamageIgnoreList was corrected from null to its default, [minecraft:painting, minecraft:item_frame, minecraft:glow_item_frame]. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key ammo.GlobalBulletSpeedModifier was corrected from null to its default, 2.0. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key other was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key other.DefaultPackDebug was corrected from null to its default, false. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key other.TargetSoundDistance was corrected from null to its default, 128. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key other.ServerHitboxOffset was corrected from null to its default, 3.0. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key other.ServerHitboxLatencyFix was corrected from null to its default, true. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key other.ServerHitboxLatencyMaxSaveMs was corrected from null to its default, 1000.0. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/_temp/city-client/server/config/Mekanism/common.toml is not correct. Correcting
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key common was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key common.energyType was corrected from null to its default, FORGE_ENERGY. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key common.temperatureUnit was corrected from null to its default, KELVIN. 
+[08:09:06] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key common.enableDecayTimers was corrected from null to its default, true. 
+[08:09:06] [modloading-worker-0/INFO] [me.co.Mekanism/]: Version 10.4.16 initializing...
+[08:09:06] [modloading-worker-0/INFO] [me.co.Mekanism/]: Loaded 'Mekanism: Generators' module.
+[08:09:06] [modloading-worker-0/INFO] [me.co.Mekanism/]: Fake player readout: UUID = 46e82cd0-d480-3d48-800a-77431ede078e, name = [Mekanism]
+[08:09:06] [modloading-worker-0/INFO] [me.co.Mekanism/]: Mod loaded.
+[08:09:07] [main/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:shoot_cool_down for minecraft:living_entity
+[08:09:07] [main/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:melee_cool_down for minecraft:living_entity
+[08:09:07] [main/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:reload_state for minecraft:living_entity
+[08:09:07] [main/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:aiming_progress for minecraft:living_entity
+[08:09:07] [main/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:draw_cool_down for minecraft:living_entity
+[08:09:07] [main/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:is_aiming for minecraft:living_entity
+[08:09:07] [main/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:sprint_time for minecraft:living_entity
+[08:09:07] [main/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:is_bolting for minecraft:living_entity
+[08:09:07] [main/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:throwable_using for minecraft:living_entity
+[08:09:07] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[08:09:07] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Found status: UP_TO_DATE Current: 47.4.32 Target: null
+[08:09:08] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[08:09:08] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/_temp/city-client/server/libraries/net/minecraft/server/1.20.1-20230612.114412/server-1.20.1-20230612.114412-srg.jar%23109!/assets/.mcassetsroot' uses unexpected schema
+[08:09:08] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/_temp/city-client/server/libraries/net/minecraft/server/1.20.1-20230612.114412/server-1.20.1-20230612.114412-srg.jar%23109!/data/.mcassetsroot' uses unexpected schema
+[08:09:08] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/_temp/city-client/server/tacz/tacz-pre.toml is not correct. Correcting
+[08:09:08] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gunpack was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:08] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gunpack.DefaultPackDebug was corrected from null to its default, false. 
+[08:09:08] [main/INFO] [tacz/]: Exporting resource pack /assets/tacz/custom/tacz_default_gun to /home/runner/work/_temp/city-client/server/tacz/tacz_default_gun
+[08:09:09] [main/INFO] [tacz/GunPackFinder]: Start scanning for gun packs in /home/runner/work/_temp/city-client/server/tacz
+[08:09:09] [main/INFO] [tacz/GunPackFinder]: - tacz_default_gun, Main namespace: tacz
+[08:09:09] [main/INFO] [tacz/GunPackFinder]: Found 1 possible gunpack(s) and added them to resource set.
+[08:09:09] [main/INFO] [minecraft/MinecraftServer]: Found new data pack tacz_resources, loading it automatically
+[08:09:10] [main/INFO] [minecraft/RecipeManager]: Loaded 34 recipes
+[08:09:10] [main/INFO] [minecraft/AdvancementList]: Loaded 1391 advancements
+[08:09:11] [main/INFO] [tacz/]: Prepared gun pack sync: 205759 bytes -> 27299 compressed bytes, 1 part(s)
+[08:09:11] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[08:09:11] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[08:09:11] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[08:09:11] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[08:09:11] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[08:09:11] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[08:09:11] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[08:09:11] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[08:09:11] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[08:09:11] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./world/serverconfig/tacz-server.toml is not correct. Correcting
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key interact_key was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key interact_key.InteractKeyWhitelistBlocks was corrected from null to its default, []. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key interact_key.InteractKeyWhitelistEntities was corrected from null to its default, []. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key interact_key.InteractKeyBlacklistBlocks was corrected from null to its default, []. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key interact_key.InteractKeyBlacklistEntities was corrected from null to its default, []. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun_pegboard was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun_pegboard.GunPegboardWhitelistItems was corrected from null to its default, []. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun_pegboard.GunPegboardBlacklistItems was corrected from null to its default, []. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key base_multiplier was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key base_multiplier.DamageBaseMultiplier was corrected from null to its default, 1.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key base_multiplier.ArmorIgnoreBaseMultiplier was corrected from null to its default, 1.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key base_multiplier.HeadShotBaseMultiplier was corrected from null to its default, 1.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key base_multiplier.WeightSpeedMultiplier was corrected from null to its default, 0.015. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.HeadShotAABB was corrected from null to its default, []. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.AmmoBoxStackSize was corrected from null to its default, 3. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.ClientGunPackDownloadUrls was corrected from null to its default, []. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.EnableCrawl was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.EnableCrawlWithoutGun was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.CrawlMaxUpAngle was corrected from null to its default, 45.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.CrawlMaxDownAngle was corrected from null to its default, 30.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.UseHipFireInaccuracyWhileAirborne was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.EnableDefaultGunSmithTableFilter was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.BulletHitBlockEffectSendDistance was corrected from null to its default, 128. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.ServerShootNetworkCheck was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.ServerShootCooldownCheck was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./world/serverconfig/forge-server.toml is not correct. Correcting
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.useItemWithDurationZero was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/_temp/city-client/server/config/Mekanism/general.toml is not correct. Correcting
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.logPackets was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.allowChunkloading was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.easyMinerFilters was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.blockDeactivationDelay was corrected from null to its default, 60. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.cardboardModBlacklist was corrected from null to its default, []. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.transmitterAlloyUpgrade was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.maxUpgradeMultiplier was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.boilerWaterConductivity was corrected from null to its default, 0.7. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.heatPerFuelTick was corrected from null to its default, 400.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.fuelwoodTickMultiplier was corrected from null to its default, 1. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.resistiveHeaterEfficiency was corrected from null to its default, 0.6. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.superheatingHeatTransfer was corrected from null to its default, 1.6E7. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.maxSolarNeutronActivatorRate was corrected from null to its default, 64. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.dynamic_tank was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.dynamic_tank.fluidPerTank was corrected from null to its default, 350000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.dynamic_tank.chemicalPerTank was corrected from null to its default, 16000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.auto_eject was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.auto_eject.fluid was corrected from null to its default, 1024. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.auto_eject.chemical was corrected from null to its default, 1024. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.auto_eject.dumpExcessKeepRatio was corrected from null to its default, 0.9. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.prefilled was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.prefilled.fluidTanks was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.prefilled.gasTanks was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.prefilled.infusionTanks was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.prefilled.pigmentTanks was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.prefilled.slurryTanks was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.energy_conversion was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.energy_conversion.blacklistIC2 was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.energy_conversion.euConversionRate was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.energy_conversion.blacklistForge was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.energy_conversion.feConversionRate was corrected from null to its default, 2.5000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.energy_conversion.blacklistFluxNetworks was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.energy_conversion.HydrogenEnergyDensity was corrected from null to its default, 200. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.energy_conversion.maxEnergyPerSteam was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.radiation was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.radiation.radiationEnabled was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.radiation.chunkCheckRadius was corrected from null to its default, 5. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.radiation.sourceDecayRate was corrected from null to its default, 0.9995. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.radiation.targetDecayRate was corrected from null to its default, 0.9995. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.radiation.negativeEffectsMinSeverity was corrected from null to its default, 0.1. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.radiation.radioactiveWasteBarrelMaxGas was corrected from null to its default, 512000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.radiation.radioactiveWasteBarrelProcessTicks was corrected from null to its default, 20. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.radiation.radioactiveWasteBarrelDecayAmount was corrected from null to its default, 1. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.digital_miner was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.digital_miner.silkMultiplier was corrected from null to its default, 12. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.digital_miner.maxRadius was corrected from null to its default, 32. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.digital_miner.ticksPerMine was corrected from null to its default, 80. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.laser was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.laser.aestheticWorldDamage was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.laser.range was corrected from null to its default, 64. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.laser.energyNeededPerHardness was corrected from null to its default, 100000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.laser.energyPerDamage was corrected from null to its default, 2500. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.oredictionificator was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.oredictionificator.validItemFilters was corrected from null to its default, [forge:dusts/, forge:ingots/, forge:nuggets/, forge:ores/, forge:raw_materials/, forge:storage_blocks/]. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.pump was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.pump.maxPumpRange was corrected from null to its default, 80. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.pump.pumpWaterSources was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.pump.pumpHeavyWaterAmount was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.pump.maxPlenisherNodes was corrected from null to its default, 4000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.quantum_entangloporter was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.quantum_entangloporter.energyBuffer was corrected from null to its default, 256000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.quantum_entangloporter.fluidBuffer was corrected from null to its default, 256000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.quantum_entangloporter.chemicalBuffer was corrected from null to its default, 8192000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.security was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.security.allowProtection was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.security.opsBypassRestrictions was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.nutritional_paste was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.nutritional_paste.saturation was corrected from null to its default, 0.8. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.nutritional_paste.mbPerFood was corrected from null to its default, 50. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.boiler was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.boiler.waterPerTank was corrected from null to its default, 16000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.boiler.steamPerTank was corrected from null to its default, 160000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.boiler.heatedCoolantPerTank was corrected from null to its default, 256000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.boiler.cooledCoolantPerTank was corrected from null to its default, 256000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.thermal_evaporation was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.thermal_evaporation.heatDissipation was corrected from null to its default, 0.02. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.thermal_evaporation.tempMultiplier was corrected from null to its default, 0.4. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.thermal_evaporation.solarMultiplier was corrected from null to its default, 0.2. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.thermal_evaporation.heatCapacity was corrected from null to its default, 100.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.thermal_evaporation.fluidPerTank was corrected from null to its default, 64000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.thermal_evaporation.outputTankCapacity was corrected from null to its default, 10000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.sps was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.sps.inputPerAntimatter was corrected from null to its default, 1000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.sps.outputTankCapacity was corrected from null to its default, 1000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key general.sps.energyPerInput was corrected from null to its default, 1000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/_temp/city-client/server/config/Mekanism/gear.toml is not correct. Correcting
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.atomic_disassembler was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.atomic_disassembler.energyUsage was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.atomic_disassembler.energyUsageWeapon was corrected from null to its default, 2000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.atomic_disassembler.miningCount was corrected from null to its default, 128. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.atomic_disassembler.slowMode was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.atomic_disassembler.fastMode was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.atomic_disassembler.veinMining was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.atomic_disassembler.minDamage was corrected from null to its default, 4. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.atomic_disassembler.maxDamage was corrected from null to its default, 20. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.atomic_disassembler.attackSpeed was corrected from null to its default, -2.4. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.atomic_disassembler.maxEnergy was corrected from null to its default, 1000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.atomic_disassembler.chargeRate was corrected from null to its default, 5000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.configurator was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.configurator.maxEnergy was corrected from null to its default, 60000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.configurator.chargeRate was corrected from null to its default, 300. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.configurator.energyPerConfigure was corrected from null to its default, 400. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.configurator.energyPerItem was corrected from null to its default, 8. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.electric_bow was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.electric_bow.maxEnergy was corrected from null to its default, 120000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.electric_bow.chargeRate was corrected from null to its default, 600. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.electric_bow.energyUsage was corrected from null to its default, 120. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.electric_bow.energyUsageFire was corrected from null to its default, 1200. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.energy_tablet was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.energy_tablet.maxEnergy was corrected from null to its default, 1000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.energy_tablet.chargeRate was corrected from null to its default, 5000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.flamethrower was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.flamethrower.maxGas was corrected from null to its default, 24000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.flamethrower.fillRate was corrected from null to its default, 16. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.flamethrower.destroyItems was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.free_runner was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.free_runner.fallEnergyCost was corrected from null to its default, 50. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.free_runner.fallDamageReductionRatio was corrected from null to its default, 1.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.free_runner.maxEnergy was corrected from null to its default, 64000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.free_runner.chargeRate was corrected from null to its default, 320. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.free_runner.armored was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.free_runner.armored.armor was corrected from null to its default, 3. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.free_runner.armored.toughness was corrected from null to its default, 2.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.free_runner.armored.knockbackResistance was corrected from null to its default, 0.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.jetpack was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.jetpack.maxGas was corrected from null to its default, 24000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.jetpack.fillRate was corrected from null to its default, 16. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.jetpack.armored was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.jetpack.armored.armor was corrected from null to its default, 8. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.jetpack.armored.toughness was corrected from null to its default, 2.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.jetpack.armored.knockbackResistance was corrected from null to its default, 0.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.network_reader was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.network_reader.maxEnergy was corrected from null to its default, 60000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.network_reader.chargeRate was corrected from null to its default, 300. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.network_reader.energyUsage was corrected from null to its default, 400. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.portable_teleporter was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.portable_teleporter.maxEnergy was corrected from null to its default, 1000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.portable_teleporter.chargeRate was corrected from null to its default, 5000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.portable_teleporter.delay was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.scuba_tank was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.scuba_tank.maxGas was corrected from null to its default, 24000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.scuba_tank.fillRate was corrected from null to its default, 16. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.seismic_reader was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.seismic_reader.maxEnergy was corrected from null to its default, 12000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.seismic_reader.chargeRate was corrected from null to its default, 60. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.seismic_reader.energyUsage was corrected from null to its default, 250. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.canteen was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.canteen.maxStorage was corrected from null to its default, 64000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.canteen.transferRate was corrected from null to its default, 128. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.energyUsage was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.energyUsageSilk was corrected from null to its default, 100. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.energyUsageWeapon was corrected from null to its default, 2000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.energyUsageTeleport was corrected from null to its default, 1000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.maxTeleportReach was corrected from null to its default, 100. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.baseDamage was corrected from null to its default, 4. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.attackSpeed was corrected from null to its default, -2.4. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.baseEfficiency was corrected from null to its default, 4.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.baseEnergyCapacity was corrected from null to its default, 16000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.chargeRate was corrected from null to its default, 100000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.energyUsageHoe was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.energyUsageShovel was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.energyUsageAxe was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.energyUsageShearEntity was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekatool.extendedMining was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.baseEnergyCapacity was corrected from null to its default, 16000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.chargeRate was corrected from null to its default, 100000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.baseJumpEnergyUsage was corrected from null to its default, 1000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.elytraEnergyUsage was corrected from null to its default, 32000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.energyUsagePotionTick was corrected from null to its default, 40000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.energyUsageMagicReduce was corrected from null to its default, 1000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.energyUsageFall was corrected from null to its default, 50. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.energyUsageSprintBoost was corrected from null to its default, 100. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.energyUsageGravitationalModulation was corrected from null to its default, 1000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.inventoryChargeRate was corrected from null to its default, 10000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.solarRechargingRate was corrected from null to its default, 500. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.energyUsageVisionEnhancement was corrected from null to its default, 500. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.energyUsageHydrostaticRepulsion was corrected from null to its default, 500. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.energyUsageNutritionalInjection was corrected from null to its default, 20000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.energyUsageDamage was corrected from null to its default, 100000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.energyUsageItemAttraction was corrected from null to its default, 250. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.gravitationalVibrations was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.nutritionalMaxStorage was corrected from null to its default, 128000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.nutritionalTransferRate was corrected from null to its default, 256. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.jetpackMaxStorage was corrected from null to its default, 48000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.jetpackTransferRate was corrected from null to its default, 256. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.helmetArmor was corrected from null to its default, 3. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.bodyArmorArmor was corrected from null to its default, 8. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.pantsArmor was corrected from null to its default, 6. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.bootsArmor was corrected from null to its default, 3. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.toughness was corrected from null to its default, 3.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.knockbackResistance was corrected from null to its default, 0.10000000149011612. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.damage_absorption was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.damage_absorption.fallDamageReductionRatio was corrected from null to its default, 1.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.damage_absorption.magicDamageReductionRatio was corrected from null to its default, 1.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.damage_absorption.unspecifiedDamageReductionRatio was corrected from null to its default, 1.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gear.mekasuit.damage_absorption.damageReductionRatio was corrected from null to its default, [minecraft:cactus,1.0, minecraft:cramming,1.0, minecraft:dragon_breath,1.0, minecraft:dry_out,1.0, minecraft:fall,1.0, minecraft:falling_anvil,1.0, minecraft:falling_block,1.0, minecraft:falling_stalactite,1.0, minecraft:fly_into_wall,1.0, minecraft:freeze,1.0, minecraft:generic,1.0, minecraft:hot_floor,1.0, minecraft:in_fire,1.0, minecraft:in_wall,1.0, minecraft:lava,1.0, minecraft:lightning_bolt,1.0, minecraft:on_fire,1.0, minecraft:sonic_boom,0.75, minecraft:stalagmite,1.0, minecraft:sweet_berry_bush,1.0, minecraft:wither,1.0]. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/_temp/city-client/server/config/Mekanism/machine-storage.toml is not correct. Correcting
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.enrichmentChamber was corrected from null to its default, 20000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.osmiumCompressor was corrected from null to its default, 80000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.combiner was corrected from null to its default, 40000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.crusher was corrected from null to its default, 20000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.metallurgicInfuser was corrected from null to its default, 20000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.purificationChamber was corrected from null to its default, 80000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.energizedSmelter was corrected from null to its default, 20000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.digitalMiner was corrected from null to its default, 50000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.electricPump was corrected from null to its default, 40000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.chargePad was corrected from null to its default, 2048000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.rotaryCondensentrator was corrected from null to its default, 20000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.oxidationChamber was corrected from null to its default, 80000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.chemicalInfuser was corrected from null to its default, 80000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.chemicalInjectionChamber was corrected from null to its default, 160000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.electrolyticSeparator was corrected from null to its default, 160000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.precisionSawmill was corrected from null to its default, 20000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.chemicalDissolutionChamber was corrected from null to its default, 160000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.chemicalWasher was corrected from null to its default, 80000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.chemicalCrystallizer was corrected from null to its default, 160000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.seismicVibrator was corrected from null to its default, 20000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.pressurizedReactionBase was corrected from null to its default, 2000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.fluidicPlenisher was corrected from null to its default, 40000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.laser was corrected from null to its default, 2000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.laserAmplifier was corrected from null to its default, 5000000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.laserTractorBeam was corrected from null to its default, 5000000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.formulaicAssemblicator was corrected from null to its default, 40000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.teleporter was corrected from null to its default, 5000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.modificationStation was corrected from null to its default, 40000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.isotopicCentrifuge was corrected from null to its default, 80000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.nutritionalLiquifier was corrected from null to its default, 40000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.antiprotonicNucleosynthesizer was corrected from null to its default, 1000000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.pigmentExtractor was corrected from null to its default, 40000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.pigmentMixer was corrected from null to its default, 80000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.paintingMachine was corrected from null to its default, 40000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.spsPort was corrected from null to its default, 1000000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.dimensionalStabilizer was corrected from null to its default, 40000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/_temp/city-client/server/config/Mekanism/tiers.toml is not correct. Correcting
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.energy_cubes was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.energy_cubes.basicStorage was corrected from null to its default, 4000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.energy_cubes.basicOutput was corrected from null to its default, 4000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.energy_cubes.advancedStorage was corrected from null to its default, 16000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.energy_cubes.advancedOutput was corrected from null to its default, 16000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.energy_cubes.eliteStorage was corrected from null to its default, 64000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.energy_cubes.eliteOutput was corrected from null to its default, 64000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.energy_cubes.ultimateStorage was corrected from null to its default, 256000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.energy_cubes.ultimateOutput was corrected from null to its default, 256000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.energy_cubes.creativeStorage was corrected from null to its default, 18446744073709551615.9999. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.energy_cubes.creativeOutput was corrected from null to its default, 18446744073709551615.9999. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.fluid_tanks was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.fluid_tanks.basicStorage was corrected from null to its default, 32000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.fluid_tanks.basicOutput was corrected from null to its default, 1000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.fluid_tanks.advancedStorage was corrected from null to its default, 64000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.fluid_tanks.advancedOutput was corrected from null to its default, 4000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.fluid_tanks.eliteStorage was corrected from null to its default, 128000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.fluid_tanks.eliteOutput was corrected from null to its default, 16000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.fluid_tanks.ultimateStorage was corrected from null to its default, 256000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.fluid_tanks.ultimateOutput was corrected from null to its default, 64000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.fluid_tanks.creativeStorage was corrected from null to its default, 2147483647. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.fluid_tanks.creativeOutput was corrected from null to its default, 1073741823. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.chemical_tanks was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.chemical_tanks.basicStorage was corrected from null to its default, 64000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.chemical_tanks.basicOutput was corrected from null to its default, 1000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.chemical_tanks.advancedStorage was corrected from null to its default, 256000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.chemical_tanks.advancedOutput was corrected from null to its default, 16000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.chemical_tanks.eliteStorage was corrected from null to its default, 1024000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.chemical_tanks.eliteOutput was corrected from null to its default, 128000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.chemical_tanks.ultimateStorage was corrected from null to its default, 8192000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.chemical_tanks.ultimateOutput was corrected from null to its default, 512000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.chemical_tanks.creativeStorage was corrected from null to its default, 9223372036854775807. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.chemical_tanks.creativeOutput was corrected from null to its default, 4611686018427387903. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.bins was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.bins.basicStorage was corrected from null to its default, 4096. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.bins.advancedStorage was corrected from null to its default, 8192. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.bins.eliteStorage was corrected from null to its default, 32768. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.bins.ultimateStorage was corrected from null to its default, 262144. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.bins.creativeStorage was corrected from null to its default, 2147483647. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.induction was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.induction.basicStorage was corrected from null to its default, 8000000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.induction.advancedStorage was corrected from null to its default, 64000000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.induction.eliteStorage was corrected from null to its default, 512000000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.induction.ultimateStorage was corrected from null to its default, 4000000000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.induction.basicOutput was corrected from null to its default, 256000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.induction.advancedOutput was corrected from null to its default, 2048000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.induction.eliteOutput was corrected from null to its default, 16384000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.induction.ultimateOutput was corrected from null to its default, 131072000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.energy was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.energy.basicCapacity was corrected from null to its default, 8000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.energy.advancedCapacity was corrected from null to its default, 128000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.energy.eliteCapacity was corrected from null to its default, 1024000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.energy.ultimateCapacity was corrected from null to its default, 8192000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.fluid was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.fluid.basicCapacity was corrected from null to its default, 2000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.fluid.basicPullAmount was corrected from null to its default, 250. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.fluid.advancedCapacity was corrected from null to its default, 8000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.fluid.advancedPullAmount was corrected from null to its default, 1000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.fluid.eliteCapacity was corrected from null to its default, 32000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.fluid.elitePullAmount was corrected from null to its default, 8000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.fluid.ultimateCapacity was corrected from null to its default, 128000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.fluid.ultimatePullAmount was corrected from null to its default, 32000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.chemical was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.chemical.basicCapacity was corrected from null to its default, 4000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.chemical.basicPullAmount was corrected from null to its default, 750. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.chemical.advancedCapacity was corrected from null to its default, 16000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.chemical.advancedPullAmount was corrected from null to its default, 2000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.chemical.eliteCapacity was corrected from null to its default, 256000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.chemical.elitePullAmount was corrected from null to its default, 64000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.chemical.ultimateCapacity was corrected from null to its default, 1024000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.chemical.ultimatePullAmount was corrected from null to its default, 256000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.items was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.items.basicPullAmount was corrected from null to its default, 1. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.items.basicSpeed was corrected from null to its default, 5. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.items.advancedPullAmount was corrected from null to its default, 16. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.items.advancedSpeed was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.items.elitePullAmount was corrected from null to its default, 32. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.items.eliteSpeed was corrected from null to its default, 20. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.items.ultimatePullAmount was corrected from null to its default, 64. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.items.ultimateSpeed was corrected from null to its default, 50. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.heat was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.heat.basicInverseConduction was corrected from null to its default, 5.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.heat.basicHeatCapacity was corrected from null to its default, 1.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.heat.basicInsulation was corrected from null to its default, 10.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.heat.advancedInverseConduction was corrected from null to its default, 5.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.heat.advancedHeatCapacity was corrected from null to its default, 1.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.heat.advancedInsulation was corrected from null to its default, 400.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.heat.eliteInverseConduction was corrected from null to its default, 5.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.heat.eliteHeatCapacity was corrected from null to its default, 1.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.heat.eliteInsulation was corrected from null to its default, 8000.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.heat.ultimateInverseConduction was corrected from null to its default, 5.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.heat.ultimateHeatCapacity was corrected from null to its default, 1.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key tier.transmitters.heat.ultimateInsulation was corrected from null to its default, 100000.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/_temp/city-client/server/config/Mekanism/machine-usage.toml is not correct. Correcting
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.enrichmentChamber was corrected from null to its default, 50. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.osmiumCompressor was corrected from null to its default, 100. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.combiner was corrected from null to its default, 50. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.crusher was corrected from null to its default, 50. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.metallurgicInfuser was corrected from null to its default, 50. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.purificationChamber was corrected from null to its default, 200. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.energizedSmelter was corrected from null to its default, 50. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.digitalMiner was corrected from null to its default, 1000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.electricPump was corrected from null to its default, 100. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.chargePad was corrected from null to its default, 1024000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.rotaryCondensentrator was corrected from null to its default, 50. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.oxidationChamber was corrected from null to its default, 200. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.chemicalInfuser was corrected from null to its default, 200. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.chemicalInjectionChamber was corrected from null to its default, 400. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.precisionSawmill was corrected from null to its default, 50. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.chemicalDissolutionChamber was corrected from null to its default, 400. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.chemicalWasher was corrected from null to its default, 200. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.chemicalCrystallizer was corrected from null to its default, 400. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.seismicVibrator was corrected from null to its default, 50. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.pressurizedReactionBase was corrected from null to its default, 5. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.fluidicPlenisher was corrected from null to its default, 100. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.laser was corrected from null to its default, 10000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.formulaicAssemblicator was corrected from null to its default, 100. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.modificationStation was corrected from null to its default, 100. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.isotopicCentrifuge was corrected from null to its default, 200. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.nutritionalLiquifier was corrected from null to its default, 200. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.antiprotonicNucleosynthesizer was corrected from null to its default, 100000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.pigmentExtractor was corrected from null to its default, 200. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.pigmentMixer was corrected from null to its default, 200. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.paintingMachine was corrected from null to its default, 100. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.dimensionalStabilizer was corrected from null to its default, 5000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.teleporter was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.teleporter.teleporterBase was corrected from null to its default, 1000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.teleporter.teleporterDistance was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key usage.teleporter.teleporterDimensionPenalty was corrected from null to its default, 10000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/_temp/city-client/server/config/Mekanism/world.toml is not correct. Correcting
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.enableRegeneration was corrected from null to its default, false. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.userWorldGenVersion was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.small was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.small.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.small.perChunk was corrected from null to its default, 14. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.small.maxVeinSize was corrected from null to its default, 4. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.small.discardChanceOnAirExposure was corrected from null to its default, 0.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.small.shape was corrected from null to its default, TRAPEZOID. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.small.minInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.small.minInclusive.type was corrected from null to its default, ABSOLUTE. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.small.minInclusive.value was corrected from null to its default, -20. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.small.maxInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.small.maxInclusive.type was corrected from null to its default, ABSOLUTE. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.small.maxInclusive.value was corrected from null to its default, 94. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.small.plateau was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.large was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.large.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.large.perChunk was corrected from null to its default, 12. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.large.maxVeinSize was corrected from null to its default, 9. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.large.discardChanceOnAirExposure was corrected from null to its default, 0.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.large.shape was corrected from null to its default, TRAPEZOID. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.large.minInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.large.minInclusive.type was corrected from null to its default, ABSOLUTE. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.large.minInclusive.value was corrected from null to its default, -32. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.large.maxInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.large.maxInclusive.type was corrected from null to its default, ABSOLUTE. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.large.maxInclusive.value was corrected from null to its default, 72. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.tin.large.plateau was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.upper was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.upper.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.upper.perChunk was corrected from null to its default, 65. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.upper.maxVeinSize was corrected from null to its default, 7. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.upper.discardChanceOnAirExposure was corrected from null to its default, 0.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.upper.shape was corrected from null to its default, TRAPEZOID. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.upper.minInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.upper.minInclusive.type was corrected from null to its default, ABSOLUTE. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.upper.minInclusive.value was corrected from null to its default, 72. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.upper.maxInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.upper.maxInclusive.type was corrected from null to its default, BELOW_TOP. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.upper.maxInclusive.value was corrected from null to its default, -24. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.upper.plateau was corrected from null to its default, 8. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.middle was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.middle.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.middle.perChunk was corrected from null to its default, 6. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.middle.maxVeinSize was corrected from null to its default, 9. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.middle.discardChanceOnAirExposure was corrected from null to its default, 0.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.middle.shape was corrected from null to its default, TRAPEZOID. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.middle.minInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.middle.minInclusive.type was corrected from null to its default, ABSOLUTE. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.middle.minInclusive.value was corrected from null to its default, -32. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.middle.maxInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.middle.maxInclusive.type was corrected from null to its default, ABSOLUTE. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.middle.maxInclusive.value was corrected from null to its default, 56. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.middle.plateau was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.small was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.small.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.small.perChunk was corrected from null to its default, 8. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.small.maxVeinSize was corrected from null to its default, 4. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.small.discardChanceOnAirExposure was corrected from null to its default, 0.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.small.shape was corrected from null to its default, UNIFORM. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.small.minInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.small.minInclusive.type was corrected from null to its default, ABOVE_BOTTOM. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.small.minInclusive.value was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.small.maxInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.small.maxInclusive.type was corrected from null to its default, ABSOLUTE. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.small.maxInclusive.value was corrected from null to its default, 64. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.osmium.small.plateau was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.small was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.small.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.small.perChunk was corrected from null to its default, 4. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.small.maxVeinSize was corrected from null to its default, 4. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.small.discardChanceOnAirExposure was corrected from null to its default, 0.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.small.shape was corrected from null to its default, TRAPEZOID. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.small.minInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.small.minInclusive.type was corrected from null to its default, ABOVE_BOTTOM. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.small.minInclusive.value was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.small.maxInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.small.maxInclusive.type was corrected from null to its default, ABSOLUTE. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.small.maxInclusive.value was corrected from null to its default, 8. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.small.plateau was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.buried was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.buried.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.buried.perChunk was corrected from null to its default, 7. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.buried.maxVeinSize was corrected from null to its default, 9. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.buried.discardChanceOnAirExposure was corrected from null to its default, 0.75. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.buried.shape was corrected from null to its default, TRAPEZOID. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.buried.minInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.buried.minInclusive.type was corrected from null to its default, ABOVE_BOTTOM. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.buried.minInclusive.value was corrected from null to its default, -24. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.buried.maxInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.buried.maxInclusive.type was corrected from null to its default, ABOVE_BOTTOM. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.buried.maxInclusive.value was corrected from null to its default, 56. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.uranium.buried.plateau was corrected from null to its default, 16. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.normal was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.normal.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.normal.perChunk was corrected from null to its default, 5. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.normal.maxVeinSize was corrected from null to its default, 5. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.normal.discardChanceOnAirExposure was corrected from null to its default, 0.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.normal.shape was corrected from null to its default, UNIFORM. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.normal.minInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.normal.minInclusive.type was corrected from null to its default, ABOVE_BOTTOM. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.normal.minInclusive.value was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.normal.maxInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.normal.maxInclusive.type was corrected from null to its default, ABSOLUTE. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.normal.maxInclusive.value was corrected from null to its default, 23. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.normal.plateau was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.buried was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.buried.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.buried.perChunk was corrected from null to its default, 3. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.buried.maxVeinSize was corrected from null to its default, 13. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.buried.discardChanceOnAirExposure was corrected from null to its default, 1.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.buried.shape was corrected from null to its default, TRAPEZOID. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.buried.minInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.buried.minInclusive.type was corrected from null to its default, ABOVE_BOTTOM. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.buried.minInclusive.value was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.buried.maxInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.buried.maxInclusive.type was corrected from null to its default, ABSOLUTE. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.buried.maxInclusive.value was corrected from null to its default, 4. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.fluorite.buried.plateau was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.normal was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.normal.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.normal.perChunk was corrected from null to its default, 8. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.normal.maxVeinSize was corrected from null to its default, 9. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.normal.discardChanceOnAirExposure was corrected from null to its default, 0.25. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.normal.shape was corrected from null to its default, TRAPEZOID. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.normal.minInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.normal.minInclusive.type was corrected from null to its default, ABOVE_BOTTOM. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.normal.minInclusive.value was corrected from null to its default, -24. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.normal.maxInclusive was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.normal.maxInclusive.type was corrected from null to its default, ABSOLUTE. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.normal.maxInclusive.value was corrected from null to its default, 64. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.lead.normal.plateau was corrected from null to its default, 0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.salt was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.salt.shouldGenerate was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.salt.perChunk was corrected from null to its default, 2. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.salt.minRadius was corrected from null to its default, 2. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.salt.maxRadius was corrected from null to its default, 3. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key world_generation.salt.halfHeight was corrected from null to its default, 1. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/_temp/city-client/server/config/Mekanism/generators.toml is not correct. Correcting
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.energyPerFusionFuel was corrected from null to its default, 10000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.solarGeneration was corrected from null to its default, 50. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.advancedSolarGeneration was corrected from null to its default, 300. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.bio_generator was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.bio_generator.bioGeneration was corrected from null to its default, 350. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.bio_generator.tankCapacity was corrected from null to its default, 24000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.heat_generator was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.heat_generator.heatGeneration was corrected from null to its default, 200. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.heat_generator.heatGenerationLava was corrected from null to its default, 30. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.heat_generator.heatGenerationNether was corrected from null to its default, 100. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.heat_generator.tankCapacity was corrected from null to its default, 24000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.heat_generator.heatGenerationFluidRate was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.gas_generator was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.gas_generator.tankCapacity was corrected from null to its default, 18000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.gas_generator.ethyleneBurnTicks was corrected from null to its default, 40. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.gas_generator.ethyleneDensityMultiplier was corrected from null to its default, 40. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.turbine was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.turbine.turbineBladesPerCoil was corrected from null to its default, 4. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.turbine.turbineVentGasFlow was corrected from null to its default, 32000.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.turbine.turbineDisperserGasFlow was corrected from null to its default, 1280.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.turbine.energyCapacityPerVolume was corrected from null to its default, 16000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.turbine.gasPerTank was corrected from null to its default, 64000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.turbine.condenserRate was corrected from null to its default, 64000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.wind_generator was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.wind_generator.windGenerationMin was corrected from null to its default, 60. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.wind_generator.generationMax was corrected from null to its default, 480. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.wind_generator.minY was corrected from null to its default, 24. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.wind_generator.maxY was corrected from null to its default, 2031. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.wind_generator.windGenerationDimBlacklist was corrected from null to its default, []. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fusion_reactor was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fusion_reactor.thermocoupleEfficiency was corrected from null to its default, 0.05. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fusion_reactor.casingThermalConductivity was corrected from null to its default, 0.1. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fusion_reactor.waterHeatingRatio was corrected from null to its default, 0.3. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fusion_reactor.fuelCapacity was corrected from null to its default, 1000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fusion_reactor.energyCapacity was corrected from null to its default, 1000000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fusion_reactor.waterPerInjection was corrected from null to its default, 1000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fusion_reactor.steamPerInjection was corrected from null to its default, 100000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.hohlraum was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.hohlraum.maxGas was corrected from null to its default, 10. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.hohlraum.fillRate was corrected from null to its default, 1. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor.energyPerFissionFuel was corrected from null to its default, 1000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor.casingHeatCapacity was corrected from null to its default, 1000.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor.surfaceAreaTarget was corrected from null to its default, 4.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor.meltdownsEnabled was corrected from null to its default, true. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor.meltdownRadius was corrected from null to its default, 8.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor.meltdownChance was corrected from null to its default, 0.001. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor.meltdownRadiationMultiplier was corrected from null to its default, 50.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor.postMeltdownDamage was corrected from null to its default, 75.0. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor.defaultBurnRate was corrected from null to its default, 0.1. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor.burnPerAssembly was corrected from null to its default, 1. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor.maxFuelPerAssembly was corrected from null to its default, 8000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor.cooledCoolantPerTank was corrected from null to its default, 100000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators.fission_reactor.heatedCoolantPerTank was corrected from null to its default, 1000000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/_temp/city-client/server/config/Mekanism/generators-gear.toml is not correct. Correcting
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators-gear was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators-gear.mekasuit was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators-gear.mekasuit.geothermalChargingRate was corrected from null to its default, 10.5000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators-gear.mekasuit.damage_absorption was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key generators-gear.mekasuit.damage_absorption.heatDamageReductionRatio was corrected from null to its default, 0.8. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file /home/runner/work/_temp/city-client/server/config/Mekanism/generator-storage.toml is not correct. Correcting
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage was corrected from null to its default, SimpleCommentedConfig:{}. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.heatGenerator was corrected from null to its default, 160000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.bioGenerator was corrected from null to its default, 160000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.solarGenerator was corrected from null to its default, 96000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.advancedSolarGenerator was corrected from null to its default, 200000. 
+[08:09:11] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key storage.windGenerator was corrected from null to its default, 200000. 
+[08:09:11] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[08:09:29] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[08:09:30] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:09:30] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:09:30] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:09:31] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:09:31] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 1%
+[08:09:32] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[08:09:32] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 3%
+[08:09:33] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 4%
+[08:09:34] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 6%
+[08:09:34] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 9%
+[08:09:34] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 10%
+[08:09:35] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 12%
+[08:09:35] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 14%
+[08:09:36] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[08:09:36] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 19%
+[08:09:37] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 22%
+[08:09:38] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 24%
+[08:09:38] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 26%
+[08:09:38] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 29%
+[08:09:39] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 32%
+[08:09:39] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 36%
+[08:09:40] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 39%
+[08:09:40] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 43%
+[08:09:41] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 45%
+[08:09:41] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 48%
+[08:09:42] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 52%
+[08:09:42] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 55%
+[08:09:43] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 58%
+[08:09:43] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 62%
+[08:09:44] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 67%
+[08:09:44] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 69%
+[08:09:45] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 73%
+[08:09:45] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 78%
+[08:09:46] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 81%
+[08:09:46] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 84%
+[08:09:47] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 87%
+[08:09:47] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 92%
+[08:09:48] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 96%
+[08:09:48] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 18840 ms
+[08:09:48] [Server thread/INFO] [minecraft/DedicatedServer]: Done (37.132s)! For help, type "help"
+[08:09:48] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[selftest] mode play, guns linked: true
+[08:10:43] [Server thread/INFO] [minecraft/PlayerList]: Player[/[::1]:56074] logged in with entity id 221 at (3.5, 71.0, -8.5)
+[08:10:43] [Server thread/INFO] [minecraft/MinecraftServer]: Player joined the game
+[selftest] in the metropolis at BlockPos{x=4003, y=69, z=5261}
+[08:11:11] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 26468ms or 529 ticks behind
+[08:11:43] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Citizen['居民'/387, l='ServerLevel[world]', x=3951.50, y=82.00, z=5291.50] died: 居民 suffocated in a wall
+[selftest] [act] shot 80_a
+[selftest] view 0: mspt 24.8, memory 931 MB
+[selftest] [act] shot 80_b
+[selftest] view 1: mspt 14.3, memory 1285 MB
+[selftest] [act] shot 80_c
+[selftest] view 2: mspt 8.9, memory 1036 MB
+[08:13:01] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3332ms or 66 ticks behind
+[selftest] [act] shot 80_d
+[selftest] view 3: mspt 11.1, memory 1189 MB
+[selftest] [act] shot 80_e
+[selftest] view 4: mspt 11.7, memory 2093 MB
+[selftest] [act] shot 80_f
+[selftest] view 5: mspt 10.4, memory 1970 MB
+[selftest] [act] shot 80_g
+[selftest] view 6: mspt 34.8, memory 2000 MB
+[08:15:21] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2641ms or 52 ticks behind
+[selftest] [act] shot 80_h
+[selftest] view 7: mspt 21.9, memory 2512 MB
+[selftest] [act] shot 80_i
+[selftest] view 8: mspt 10.1, memory 2886 MB
+[selftest] [act] shot 80_j
+[selftest] view 9: mspt 12.0, memory 2990 MB
+[selftest] [act] shot 80_k
+[selftest] view 10: mspt 11.6, memory 3159 MB
+[selftest] [act] shot 80_l
+[selftest] view 11: mspt 10.3, memory 1112 MB
+[08:18:31] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Player moved too quickly! -33.0,1.0,-77.5
+[08:18:31] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Player moved too quickly! -33.0,1.0,-77.5
+[selftest] [act] shot 81_travel
+[selftest] after the ride: BlockPos{x=3695, y=69, z=4925} 皇城
+[08:18:40] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2946ms or 58 ticks behind
+[selftest] home: BlockPos{x=3, y=71, z=-9}
+[selftest] [act] done
+[selftest] RESULT PASS
+[08:18:46] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[08:18:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[08:18:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[08:18:50] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[08:18:55] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/amancity:megacity
+[08:18:55] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[08:18:55] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[08:18:55] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[08:18:55] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (megacity): All chunks are saved
+[08:18:55] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[08:18:55] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[08:18:55] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
