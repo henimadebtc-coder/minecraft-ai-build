@@ -75,6 +75,7 @@ final class Metro {
                 for (int i = 0; i < 2; i++) Props.vending(o, Street.wx(c, v, a, B + i), D + 2, Street.wz(c, v, a, B + i), back, i + q);
                 o.chest(Street.wx(c, v, a, B + 3), D + 2, Street.wz(c, v, a, B + 3), back.opp(), "metro");
             }
+            o.npc(Street.wx(c, v, L + 5, B + 2), D + 2, Street.wz(c, v, L + 5, B + 2), "conductor");
             o.npc(Street.wx(c, v, L + 5, B - 1), D + 2, Street.wz(c, v, L + 5, B - 1), "police"); o.npc(Street.wx(c, v, L - 6, B + 6), D + 2, Street.wz(c, v, L - 6, B + 6), "office"); o.npc(Street.wx(c, v, L + 6, B + 7), D + 2, Street.wz(c, v, L + 6, B + 7), "resident");
         }
     }

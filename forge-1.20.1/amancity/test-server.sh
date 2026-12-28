@@ -2,6 +2,8 @@
 # Runs the self test on real Forge 1.20.1 servers with the jar people download (needs $FORGE and Java 17):
 #   city  - no other mod;  guns - the same world with TaCZ;  after - the same world with TaCZ removed;
 #   mek - with Mekanism and its Generators: the industrial district, are the reactors real?
+#   mega - the megacity dimension; mega-again - loaded from disk; mega-world - a world of the type amancity:megacity;
+#   mega-mek - the works level with Mekanism;
 #   guns on a fresh world with an older TaCZ;  town - with Yuushya Townscape, to see which of its block ids do not exist.
 set -eu
 JAR=$(ls "$PWD"/build/libs/amancity-forge-*.jar | grep -v sources | head -1)
@@ -55,5 +57,12 @@ rm -rf world
 phase guns-old-tacz "guns -Damancity.selftest.old=1" tacz-old
 rm -rf world
 phase mek mek mek
+rm -rf world
+phase mega mega ""
+phase mega-again mega ""
+rm -rf world; echo 'level-type=amancity\:megacity' >> server.properties
+phase mega-world mega ""
+rm -rf world; sed -i '/^level-type/d' server.properties
+phase mega-mek mega mek
 if [ -d lib/yuushya ]; then rm -rf world; phase town city yuushya; fi
 exit $bad

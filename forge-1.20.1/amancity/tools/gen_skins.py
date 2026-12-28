@@ -156,6 +156,12 @@ def outfit(name, seed, skin_i=0, hair_i=0, style="short"):
         for x, y in ((2, 3), (3, 3), (4, 3), (5, 3), (3, 2), (4, 2), (2, 4), (5, 4), (3, 4), (4, 4)): s.dot("body", "front", x, y, (250, 236, 190))     # a loaf on the chest
         for x in range(1, 7): s.dot("body", "back", x, 3, (250, 250, 250)); s.dot("body", "back", x, 6, (250, 250, 250))
         s.box("hat", vest, (0, 2)); s.face("hat", "top", vest)
+    elif name == "conductor":
+        suit = (28, 44, 84); gold = (226, 186, 74); s.box("body", suit); limbs(s, skin, suit, (0, 11), (24, 30, 52), (18, 18, 22))
+        for y in range(0, 4): s.dot("body", "front", 3, y, (244, 244, 246)); s.dot("body", "front", 4, y, (244, 244, 246))
+        s.dot("body", "front", 3, 2, (190, 40, 48)); s.dot("body", "front", 4, 3, (190, 40, 48))
+        for y in (5, 7, 9): s.dot("body", "front", 3, y, gold)
+        [s.ring(a, 9, gold) for a in ("rarm", "larm")]; s.box("hat", suit, (0, 3)); s.face("hat", "top", suit); s.ring("hat", 2, (190, 40, 48)); s.dot("hat", "front", 3, 1, gold); s.dot("hat", "front", 4, 1, gold);
     elif name in ("engineer", "worker"):
         eng = name == "engineer"; suit = (44, 92, 160) if eng else r.choice([(232, 120, 40), (70, 78, 92)]); hi = (236, 230, 90); hat = (246, 246, 246) if eng else (246, 196, 40)
         s.box("body", suit); limbs(s, skin, suit, (0, 11), suit, (46, 40, 34))
@@ -181,6 +187,7 @@ SKINS = {
     "soldier_0": ("soldier", 14, 1, 0, "short"), "soldier_1": ("soldier", 15, 3, 3, "short"),
     "farmer_0": ("farmer", 16, 2, 2, "short"), "farmer_1": ("farmer", 17, 1, 4, "short"),
     "monk_0": ("monk", 21, 0, 0, "bald"), "monk_1": ("monk", 22, 2, 0, "bald"),
+    "conductor_0": ("conductor", 31, 0, 1, "short"), "conductor_1": ("conductor", 32, 1, 3, "long"),
     "volunteer_0": ("volunteer", 23, 0, 1, "short"), "volunteer_1": ("volunteer", 24, 1, 0, "long"), "engineer_0": ("engineer", 25, 0, 0, "short"), "engineer_1": ("engineer", 26, 2, 1, "long"),
     "worker_0": ("worker", 27, 2, 3, "short"), "worker_1": ("worker", 28, 3, 0, "short"), "scientist_0": ("scientist", 29, 0, 4, "short"), "scientist_1": ("scientist", 30, 1, 3, "long"),
 }

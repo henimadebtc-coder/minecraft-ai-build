@@ -10,7 +10,7 @@ public final class Industry {
     static final String BLUE = "minecraft:light_blue_stained_glass";
     private static void apron(Frame f, String s) { for (int u = 0; u < f.W; u++) for (int v = 0; v < f.D; v++) if (f.touches(u, v, u, v)) f.set(u, 0, v, s); }
     /** walls and roof of a hall; band: colour of the stripe below the roof */
-    private static void hall(Frame f, int u0, int v0, int u1, int v1, int h, String wall, String band, String glass, int arch) {
+    static void hall(Frame f, int u0, int v0, int u1, int v1, int h, String wall, String band, String glass, int arch) {
         for (int u = u0; u <= u1; u++) for (int v = v0; v <= v1; v++) {
             if (!f.touches(u, v, u, v)) continue; boolean e = u == u0 || u == u1 || v == v0 || v == v1, c = (u == u0 || u == u1) && (v == v0 || v == v1); int al = u == u0 || u == u1 ? v - v0 : u - u0;
             int ry = h + (arch > 0 ? (int) Math.round(arch * Math.sin((v - v0) * Math.PI / (v1 - v0))) : 0);
@@ -20,9 +20,9 @@ public final class Industry {
             if (!e && u % 8 == 4 && (v - v0) % 8 == 4) f.set(u, ry - 1, v, LAMP);
         }
     }
-    private static void desk(Frame f, int u, int y, int v, int back) { Dir B = f.dir(back); f.box(u, y, v, u + 2, y, v, "minecraft:smooth_quartz_slab[type=top]"); f.set(u, y + 1, v, Props.monitor(B)); f.set(u + 2, y + 1, v, Props.monitor(B)); f.set(u + 1, y, back == Frame.BACK ? v - 1 : v + 1, Props.chair(B.opp())); }
+    static void desk(Frame f, int u, int y, int v, int back) { Dir B = f.dir(back); f.box(u, y, v, u + 2, y, v, "minecraft:smooth_quartz_slab[type=top]"); f.set(u, y + 1, v, Props.monitor(B)); f.set(u + 2, y + 1, v, Props.monitor(B)); f.set(u + 1, y, back == Frame.BACK ? v - 1 : v + 1, Props.chair(B.opp())); }
     /** a wall display: dark screen with a glowing curve */
-    private static void screen(Frame f, int u0, int u1, int y0, int y1, int v, long seed) { for (int u = u0; u <= u1; u++) { int g = y0 + 1 + (int) Math.round((y1 - y0 - 2) * (.5 + .45 * Math.sin(u * .55 + seed % 7))); for (int y = y0; y <= y1; y++) f.set(u, y, v, u == u0 || u == u1 || y == y0 || y == y1 ? "minecraft:polished_blackstone" : y == g ? "minecraft:verdant_froglight[axis=y]" : y == y0 + 1 && u % 3 == 0 ? LAMP : "minecraft:black_concrete"); } }
+    static void screen(Frame f, int u0, int u1, int y0, int y1, int v, long seed) { for (int u = u0; u <= u1; u++) { int g = y0 + 1 + (int) Math.round((y1 - y0 - 2) * (.5 + .45 * Math.sin(u * .55 + seed % 7))); for (int y = y0; y <= y1; y++) f.set(u, y, v, u == u0 || u == u1 || y == y0 || y == y1 ? "minecraft:polished_blackstone" : y == g ? "minecraft:verdant_froglight[axis=y]" : y == y0 + 1 && u % 3 == 0 ? LAMP : "minecraft:black_concrete"); } }
 
     // ------------------------------------------------------------------ nuclear power station
     /** the pool hall: a reactor at the bottom of a deep lit pool, an orange gantry over it, white galleries on three levels,
@@ -178,15 +178,15 @@ public final class Industry {
         f.npc(cu + 8, 1, 8, "soldier"); f.npc(cu - 8, 1, 8, "soldier");
     }
     private static int arc(double d, double R) { return 6 + (int) Math.round(Math.sqrt(Math.max(0, R * R - d * d)) * .72); }
-    private static void hangar(Frame f, int u0, int v0, int w, int d, long seed) {
+    static void hangar(Frame f, int u0, int v0, int w, int d, long seed) {
         double c = v0 + d / 2.0, R = d / 2.0; for (int u = u0; u <= u0 + w; u++) for (int v = v0; v <= v0 + d; v++) { if (!f.touches(u, v, u, v)) continue; int h = arc(v - c, R), low = Math.min(h, Math.min(arc(v - 1 - c, R), arc(v + 1 - c, R)) + 1); boolean end = u == u0 || u == u0 + w, side = v == v0 || v == v0 + d; f.set(u, 0, v, GR); if (end) f.box(u, 1, v, u, h, v, Math.abs(v - c) < R - 7 && u == u0 + w ? AIR : LG); if (end && u == u0 + w && h > 16) f.box(u, 17, v, u, h, v, LG); if (side) f.box(u, 1, v, u, h, v, LG); f.box(u, side ? h : low, v, u, h, v, u % 5 == 0 ? LG : "minecraft:light_gray_terracotta"); if (!end && !side) f.set(u, low - 1, v, u % 8 == 4 && v % 8 == 2 ? LAMP : u % 5 == 0 ? GR : AIR); }
     }
     /** something that is definitely a weather balloon */
-    private static void saucer(Frame f, int cu, int y, int cv, int R) {
+    static void saucer(Frame f, int cu, int y, int cv, int R) {
         for (int a = -R; a <= R; a++) for (int b = -R; b <= R; b++) { double d = Math.hypot(a, b); if (d > R || !f.touches(cu + a, cv + b, cu + a, cv + b)) continue; int t = (int) Math.round(3.2 * Math.sqrt(Math.max(0, 1 - d * d / (R * R)))); f.box(cu + a, y + 5 - t / 2, cv + b, cu + a, y + 5 + t, cv + b, d > R - 1.3 ? (a + b) % 3 == 0 ? "minecraft:verdant_froglight[axis=y]" : "minecraft:iron_block" : "minecraft:iron_block"); if (d < 4.6) { f.box(cu + a, y + 8, cv + b, cu + a, y + 8 + (int) Math.sqrt(21 - d * d), cv + b, d > 3.4 ? "minecraft:lime_stained_glass" : AIR); f.set(cu + a, y + 8 + (int) Math.sqrt(21 - d * d), cv + b, "minecraft:lime_stained_glass"); } }
         for (int i = 0; i < 3; i++) { double q = i * Math.PI * 2 / 3; f.box(cu + (int) (8 * Math.cos(q)), y, cv + (int) (8 * Math.sin(q)), cu + (int) (8 * Math.cos(q)), y + 4, cv + (int) (8 * Math.sin(q)), LG); } f.npc(cu + 10, y, cv + 12, "scientist"); f.npc(cu + 14, y, cv - 6, "soldier");
     }
-    private static void dish(Frame f, int cu, int cv, int R) {
+    static void dish(Frame f, int cu, int cv, int R) {
         cyl(f, cu, cv, 4, 1, 12, LG, false); f.box(cu - 2, 13, cv - 2, cu + 2, 17, cv + 2, GR); for (int a = -R; a <= R; a++) for (int b = -R; b <= R; b++) { double d = Math.hypot(a, b); if (d > R || !f.touches(cu + a, cv + b, cu + a, cv + b)) continue; int y = 18 + (int) Math.round(d * d / (R * 2.0)) + Math.round(a * .5f); f.set(cu + a, y, cv + b, d > R - 1 ? LG : WHITE); f.set(cu + a, y - 1, cv + b, LG); } f.box(cu - 1, 19, cv, cu - 1, 27, cv, "minecraft:lightning_rod"); f.set(cu - 1, 28, cv, "minecraft:redstone_lamp[lit=true]|minecraft:redstone_block");
     }
 

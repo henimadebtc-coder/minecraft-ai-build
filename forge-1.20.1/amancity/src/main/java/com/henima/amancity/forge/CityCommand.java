@@ -20,7 +20,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** /amancity city | village   — nearest cities / villages (click a coordinate to fill in /tp)
+/** /amancity mega | home       — to the megacity and back (everybody may)
+ *  /amancity city | village   — nearest cities / villages (click a coordinate to fill in /tp)
  *  /amancity guide            — food bank, market, farm and industry of the nearest city, and its food stock
  *  /amancity industry         — nearest industrial districts
  *  /amancity build <building> — place one building in front of you (operators only) */
@@ -30,6 +31,8 @@ public final class CityCommand {
         d.register(Commands.literal("amancity")
                 .then(Commands.literal("city").executes(c -> list(c.getSource(), true)))
                 .then(Commands.literal("village").executes(c -> list(c.getSource(), false)))
+                .then(Commands.literal("mega").executes(c -> Megas.enter(c.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("home").executes(c -> { if (Megas.home(c.getSource().getPlayerOrException())) return 1; c.getSource().sendFailure(Component.literal("你不在超一线城市里 / You are not in the megacity")); return 0; }))
                 .then(Commands.literal("guide").executes(c -> guide(c.getSource())))
                 .then(Commands.literal("industry").executes(c -> industry(c.getSource())))
                 .then(Commands.literal("npc").requires(s -> s.hasPermission(2))
@@ -43,7 +46,7 @@ public final class CityCommand {
     }
     private static int list(CommandSourceStack src, boolean city) {
         ServerLevel level = src.getLevel();
-        if (level.dimension() != Level.OVERWORLD) {
+        if (level.dimension() != Level.OVERWORLD || Megas.is(level)) {
             src.sendFailure(Component.literal("城市只在主世界生成 / Cities only generate in the overworld"));
             return 0;
         }
@@ -68,6 +71,7 @@ public final class CityCommand {
         return found.size();
     }
     private static int guide(CommandSourceStack src) {
+        if (Megas.is(src.getLevel()) && src.getPlayer() != null) { for (Component m : Megas.guide(src.getPlayer())) src.sendSuccess(() -> m, false); return 1; }
         Vec3 p = src.getPosition(); java.util.Optional<com.henima.amancity.core.City> c = CityLife.city(src.getLevel(), p.x, p.z);
         if (c.isEmpty()) { src.sendFailure(Component.literal("附近没有城市 / No city nearby")); return 0; }
         for (Component m : CityLife.guide(src.getLevel(), c.get(), (int) p.x, (int) p.z, true)) src.sendSuccess(() -> m, false);
@@ -75,7 +79,7 @@ public final class CityCommand {
     }
     private static int industry(CommandSourceStack src) {
         ServerLevel level = src.getLevel(); Vec3 p = src.getPosition(); int n = 0;
-        if (level.dimension() == Level.OVERWORLD) {
+        if (level.dimension() == Level.OVERWORLD && !Megas.is(level)) {
             WorldPlan plan = Plans.get(level, level.getChunkSource().getGenerator());
             for (int[] e : plan.nearby((int) p.x, (int) p.z, true, 5)) {
                 com.henima.amancity.core.Site s = plan.cityNear(e[0], e[1]).flatMap(plan::siteOf).orElse(null); if (s == null) continue;

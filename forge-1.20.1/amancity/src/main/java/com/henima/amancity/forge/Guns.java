@@ -90,7 +90,7 @@ public final class Guns {
         return null;
     }
     private static String culture(Citizen c) {
-        if (!(c.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return "";
+        if (!(c.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || Megas.is(level)) return "";
         return Plans.get(level, level.getChunkSource().getGenerator()).cultureNear(c.getBlockX(), c.getBlockZ());
     }
 
