@@ -4,7 +4,7 @@
 
 ## 先看这里
 
-- **正在做的事**：安缦都市 0.8，在主世界自然生成一座东西南北几千格的大都市。用户的要求、做法建议和已知的坑在 [`city/PLAN-0.8.md`](city/PLAN-0.8.md)。**城市生成的代码还没开始写**，`amancity-0.8` 分支上只有工具。
+- **正在做的事**：没有。安缦都市 0.8（主世界里的平铺大都市）已经做完并发布，说明在 [`city/HANDOFF.md`](city/HANDOFF.md)。还没有真人玩过，用户回来后很可能先提修改意见。
 - **已经发布、可以玩的**：四个 mod，见下表。没有做到一半会坏的东西，`main` 是干净的。
 - 没有其他人在同时改这个仓库。
 
@@ -12,7 +12,7 @@
 
 | mod | 最新版 | 游戏版本 | 代码在哪个分支 | 文件夹 | 说明 |
 | --- | --- | --- | --- | --- | --- |
-| 安缦都市 `amancity` | 0.7.0 | 1.20.1 Forge | `main`（新工作在 `amancity-0.8`） | `city/core`（生成器）、`forge-1.20.1/amancity`（游戏接入） | [`city/HANDOFF.md`](city/HANDOFF.md) |
+| 安缦都市 `amancity` | 0.8.0 | 1.20.1 Forge | `main` | `city/core`（生成器）、`forge-1.20.1/amancity`（游戏接入） | [`city/HANDOFF.md`](city/HANDOFF.md) |
 | 安缦建材 `amanbuild` | 0.3.0 | 26.3 Fabric 和 1.20.1 Forge | `main` | `mod`（Fabric）、`forge-1.20.1/amanbuild`（Forge） | 本页下面 |
 | 战场复原 `battlerestore` | 0.3.0 | 26.3 Fabric 和 1.20.1 Forge | **`battlerestore`，没有合进 main** | `battlerestore/` | [说明](https://github.com/henimadebtc-coder/minecraft-ai-build/blob/battlerestore/battlerestore/README.md) |
 | 巨构 `megastructure` | 0.2.1 | 26.3 Fabric 和 1.20.1 Forge | **`megastructure`，没有合进 main** | `megastructure/` | [说明](https://github.com/henimadebtc-coder/minecraft-ai-build/blob/megastructure/megastructure/README.md) |
@@ -33,7 +33,7 @@
 
 | 推到哪里 | 改了什么 | 会发生什么 |
 | --- | --- | --- |
-| `main` | `forge-1.20.1/**`、`city/core/**` 或它的工作流 | 编译并测试约 25–40 分钟，通过后**发布** amancity 和 amanbuild 的 Forge 版 |
+| `main` | `forge-1.20.1/**`、`city/core/**` 或它的工作流 | 编译并测试约 40–60 分钟，通过后**发布** amancity 和 amanbuild 的 Forge 版 |
 | `main` | `mod/**` 或它的工作流 | 编译后**发布** amanbuild 的 Fabric 版，没有游戏内测试 |
 | `megastructure` | `megastructure/**` | 测试通过后**发布** |
 | `battlerestore` | `battlerestore/**` | 只测试；提交说明里写 `[release]` 才发布 |
@@ -47,7 +47,7 @@
 
 **别把旧分支合进 main。** `megastructure`、`battlerestore` 是 12 月中旬从 `main` 分出去的，里面的 `mod/`、`city/`、`site/` 都不是最新的。要合并的话，只拿各自的文件夹和工作流文件。
 
-其他分支：`dist`、`dist-forge`、`dist-megastructure` 是自动生成的成品，每次强制覆盖，别在上面写东西。`amancity-guns`、`amancity-0.6`、`amancity-0.7` 的内容已经全部发布；`battlerestore-probe`、`probe-out` 是早期试验。都不用再看。
+其他分支：`dist`、`dist-forge`、`dist-megastructure` 是自动生成的成品，每次强制覆盖，别在上面写东西。`amancity-guns`、`amancity-0.6`、`amancity-0.7`、`amancity-0.8` 的内容已经全部发布；`battlerestore-probe`、`probe-out` 是早期试验。都不用再看。
 
 ## 安缦建材 amanbuild
 
@@ -69,7 +69,8 @@
 - 随机数不能取决于当前正在画的区块，否则楼会在区块边界错开。改完生成器一定要跑接缝检查。
 - 朋友服的 mod 都是可选联动。没装对方的 mod 时不能崩：引用对方类的代码单独放一个文件，用到时才加载。TaCZ 是 GPL-3.0，只调用接口，不要复制它的代码和素材。
 - 方块小镇（Yuushya）和原版的贴图不能放进这个公开仓库。
-- 预览工具在 `amancity-0.8` 分支上已经改成不依赖外部文件；`main` 上的 `render.py`、`gallery.py` 还指向一个不存在的文件夹，以 `amancity-0.8` 的为准。想看到方块小镇的真实模型，要自己把它的 jar 解压到 `tools/preview/x/`；不解压也能用，会显示替代方块。
+- `amancity-heights` 分支存着 6 个种子的真实主世界地形，给离线预览用。提交说明里写 `[heights]` 会重新导出。
+- 预览工具不依赖外部文件。想看到方块小镇的真实模型，要自己把它的 jar 解压到 `tools/preview/x/`；不解压也能用，会显示替代方块。
 - 不要把手工测试当成已经做过。每个 mod 的说明里都分开写了测过和没测过的。
 - 仓库是公开的，不要写入用户的私人信息、密码或服务器地址。
 - 仓库还没有许可证文件，要不要加由用户决定。
@@ -85,6 +86,6 @@
 
 ## 接手后的第一步
 
-1. 读 [`city/HANDOFF.md`](city/HANDOFF.md) 里的“必须遵守的规则”，再读 [`city/PLAN-0.8.md`](city/PLAN-0.8.md)。
-2. 切到 `amancity-0.8`，运行 `city/core/tools/setup.sh`（需要 Java 17 以上、gcc、Python 的 numpy 和 Pillow），再用 `show.sh` 出一张图，确认工具能用。
+1. 读 [`city/HANDOFF.md`](city/HANDOFF.md) ，先看“必须遵守的规则”。
+2. 运行 `city/core/tools/setup.sh`（需要 Java 17 以上、gcc、Python 的 numpy 和 Pillow），再用 `show.sh` 出一张图，确认工具能用。
 3. 确认你有这个仓库的写入权限。没有的话请用户授权，不要让他手动搬文件。

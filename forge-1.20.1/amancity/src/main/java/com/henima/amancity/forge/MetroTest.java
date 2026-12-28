@@ -29,6 +29,9 @@ final class MetroTest {
         for (long[] f : forced) for (var b : l.getChunk((int) f[0], (int) f[1]).getBlockEntities().values()) { if (b instanceof ChestBlockEntity) chests++; if (b instanceof SignBlockEntity) signs++; }
         SelfTest.log("who is there: " + who); SelfTest.log("chests " + chests + ", signs " + signs + "; mspt with " + forced.size() + " chunks loaded " + String.format("%.1f", l.getServer().getAverageTickTime()));
         if (!ForgeOut.UNKNOWN.isEmpty()) SelfTest.fail("unknown blocks " + ForgeOut.UNKNOWN); if (!who.containsKey("conductor") || !who.containsKey("animal panda") || !who.containsKey("soldier") || chests == 0 || signs == 0) SelfTest.fail("somebody or something is missing");
+        int wild = 0; BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos(); String where = "";
+        for (long[] f : forced) { var c = l.getChunk((int) f[0], (int) f[1]); for (int i = 0; i < 256; i++) { int x = (int) f[0] * 16 + i % 16, z = (int) f[1] * 16 + i / 16; if (!MetropolisFeature.built(m, x, z)) continue; for (int y = m.G - 6; y < m.G + 90; y++) if (MetropolisFeature.wild(c.getBlockState(q.set(x, y, z)))) { if (wild++ == 0) where = q.toShortString(); } } }
+        SelfTest.log("leaves of wild trees left in the city: " + wild + " " + where); if (wild > 0) SelfTest.fail("wild leaves in the metropolis");
         for (long[] f : forced) l.setChunkForced((int) f[0], (int) f[1], false); return true;
     }
     private void visit(Metropolis.Spot s) {
