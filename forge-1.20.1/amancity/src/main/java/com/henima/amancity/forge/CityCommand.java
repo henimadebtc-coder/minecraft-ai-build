@@ -20,7 +20,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** /amancity mega | home       — to the megacity and back (everybody may)
+/** /amancity mega              — to the metropolis of the overworld (everybody may)
+ *  /amancity tower             — to the vertical city
+ *  /amancity home              — back to where you came from
  *  /amancity city | village   — nearest cities / villages (click a coordinate to fill in /tp)
  *  /amancity guide            — food bank, market, farm and industry of the nearest city, and its food stock
  *  /amancity industry         — nearest industrial districts
@@ -31,8 +33,9 @@ public final class CityCommand {
         d.register(Commands.literal("amancity")
                 .then(Commands.literal("city").executes(c -> list(c.getSource(), true)))
                 .then(Commands.literal("village").executes(c -> list(c.getSource(), false)))
-                .then(Commands.literal("mega").executes(c -> Megas.enter(c.getSource().getPlayerOrException()) ? 1 : 0))
-                .then(Commands.literal("home").executes(c -> { if (Megas.home(c.getSource().getPlayerOrException())) return 1; c.getSource().sendFailure(Component.literal("你不在超一线城市里 / You are not in the megacity")); return 0; }))
+                .then(Commands.literal("mega").executes(c -> Megas.metro(c.getSource().getPlayerOrException(), null) ? 1 : 0))
+                .then(Commands.literal("tower").executes(c -> Megas.enter(c.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("home").executes(c -> { if (Megas.home(c.getSource().getPlayerOrException())) return 1; c.getSource().sendFailure(Component.literal("你不在超一线城市或立体城里 / You are not in one of the great cities")); return 0; }))
                 .then(Commands.literal("guide").executes(c -> guide(c.getSource())))
                 .then(Commands.literal("industry").executes(c -> industry(c.getSource())))
                 .then(Commands.literal("npc").requires(s -> s.hasPermission(2))
@@ -72,6 +75,7 @@ public final class CityCommand {
     }
     private static int guide(CommandSourceStack src) {
         if (Megas.is(src.getLevel()) && src.getPlayer() != null) { for (Component m : Megas.guide(src.getPlayer())) src.sendSuccess(() -> m, false); return 1; }
+        { com.henima.amancity.core.Metropolis m = Megas.town(src.getLevel(), src.getPosition().x, src.getPosition().z); if (m != null) { for (Component q : Megas.town(m, (int) src.getPosition().x, (int) src.getPosition().z, true)) src.sendSuccess(() -> q, false); return 1; } }
         Vec3 p = src.getPosition(); java.util.Optional<com.henima.amancity.core.City> c = CityLife.city(src.getLevel(), p.x, p.z);
         if (c.isEmpty()) { src.sendFailure(Component.literal("附近没有城市 / No city nearby")); return 0; }
         for (Component m : CityLife.guide(src.getLevel(), c.get(), (int) p.x, (int) p.z, true)) src.sendSuccess(() -> m, false);

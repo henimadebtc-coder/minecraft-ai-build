@@ -2,7 +2,8 @@
 # Runs the self test on real Forge 1.20.1 servers with the jar people download (needs $FORGE and Java 17):
 #   city  - no other mod;  guns - the same world with TaCZ;  after - the same world with TaCZ removed;
 #   mek - with Mekanism and its Generators: the industrial district, are the reactors real?
-#   mega - the megacity dimension; mega-again - loaded from disk; mega-world - a world of the type amancity:megacity;
+#   metro - the metropolis in the overworld; metro-again - loaded from disk; metro-old - as a world of 0.7 would see it;
+#   mega - the vertical city (dimension); mega-again - loaded from disk; mega-world - a world of the type amancity:megacity;
 #   mega-mek - the works level with Mekanism;
 #   guns on a fresh world with an older TaCZ;  town - with Yuushya Townscape, to see which of its block ids do not exist.
 set -eu
@@ -58,6 +59,13 @@ rm -rf world
 phase guns-old-tacz "guns -Damancity.selftest.old=1" tacz-old
 rm -rf world
 phase mek mek mek
+rm -rf world
+phase metro metro ""
+phase metro-again metro ""
+rm -f world/amancity_metropolis.txt
+phase metro-old "metro -Damancity.selftest.old=true" ""
+rm -rf world
+phase metro-mek metro mek
 rm -rf world
 phase mega mega ""
 phase mega-again mega ""

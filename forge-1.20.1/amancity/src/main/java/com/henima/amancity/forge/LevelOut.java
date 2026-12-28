@@ -25,6 +25,7 @@ public final class LevelOut extends Out {
 
     @Override protected void text(int x, int y, int z, String[] lines) { CityLife.sign(level.getBlockEntity(new BlockPos(x, y, z)), lines); level.getChunkSource().blockChanged(new BlockPos(x, y, z)); }
     @Override protected void spawn(int x, int y, int z, String role) {
+        if (role.startsWith("mob:")) { ForgeOut.animal(level, level, x, y, z, role.substring(4)); return; }
         Citizen c = AmanCity.CITIZEN.get().create(level);
         if (c == null) return;
         BlockPos p = new BlockPos(x, y, z);

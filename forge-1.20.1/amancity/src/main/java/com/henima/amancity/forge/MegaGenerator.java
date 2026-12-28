@@ -68,7 +68,7 @@ public class MegaGenerator extends ChunkGenerator {
         @Override protected void loot(int x, int y, int z, String table) { CompoundTag t = new CompoundTag(); t.putString("id", "minecraft:chest"); t.putString("LootTable", AmanCity.MOD_ID + ":chests/" + table); t.putLong("LootTableSeed", com.henima.amancity.core.Rand.hash(x, y, z) | 1L); data.put(BlockPos.asLong(x, y, z), t); }
         @Override protected void text(int x, int y, int z, String[] lines) { CompoundTag t = CityLife.signTag(lines); t.putString("id", "minecraft:sign"); data.put(BlockPos.asLong(x, y, z), t); }
         @Override protected void spawn(int x, int y, int z, String role) {
-            if (!(chunk instanceof ProtoChunk p)) return; Role r = Role.of(role); long h = com.henima.amancity.core.Rand.hash(x, y, z, 3); CompoundTag t = new CompoundTag(); t.putString("id", AmanCity.MOD_ID + ":citizen");
+            if (!(chunk instanceof ProtoChunk p) || role.startsWith("mob:")) return; Role r = Role.of(role); long h = com.henima.amancity.core.Rand.hash(x, y, z, 3); CompoundTag t = new CompoundTag(); t.putString("id", AmanCity.MOD_ID + ":citizen");
             ListTag pos = new ListTag(); pos.add(DoubleTag.valueOf(x + .5)); pos.add(DoubleTag.valueOf(y)); pos.add(DoubleTag.valueOf(z + .5)); t.put("Pos", pos); ListTag rot = new ListTag(); rot.add(FloatTag.valueOf(Math.floorMod(h, 360L))); rot.add(FloatTag.valueOf(0f)); t.put("Rotation", rot);
             t.putInt("Role", r.ordinal()); t.putInt("Variant", (int) Math.floorMod(h >> 9, (long) r.variants)); t.putInt("HomeX", x); t.putInt("HomeY", y); t.putInt("HomeZ", z); t.putBoolean("PersistenceRequired", true); p.addEntity(t);
         }
@@ -88,5 +88,5 @@ public class MegaGenerator extends ChunkGenerator {
     @Override public int getMinY() { return Mega.MIN_Y; }
     @Override public int getBaseHeight(int x, int z, Heightmap.Types t, LevelHeightAccessor l, RandomState rs) { return Mega.G + 1; }
     @Override public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor l, RandomState rs) { int lo = l.getMinBuildHeight(); BlockState[] c = new BlockState[l.getHeight()]; for (int i = 0; i < c.length; i++) c[i] = lo + i <= Mega.G ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(); return new NoiseColumn(lo, c); }
-    @Override public void addDebugScreenInfo(List<String> info, RandomState rs, BlockPos p) { info.add("安缦超一线城市  " + Mega.WARD[mega().ward(p.getX(), p.getZ())] + " · " + Mega.stratum(p.getY())); }
+    @Override public void addDebugScreenInfo(List<String> info, RandomState rs, BlockPos p) { info.add("安缦立体城  " + Mega.WARD[mega().ward(p.getX(), p.getZ())] + " · " + Mega.stratum(p.getY())); }
 }

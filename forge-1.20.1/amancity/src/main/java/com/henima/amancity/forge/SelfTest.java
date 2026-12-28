@@ -25,7 +25,8 @@ import net.minecraftforge.event.server.ServerStartedEvent;
  *          monster loose next to a guard and checks that it gets killed. Guards must carry sword and bow (no TaCZ installed).
  *  guns  - the same world again with TaCZ: the guards saved earlier and those in new chunks must carry guns; then GunTest.
  *  after - the same world with TaCZ removed: everything loads and the guards are back to sword and bow.
- *  mega  - MegaTest, the megacity dimension.
+ *  mega  - MegaTest, the vertical city (its own dimension).
+ *  metro - MetroTest, the metropolis of the overworld.
  *  play  - PlayTest, with a real client. */
 final class SelfTest {
     private SelfTest() {}
@@ -36,7 +37,7 @@ final class SelfTest {
     private static Husk husk;
     private static final String MODE = System.getProperty("amancity.selftest", "city");
     private static GunTest range;
-    private static PlantTest mek; private static MegaTest mega;
+    private static PlantTest mek; private static MegaTest mega; private static MetroTest metro;
     private static LiftTest lift;
     static void fail(String why) { fails++; log("FAIL " + why); }
     static void log(String s) { System.out.println("[selftest] " + s); }
@@ -66,6 +67,7 @@ final class SelfTest {
         log("mode " + MODE + ", guns linked: " + (Guns.link() != null));
         if (MODE.equals("play")) return;
         if (MODE.equals("heights")) { try { heights(); } catch (Exception ex) { ex.printStackTrace(); fail("" + ex); } finish(); return; }
+        if (MODE.equals("metro")) { try { metro = MetroTest.start(server); } catch (Throwable ex) { ex.printStackTrace(); fail("exception " + ex); } if (metro == null) finish(); else t = 0; return; }
         if (MODE.equals("mega")) { try { mega = MegaTest.start(server); } catch (Throwable ex) { ex.printStackTrace(); fail("exception " + ex); } if (mega == null) finish(); else t = 0; return; }
         try {
             if (Guns.link() != null != MODE.equals("guns")) fail("gun link");
@@ -140,6 +142,7 @@ final class SelfTest {
         if (t < 0) return;
         t++;
         try {
+            if (metro != null) { if (metro.tick()) { metro = null; t = -1; finish(); } return; }
             if (mega != null) { if (mega.tick()) { mega = null; t = -1; finish(); } return; }
             if (mek != null) { if (mek.tick()) finish(); return; }
             if (lift != null && lift.tick()) lift = null;

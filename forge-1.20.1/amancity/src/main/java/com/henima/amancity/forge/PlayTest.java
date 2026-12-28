@@ -23,6 +23,7 @@ final class PlayTest {
         ServerLevel level = server.overworld();
         t++;
         if ("mega".equals(System.getProperty("amancity.tour"))) { mega(server, p, t); return; }
+        if ("metro".equals(System.getProperty("amancity.tour"))) { metro(server, p, t); return; }
         if (t == 2 && Boolean.getBoolean("amancity.tour")) t = 1101;                  // skip the guns
         if (t == 1) {
             for (String c : new String[]{"time set 5000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "weather clear", "gamerule sendCommandFeedback false"}) run(server, c);
@@ -125,6 +126,19 @@ final class PlayTest {
         if (k == 1785) look(p, 40, 30, -30, 105, 5, 84);
         if (k == 1850) { shot("43_base"); SelfTest.log("[act] done"); SelfTest.finish(); }
     }
+    // ---- 0.8: the metropolis. Camera south of each place, looking north over it: {place, height, distance back, pitch}
+    private static final Object[][] VIEWS = {{"中央车站", 3, 6, -4}, {"中央广场", 26, 20, 14}, {"皇城", 46, 30, 22}, {"金融塔", 40, 70, -14}, {"中央公园", 60, 60, 20}, {"国际机场", 70, 40, 24}, {"动物园", 26, 14, 24}, {"核电站", 40, 30, 14}, {"物流园", 30, 40, 10}, {"电视塔", 60, 50, 2}, {"游乐园", 30, 20, 10}, {"中央广场", 200, 500, 24}};
+    private static void metro(MinecraftServer s, ServerPlayer p, int k) {
+        if (k == 1) { for (String c : new String[]{"time set 5000", "gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "weather clear", "gamerule sendCommandFeedback false"}) run(s, c); return; }
+        if (k == 40) { if (!Megas.metro(p, null)) SelfTest.fail("cannot enter"); SelfTest.log("in the metropolis at " + p.blockPosition()); until = k + 60; return; } if (k < 100) return; ServerLevel l = p.serverLevel(); com.henima.amancity.core.Metropolis m = Megas.town(l, p.getX(), p.getZ());
+        if (stop < VIEWS.length) { Object[] q = VIEWS[stop]; com.henima.amancity.core.Metropolis n = Plans.get(l, l.getChunkSource().getGenerator()).metroNear(0, 0); com.henima.amancity.core.Metropolis.Spot o = n.spot((String) q[0]);
+            if (phase == 0) { p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities(); view(p, o.x() + .5, n.G + (Integer) q[1], o.z() + (Integer) q[2], 180, (Integer) q[3]); until = k + (stop == VIEWS.length - 1 ? 1100 : 650); phase = 1; }
+            else if (phase == 1 && k >= until) { shot("80_" + (char) ('a' + stop)); SelfTest.log("view " + stop + ": mspt " + String.format("%.1f", s.getAverageTickTime()) + ", memory " + (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory() >> 20) + " MB"); phase = 2; until = k + 30; } else if (phase == 2 && k >= until) { phase = 0; stop++; } return; }
+        int j = k - until; if (phase == 0) { Megas.metro(p, null); until = k; phase = 3; return; }
+        if (j == 300) { Citizen c = l.getEntitiesOfClass(Citizen.class, p.getBoundingBox().inflate(90), z -> z.role() == Role.CONDUCTOR).stream().findFirst().orElse(null); if (c == null) SelfTest.fail("no conductor at the central station"); else { face(c, 0); view(p, c.getX(), c.getY(), c.getZ() + 2.5, 180, 8); Megas.ask(c, p); } } if (j == 360) shot("81_travel"); if (j == 380) { p.closeContainer(); Citizen c = l.getEntitiesOfClass(Citizen.class, p.getBoundingBox().inflate(9), z -> z.role() == Role.CONDUCTOR).stream().findFirst().orElse(null); if (c != null) Megas.go(c, p, 1); }
+        if (j == 400) { SelfTest.log("after the ride: " + p.blockPosition() + " " + (Megas.town(l, p.getX(), p.getZ()) == null ? "outside" : Megas.town(l, p.getX(), p.getZ()).district(p.getBlockX(), p.getBlockZ()))); } if (j == 420) { Megas.enter(p); } if (j == 480) { if (!Megas.is(p.serverLevel())) SelfTest.fail("vertical city"); if (!Megas.home(p) || Megas.is(p.serverLevel())) SelfTest.fail("cannot go home"); SelfTest.log("home: " + p.blockPosition()); } if (j == 540) { SelfTest.log("[act] done"); SelfTest.finish(); }
+    }
+
     // ---- 0.7: the megacity. Each stop waits until the client has drawn the chunks.
     private static final Object[][] STOPS = {      // name, x, y, z, yaw, pitch, ticks to wait; chosen for the seed 5 (test-client.sh)
         {"50_arrival", 29.5, 66d, 56.5, -90f, -8f, 700},

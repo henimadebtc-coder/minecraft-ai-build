@@ -1,8 +1,9 @@
 #!/bin/bash
-# TOUR=-Damancity.tour=mega takes the megacity (default); -Damancity.tour=true lift, food bank, flat, plants of 0.6.
+# TOUR=-Damancity.tour=metro takes the metropolis (default); -Damancity.tour=mega the vertical city; -Damancity.tour=true lift, food bank, flat, plants of 0.6.
 # TOUR= ./test-client.sh starts with the gun pictures of 0.5; 
 # A Forge server and a real client on a virtual screen, both with TaCZ. The server says what to do ("[act] shot name"), this script takes the picture.
 set -u
+TOUR=${TOUR--Damancity.tour=metro}; case "$TOUR" in *metro) TYPE=normal ;; *) TYPE=flat ;; esac
 JAR=$(ls "$PWD"/build/libs/amancity-forge-*.jar | grep -v sources | head -1)
 W=${RUNNER_TEMP:-/tmp}/city-client; rm -rf "$W"; mkdir -p "$W/server/mods" "$W/game/mods" "$W/shots"; cd "$W/server"
 curl -fsSLo installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-$FORGE/forge-1.20.1-$FORGE-installer.jar"
@@ -12,8 +13,8 @@ curl -fsSLo mods/tacz.jar "$URL"
 for m in mekanism mekanism-generators; do curl -fsSLo "mods/$m.jar" "$(curl -fsSL -G https://api.modrinth.com/v2/project/$m/version --data-urlencode 'game_versions=["1.20.1"]' --data-urlencode 'loaders=["forge"]' | python3 -c "import json,sys;v=json.load(sys.stdin)[0]['files'];print(next((f for f in v if f['primary']),v[0])['url'])")"; done
 cp "$JAR" mods/; cp mods/*.jar ../game/mods/
 echo "eula=true" > eula.txt
-printf 'level-seed=5\nlevel-type=minecraft\\:flat\ngenerate-structures=false\nonline-mode=false\nspawn-monsters=false\nspawn-protection=0\nview-distance=9\nmax-tick-time=-1\nallow-flight=true\n' > server.properties
-echo "-Xmx5G -Damancity.selftest=play ${TOUR--Damancity.tour=mega}" > user_jvm_args.txt
+printf 'level-seed=5\nlevel-type=minecraft\\:%s\ngenerate-structures=false\nonline-mode=false\nspawn-monsters=false\nspawn-protection=0\nview-distance=9\nmax-tick-time=-1\nallow-flight=true\n' $TYPE > server.properties
+echo "-Xmx5G -Damancity.selftest=play $TOUR" > user_jvm_args.txt
 bash run.sh --nogui > ../server.log 2>&1 < /dev/null &
 export DISPLAY=:99
 Xvfb :99 -screen 0 1280x720x24 >/dev/null 2>&1 &

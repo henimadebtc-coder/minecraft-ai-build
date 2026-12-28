@@ -26,16 +26,18 @@ final class MegaStreet {
         if (Math.abs(q) >= 82 && e < 7) { for (int r : new int[]{18, 34, 49}) o.set(x, y + r, z, "minecraft:red_concrete"); o.box(x, Mega.BED, z, x, y - 2, z, PAVE); }
         if (e == 6 && Mega.fm(t, 21) == 10) { o.box(x, y + 1, z, x, y + 4, z, "minecraft:andesite_wall"); o.set(x, y + 5, z, "minecraft:sea_lantern"); }
     }
+    /** a town that has districts and its own random numbers */
+    interface Town { int ward(int x, int z); long h(long... v); }
     interface Valid { boolean road(int x, int z); }
     static void ground(Mega m, Out o, Map<Long, Mega.Plot> memo) { along(m, o, Mega.G, 0, (x, z) -> m.owner(x, z, memo) == null && !m.wetStreet(x, z)); }
     /** traffic and street furniture in numbered slots along every line near the chunk */
-    static void along(Mega m, Out o, int y, int level, Valid ok) {
+    static void along(Town m, Out o, int y, int level, Valid ok) {
         for (int ax = 0; ax < 2; ax++) { boolean v = ax == 0; int a0 = v ? o.minX : o.minZ, a1 = v ? o.maxX : o.maxZ, b0 = v ? o.minZ : o.minX, b1 = v ? o.maxZ : o.maxX;
             for (int k = Mega.fd(a0 - 10, P); k <= Mega.fd(a1 + 10, P) + 1; k++) { int L = k * P, h = hw(k); if (L + h + 2 < a0 || L - h - 2 > a1) continue;
                 for (int n = Mega.fd(b0 - 14, 12); n <= Mega.fd(b1, 12); n++) { int al = n * 12, in = Mega.fm(al, P); if (in < 12 || in > P - 22) continue; if (!at(ok, v, L, al) || !at(ok, v, L, al + 10) || !at(ok, v, L - h, al) || !at(ok, v, L + h - 1, al + 10)) continue; slot(m, o, v, k, L, h, al, y, level, new Rand(m.h(50 + level, ax, k, n))); } } }
     }
     private static boolean at(Valid ok, boolean v, int a, int b) { return ok.road(v ? a : b, v ? b : a); }
-    private static void slot(Mega m, Out o, boolean v, int k, int L, int h, int al, int y, int level, Rand r) {
+    private static void slot(Town m, Out o, boolean v, int k, int L, int h, int al, int y, int level, Rand r) {
         int ward = level == 0 ? m.ward(v ? L : al, v ? al : L) : level == 1 ? Mega.CBD : Mega.NEON; boolean rail = Mega.fm(k, 6) == 0 && level == 0, busy = ward == Mega.CBD || ward == Mega.NEON || ward == Mega.CORE;
         if (r.chance(busy ? .62 : .40)) car(o, v, L - h + (h == 8 ? 3 : 2), al + r.nextInt(3), y, true, r, h == 8, ward); if (h == 8 && r.chance(busy ? .62 : .40)) car(o, v, L + h - 5, al + r.nextInt(3), y, false, r, true, ward);
         if (h == 8 && !rail && r.chance(.3)) car(o, v, L - 3 + r.nextInt(2) * 4, al + r.nextInt(3), y, r.chance(.5), r, false, ward);

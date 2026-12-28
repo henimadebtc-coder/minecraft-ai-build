@@ -11,7 +11,7 @@ import java.util.Map;
  *  From top to bottom: space port 1600, cloud district 1080, sky streets 560, ground 64, undercity -400, works -860, farms
  *  and reservoirs -1320, foundations and lava -1900. Trunk towers every 336 blocks join all of them with express lifts.
  *  On the ground, wards of 672 blocks each have their own character (see {@link #ward}). */
-public final class Mega {
+public final class Mega implements MegaStreet.Town {
     public static final int MIN_Y = -2032, MAX_Y = 2032, P = 56, T = 336, G = 64, SEA = 61, BED = 50;
     public static final int PORT = 1600, CLOUD = 1080, SKY = 560, UNDER = -400, WORKS = -860, FARMS = -1320, ROOT = -1900, RING_Y = 1502, RING_R = 620;
     /** the four caverns: floor and underside of the slab above */
@@ -26,11 +26,11 @@ public final class Mega {
     static int hw(int k) { return Math.floorMod(k, 3) == 0 ? 8 : 5; }
     static int fd(int a, int b) { return Math.floorDiv(a, b); }
     static int fm(int a, int b) { return Math.floorMod(a, b); }
-    long h(long... v) { long[] w = new long[v.length + 1]; w[0] = seed; System.arraycopy(v, 0, w, 1, v.length); return Rand.hash(w); }
+    @Override public long h(long... v) { long[] w = new long[v.length + 1]; w[0] = seed; System.arraycopy(v, 0, w, 1, v.length); return Rand.hash(w); }
     int pct(long... v) { return (int) Math.floorMod(h(v), 100L); }
 
     /** character of the ward around (x, z); the eight round the centre are fixed so that everything is within reach */
-    public int ward(int x, int z) { return wardAt(fd(x, 2 * T), fd(z, 2 * T)); }
+    @Override public int ward(int x, int z) { return wardAt(fd(x, 2 * T), fd(z, 2 * T)); }
     int wardAt(int a, int b) {
         if (a == 0 && b == 0) return CORE; if (a == 1 && b == 0) return CBD; if (a == 0 && b == -1) return IMPERIAL; if (a == -1 && b == 0) return NEON; if (a >= 0 && a <= 1 && b >= 1 && b <= 2) return HARBOR;
         if (a == -1 && b == 1) return ESTATE; if (a == 1 && b == -1) return PARK; if (a == -1 && b == -1) return CAMPUS; if (a == -2 && b == 0) return LOW; if (a == 0 && b == -2) return OLD;

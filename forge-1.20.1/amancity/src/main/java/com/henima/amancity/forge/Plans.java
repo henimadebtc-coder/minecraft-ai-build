@@ -16,7 +16,17 @@ public final class Plans {
     private static final Map<ServerLevel, WorldPlan> PLANS = new WeakHashMap<>();
     private Plans() {}
     public static synchronized WorldPlan get(ServerLevel level, ChunkGenerator gen) {
-        return PLANS.computeIfAbsent(level, l -> new WorldPlan(l.getSeed(), sampler(l, gen, l.getChunkSource().randomState())));
+        return PLANS.computeIfAbsent(level, l -> new WorldPlan(l.getSeed(), sampler(l, gen, l.getChunkSource().randomState()), metros(l, gen)));
+    }
+    /** Worlds started with this version get a metropolis near the start; older ones only far away from everything explored so far.
+     *  Remembered in a small file in the world folder. */
+    private static int metros(ServerLevel l, ChunkGenerator gen) {
+        if (l.dimension() != net.minecraft.world.level.Level.OVERWORLD || !(gen instanceof NoiseBasedChunkGenerator)) return 0;
+        java.nio.file.Path f = l.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("amancity_metropolis.txt");
+        try { if (java.nio.file.Files.exists(f)) return java.nio.file.Files.readString(f).startsWith("far") ? 2 : 1; } catch (java.io.IOException ignored) {}
+        boolean fresh = !l.getServer().getWorldData().overworldData().isInitialized();
+        try { java.nio.file.Files.createDirectories(f.getParent()); java.nio.file.Files.writeString(f, fresh ? "near\n" : "far\n"); } catch (java.io.IOException e) { com.mojang.logging.LogUtils.getLogger().warn("[amancity] cannot write {}", f, e); }
+        return fresh ? 1 : 2;
     }
     static Sampler sampler(ServerLevel l, ChunkGenerator gen, RandomState rs) {
         return new Sampler() {

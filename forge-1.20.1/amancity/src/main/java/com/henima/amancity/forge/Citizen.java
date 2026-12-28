@@ -150,10 +150,12 @@ public class Citizen extends PathfinderMob implements Merchant, RangedAttackMob 
         return super.canAttack(t);
     }
 
-    private boolean asleep;
+    private boolean asleep; private Boolean crowded;
+    /** lives in one of the two great cities, where thousands of people are loaded at once? */
+    private boolean crowded() { if (crowded == null) crowded = Megas.is(level()) || Megas.town(level(), getX(), getZ()) != null; return crowded; }
     /** the megacity has people on eight levels; those with no player near them stand still and cost nothing */
     @Override public void tick() {
-        if (!level().isClientSide && (tickCount + getId()) % 20 == 0) asleep = Megas.is(level()) && getTarget() == null && level().getNearestPlayer(this, 72) == null;
+        if (!level().isClientSide && (tickCount + getId()) % 20 == 0) asleep = crowded() && getTarget() == null && level().getNearestPlayer(this, 72) == null;
         if (asleep && !level().isClientSide && tickCount > 40) return;
         super.tick();
     }

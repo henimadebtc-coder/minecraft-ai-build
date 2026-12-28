@@ -7,7 +7,7 @@ final class Ground {
     private Ground() {}
     private static final int P = Mega.P, G = Mega.G;
     /** single blocks of a ward. "sky:a:b" tower between a and b high, "fabric:style:min:max" perimeter block, "rows:name", otherwise a Registry name; "*n" = n times as often */
-    private static final String[][] ONE = {
+    static final String[][] ONE = {
             {"sky:140:330*8", "mall*2", "bank", "police", "fire_station", "museum", "food_bank*2", "market", "cinema", "post_office", "canteen", "park*2", "fabric:jp:6:11*3", "hotel*2", "arcade"},                                       // core
             {"sky:180:460*14", "fabric:nordic:7:12*4", "bank*3", "mall*2", "data_center", "parking", "police", "canteen", "post_office", "park", "sports_hall", "hotel*2", "court"},                                                      // Manhattan
             {"rows:siheyuan*8", "fabric:cn:3:6*4", "cn_garden", "drum_tower", "museum", "food_bank", "market", "canteen", "estate:70:120*3", "police", "city_school", "clinic", "theatre", "sky:140:300*3"},                             // imperial
@@ -17,15 +17,27 @@ final class Ground {
             {"park*4", "sky:260:470*4", "museum", "theatre", "library", "greenhouse", "cn_garden", "hotel*2", "villa"},                                                                                                                  // central park
             {"hospital*2", "clinic", "laboratory*4", "library", "city_school", "sports_hall*2", "data_center", "park*2", "estate:80:130*2", "canteen", "fabric:nordic:4:7*2", "police", "sky:120:240*2"},                               // campus
             {"fabric:nordic:4:6*8", "rows:nordic_house", "nordicrow*2", "market", "library", "theatre", "police", "park*2", "food_bank", "post_office", "museum", "funfair2", "sky:90:160"},                                            // old town
-            {"rows:japanese_house*6", "rows:machiya*3", "rows:modern*4", "rows:nordic_house*2", "allotments", "shrine*2", "city_school", "clinic", "fire_station", "park*2", "greenhouse", "konbini4", "food_bank", "estate:60:100"}};     // low-rise homes
+            {"rows:japanese_house*6", "rows:machiya*3", "rows:modern*4", "rows:nordic_house*2", "allotments", "shrine*2", "city_school", "clinic", "fire_station", "park*2", "greenhouse", "konbini4", "food_bank", "estate:60:100"},     // low-rise homes
+            // from here on: only in the metropolis of the overworld
+            {"sky:1:2*7", "data_center*3", "laboratory*4", "fabric:nordic:4:7*2", "canteen", "park*2", "parking", "hotel", "food_bank", "sports_hall", "estate:1:2"},                                                                    // science park
+            {"depot2*8", "warehouse*4", "data_center", "geothermal", "canteen*2", "fire_station", "parking", "farm_tower", "food_bank", "solar_field", "clinic", "estate:1:2*2"},                                                        // industry
+            {"field"},                                                                                                                                                                                                                 // farmland, see FARMS
+            {"hospital*3", "clinic*3", "laboratory*2", "park*2", "hotel", "estate:1:2*2", "canteen", "food_bank", "library", "rows:modern"},                                                                                           // medical
+            {"sports_hall*4", "park*3", "hotel*2", "estate:1:2*2", "canteen", "mall", "parking*2", "food_bank", "sky:1:2*2", "arcade"},                                                                                                  // olympic park
+            {"rows:japanese_house*4", "rows:modern*5", "rows:nordic_house*5", "villa*4", "nordicrow*2", "rows:siheyuan*2", "allotments*2", "city_school", "clinic", "food_bank", "market", "park*2", "greenhouse", "konbini4", "shrine", "police", "fire_station"},      // suburbs
+            {"depot2*3", "warehouse*3", "hotel*4", "parking*3", "canteen", "food_bank", "police", "fire_station"},                                                                                                                     // round the airport
+            {"police*2", "depot2*2", "garrison*4", "sports_hall", "canteen", "clinic", "park", "warehouse", "estate:1:2"}};                                                                                                           // garrison
+    /** blocks of farmland round the metropolis */
+    static final String[] FARMS = {"field*16", "pasture*4", "orchard*3", "greenhouse*2", "allotments", "farmstead*4", "farm_tower", "solar_field*2", "wind_turbine*2", "ponds*2"};
     /** plots of 2 x 2 blocks (99 x 99) */
-    private static final String[][] FOUR = {
+    static final String[][] FOUR = {
             {"city_hall", "station"}, {"giant:420:1340*7", "station"}, {"giant:300:560:vase", "cn_temple2", "city_hall", "giant:240:400:pagodas"}, {"giant:260:620*4", "tv2", "station"}, {"port"}, {"giant:160:320:drum", "giant:160:320:ziggurat", "giant:200:380:notch", "incinerator2", "waterworks2"},
-            {"giant:480:1100*2", "greenland"}, {"university*3", "city_hall", "giant:160:260:ziggurat"}, {"city_hall", "chapel2", "university"}, {"greenland*2", "incinerator2", "sensoji2"}};
+            {"giant:480:1100*2", "greenland"}, {"university*3", "city_hall", "giant:160:260:ziggurat"}, {"city_hall", "chapel2", "university"}, {"greenland*2", "incinerator2", "sensoji2"},
+            {"giant:1:2*3", "university", "greenland"}, {"ore_works2", "refinery2", "logistics2*2", "turbine2"}, {"greenland"}, {"university", "greenland"}, {"greenland", "station", "arena2"}, {"greenland*3", "chapel2", "cn_temple2", "sensoji2"}, {"logistics2", "greenland"}, {"logistics2", "greenland"}};
     /** 3 blocks wide, 2 deep (152 x 99) */
-    private static final String[][] SIX = {{"stadium", "stationwide"}, {"stationwide", "stadium"}, {"stadium"}, {"stationwide"}, {"port"}, {"stadium", "works3"}, {"stadium"}, {"stadium*2", "campus3"}, {"funfair3", "stadium"}, {"stadium", "works3"}};
+    static final String[][] SIX = {{"stadium", "stationwide"}, {"stationwide", "stadium"}, {"stadium"}, {"stationwide"}, {"port"}, {"stadium", "works3"}, {"stadium"}, {"stadium*2", "campus3"}, {"funfair3", "stadium"}, {"stadium", "works3"}, {"campus3"}, {"works3", "logistics3*3"}, {"stadium"}, {"medical"}, {"stadium"}, {"stadium", "greenland*2"}, {"logistics3"}, {"logistics3"}};
     /** 3 x 3 blocks (152 x 152) */
-    private static final String[][] NINE = {{"greenland"}, {"supertall*3", "greenland"}, {"palace*3", "greenland"}, {"sensoji*2", "supertall"}, {"port"}, {"greenland"}, {"greenland*4", "supertall"}, {"greenland"}, {"greenland", "palace"}, {"greenland"}};
+    static final String[][] NINE = {{"greenland"}, {"supertall*3", "greenland"}, {"palace*3", "greenland"}, {"sensoji*2", "supertall"}, {"port"}, {"greenland"}, {"greenland*4", "supertall"}, {"greenland"}, {"greenland", "palace"}, {"greenland"}, {"greenland"}, {"logistics9"}, {"greenland"}, {"greenland"}, {"greenland", "stadium9"}, {"greenland*3", "sensoji", "palace"}, {"logistics9"}, {"greenland"}};
 
     static String pick(String[] t, long h) {
         int n = 0; for (String s : t) n += weight(s); int q = (int) Math.floorMod(h, (long) n); for (String s : t) { q -= weight(s); if (q < 0) return s.contains("*") ? s.substring(0, s.indexOf('*')) : s; } return t[0];
@@ -75,7 +87,7 @@ final class Ground {
             case "works3": { long x = r.next(), y = r.next(); Services.incinerator(o, new Lot(l.x0, l.z0, l.x0 + 98, l.z0 + 59, l.y, Dir.N), new Rand(x)); Services.fire(o, new Lot(l.x0 + 104, l.z0, l.x1, l.z0 + 46, l.y, Dir.E), new Rand(y)); park(o, new Lot(l.x0, l.z0 + 62, l.x1, l.z1, l.y, Dir.S), s, 1); return; }
             case "palace": case "sensoji": { park(o, l, s, 0); Lot c = centre(l, 102, 152); Lot q = new Lot(c.x0, c.z0, c.x1, c.z1, l.y, Dir.S); if (a[0].equals("palace")) China.palace(o, q, r); else Temple.sensoji(o, q, r); return; }
             case "stadium": Civic.stadium(o, new Lot(l.x0, l.z0, l.x1, l.z1, l.y, Dir.S), r); return;
-            default: { int[] z = Registry.SIZE.get(a[0]); if (z == null) throw new IllegalArgumentException(kind); Registry.draw(a[0], o, z[0] > 60 || z[1] > 60 ? l : f, r); }
+            default: { if (Grand.draw(kind, o, l, s, cap)) return; int[] z = Registry.SIZE.get(a[0]); if (z == null) throw new IllegalArgumentException(kind); Registry.draw(a[0], o, z[0] > 60 || z[1] > 60 ? l : f, r); }
         }
     }
     private static void fabricated(Out o, Lot l, Rand r) { Frame f = new Frame(o, l); Services.apron(f, "minecraft:yellow_concrete", "minecraft:gray_concrete"); Industry.hall(f, 2, 18, f.W - 3, f.D - 3, 11, "minecraft:light_gray_concrete", "minecraft:orange_concrete", "minecraft:glass", 3); f.box(8, 1, 18, 16, 6, 18, Parts.AIR); for (int u = 6; u < f.W - 6; u += 5) for (int v = 24; v < f.D - 5; v++) for (int y = 1; y <= 6; y++) f.set(u, y, v, y % 3 == 0 ? "minecraft:orange_concrete" : (u * v + y) % 3 == 0 ? "minecraft:barrel[facing=up]" : (u + v + y) % 4 == 0 ? Parts.AIR : "minecraft:spruce_planks"); Plant.truck(f, 6, 6, 11, "minecraft:white_concrete"); f.npc(12, 1, 20, "worker"); f.npc(24, 1, 12, "worker"); }
